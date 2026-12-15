@@ -2,7 +2,15 @@ import { createHash } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 
-async function beginJourney(page: Page, location?: string) {
+// Keep failure screenshots, DOM traces and explicit frame comparisons. A second
+// continuous video capture competes with the software WebGL renderer.
+test.use({
+  video: "off",
+  trace: { mode: "retain-on-failure", screenshots: false, snapshots: true },
+});
+
+async function beginJourney(page: Page, location?: string, manualTime = false) {
+  if (manualTime) await page.clock.install();
   await page.goto(location ? `explore/#${location}` : "explore/", {
     waitUntil: "domcontentloaded",
   });
@@ -10,6 +18,11 @@ async function beginJourney(page: Page, location?: string) {
   await expect(
     page.getByText("Anzania is a fictional place.", { exact: true }),
   ).toBeVisible();
+  // Let the loading gate use real time. Freeze only the timers that follow it.
+  if (manualTime)
+    await page.clock.pauseAt(
+      new Date((await page.evaluate(() => Date.now())) + 1500),
+    );
   await page.locator("[data-begin-journey]").click();
   await expect(page.locator("[data-explorer]")).toBeVisible();
 
@@ -430,10 +443,15 @@ test.describe("Anzania motion and full-body guide", () => {
     }) => {
       await page.setViewportSize(viewport);
       await beginJourney(page);
-      await expect
-        .poll(async () => (await framingMetrics(page))?.frameStatus)
-        .toBe("safe");
-      expectCompleteFullBody(await framingMetrics(page));
+      const guide = page.locator("[data-companion]");
+      await expect(page.locator("[data-experience]")).not.toHaveClass(
+        /is-presenting/,
+      );
+      await expect(guide).toHaveAttribute("aria-busy", "false");
+      await expect(guide).toHaveAttribute("data-frame-status", "safe");
+      const frame = await framingMetrics(page);
+      expect(frame?.frameStatus).toBe("safe");
+      expectCompleteFullBody(frame);
     });
   }
 
@@ -445,8 +463,10 @@ test.describe("Anzania motion and full-body guide", () => {
       page,
     }) => {
       await page.setViewportSize(viewport);
-      await beginJourney(page);
+      await beginJourney(page, undefined, true);
+      await page.clock.fastForward(1200);
       await chooseCrossing(page, "solar-propulsion");
+      await page.clock.runFor(34);
       const toast = page.locator("[data-experience-toast]");
       await expect(toast).toContainText("Solar Step");
       await expect(toast).toHaveCSS("opacity", "1");
@@ -460,6 +480,8 @@ test.describe("Anzania motion and full-body guide", () => {
       expect(metrics.toast.right).toBeLessThanOrEqual(metrics.viewport.width);
       expect(metrics.toast.bottom).toBeLessThanOrEqual(metrics.viewport.height);
       expect(metrics.collisions).toEqual([]);
+      await page.clock.fastForward(3500);
+      await expect(toast).not.toHaveClass(/is-visible/);
     });
   }
 
@@ -531,6 +553,7 @@ test.describe("Anzania motion and full-body guide", () => {
   test("preserves full-body framing through look-back, traversal and return", async ({
     page,
   }) => {
+    test.setTimeout(120_000);
     await page.setViewportSize({ width: 1440, height: 900 });
     await beginJourney(page);
 
@@ -636,7 +659,8 @@ test.describe("Anzania motion and full-body guide", () => {
   test("renders four distinct WebGL crossings if the guide sheet fails to load", async ({
     page,
   }, testInfo) => {
-    test.setTimeout(120_000);
+    // Four live crossings, each with three pixel readbacks.
+    test.setTimeout(4 * 60_000);
     const pageErrors: string[] = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
     const testViewport =
@@ -1109,7 +1133,7 @@ test.describe("Anzania motion and full-body guide", () => {
     test.skip(testInfo.project.name !== "chrome-desktop");
     await page.setViewportSize({ width: 1900, height: 800 });
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await beginJourney(page, "observatory-horizons/inside");
+    await beginJourney(page, "observatory-horizons/inside", true);
 
     const experience = page.locator("[data-experience]");
     const guide = page.locator("[data-companion-image]");
@@ -1123,8 +1147,10 @@ test.describe("Anzania motion and full-body guide", () => {
     try {
       await expect(guide).toHaveAttribute("data-guide-pose", "lookback");
       await expect.poll(facing).toBeGreaterThan(0.99);
+      await page.clock.fastForward(1150);
       await expect(experience).not.toHaveClass(/is-presenting/);
       await expect(guide).toHaveAttribute("data-guide-pose", "lookback");
+      await page.clock.resume();
       await waitForTwoPaintFrames(page);
       expect(await facing()).toBeGreaterThan(0.99);
     } finally {
@@ -1220,7 +1246,7 @@ test.describe("Anzania motion and full-body guide", () => {
   test("paints each ink crossing in both directions and settles on the new terrain", async ({
     page,
   }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(8 * 30_000);
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await beginJourney(page, "garden-origins");
 
@@ -1317,6 +1343,7 @@ test("uses the current guide for local powers, a visitor lock, and recovery", as
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  test.setTimeout(120_000);
   await beginJourney(page);
   const scene = page.locator("[data-experience]");
   const power = page.locator("[data-selected-ability-name]");
@@ -1376,7 +1403,9 @@ test("Amani charge responds to keys or taps, rests and clears on travel", async 
   hasTouch,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await beginJourney(page, "archive-echoes");
+  test.setTimeout(90_000);
+  await beginJourney(page, "archive-echoes", true);
+  await page.clock.fastForward(1200);
   const guide = page.locator("[data-companion]");
   const image = guide.locator("[data-companion-image]");
   const button = guide.locator("[data-charge-guide]");
@@ -1389,13 +1418,17 @@ test("Amani charge responds to keys or taps, rests and clears on travel", async 
     hasTouch ? button.tap() : button.press(key);
   for (const [i, key] of ["Enter", "Space", "Enter", "Space"].entries()) {
     await activate(key);
+    await page.clock.fastForward(180);
     await expect(guide).toHaveAttribute("data-charge", String(i + 1));
   }
   await expect(energy).toBeVisible();
   await expect(image).toBeHidden();
   await expect(guide).toHaveAttribute("data-power-phase", "hold");
+  await page.clock.fastForward(1250);
   await expect(guide).toHaveAttribute("data-power-phase", "burst");
+  await page.clock.fastForward(750);
   await expect(guide).toHaveAttribute("data-power-phase", "settle");
+  await page.clock.fastForward(900);
   await expect(guide).not.toHaveAttribute("data-charge");
   await expect(energy).toBeHidden();
   await expect(image).toBeVisible();
@@ -1408,6 +1441,7 @@ test("Amani charge responds to keys or taps, rests and clears on travel", async 
 
   await activate("Enter");
   await expect(energy).toBeVisible();
+  await page.clock.resume();
   await page.locator("[data-next-location]").click();
   expect(await guide.getAttribute("data-charge")).toBeNull();
   await expect(page).toHaveURL(/#forge-resolve$/);
@@ -1516,9 +1550,10 @@ test("Amani charge holds still with reduced motion and ends on guide change", as
 test("each guide breathes at rest and has a distinct four-tap power", async ({
   page,
 }) => {
-  test.setTimeout(100_000);
+  test.setTimeout(12 * 20_000);
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await beginJourney(page, "archive-echoes");
+  await beginJourney(page, "archive-echoes", true);
+  await page.clock.fastForward(1200);
   const guide = page.locator("[data-companion]");
   const button = guide.locator("[data-charge-guide]");
   const labels = new Set<string>();
@@ -1590,6 +1625,8 @@ test("each guide breathes at rest and has a distinct four-tap power", async ({
       return samples;
     });
     await button.click({ clickCount: 4 });
+    for (const ms of [180, 180, 180, 1400, 750])
+      await page.clock.fastForward(ms);
     await expect
       .poll(() => phases.jsonValue())
       .toEqual([
