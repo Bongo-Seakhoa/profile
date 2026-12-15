@@ -1,66 +1,55 @@
 ---
-import { isCurrentPath, sitePath } from "../../lib/urls";
+import { sitePath } from "../../lib/urls";
 import Container from "../primitives/Container.astro";
+import PortfolioIcon from "../primitives/PortfolioIcon.astro";
 
 export interface NavigationItem {
   id: string;
   path: string;
   label: string;
 }
-
-export interface DocumentDownload {
-  label: string;
-  path: string;
-}
-
 export interface Props {
   primaryName: string;
-  headline: string;
   navigation: NavigationItem[];
-  currentPath: string;
-  homePath?: string;
-  activeRouteId?: string;
-  documentsPath?: string;
-  documentDownloads?: DocumentDownload[];
-  showExploreAnzania?: boolean;
-  exploreAnzaniaPath?: string;
+  homePath: string;
+  activeRouteId: string;
+  documentsPath: string;
 }
 
-const {
-  primaryName,
-  headline,
-  navigation,
-  currentPath,
-  homePath = "",
-  activeRouteId,
-  documentsPath = "documents/",
-  documentDownloads = [],
-  showExploreAnzania = false,
-  exploreAnzaniaPath = "explore/",
-} = Astro.props;
-
-function isActive(item: NavigationItem): boolean {
-  return activeRouteId
-    ? item.id === activeRouteId
-    : isCurrentPath(currentPath, item.path);
-}
+const { primaryName, navigation, homePath, activeRouteId, documentsPath } =
+  Astro.props;
+const initials = primaryName
+  .split(" ")
+  .map((word) => word.charAt(0))
+  .join("");
+const primary = navigation.filter(({ id }) =>
+  ["work", "experience", "research", "about"].includes(id),
+);
+const viewingProject =
+  activeRouteId.startsWith("project-") ||
+  activeRouteId.startsWith("methodology-");
 ---
 
 <header class="site-header">
   <Container size="wide" class="site-header__inner">
     <a class="site-header__brand" href={sitePath(homePath)}>
-      <span class="site-header__wordmark">{primaryName}</span>
-      <span class="site-header__descriptor">{headline}</span>
+      <span class="monogram" aria-hidden="true">{initials}</span>
+      <b class="site-header__wordmark">{primaryName}</b>
     </a>
-
     <nav class="desktop-navigation" aria-label="Primary">
       <ul>
         {
-          navigation.map((item) => (
+          primary.map((item) => (
             <li>
               <a
                 href={sitePath(item.path)}
-                aria-current={isActive(item) ? "page" : undefined}
+                aria-current={
+                  item.id === activeRouteId
+                    ? "page"
+                    : viewingProject && item.id === "work"
+                      ? "location"
+                      : undefined
+                }
               >
                 {item.label}
               </a>
@@ -68,87 +57,44 @@ function isActive(item: NavigationItem): boolean {
           ))
         }
       </ul>
-    </nav>
-
-    <div class="site-header__utilities">
-      <details class="header-documents" name="portfolio-header-menu">
-        <summary class="header-action">Resume &amp; CV</summary>
-        <div class="header-documents__menu">
-          <a href={sitePath(documentsPath)}>View all documents</a>
+      <button
+        type="button"
+        class="static-command-trigger"
+        data-command-trigger
+        aria-label="Navigate the portfolio"
+        aria-haspopup="dialog"
+        aria-controls="static-command-dialog"
+        aria-keyshortcuts="Control+k Meta+k /"
+        title="More pages and search (Ctrl K or ⌘ K)"
+      >
+        <span>More <PortfolioIcon name="down" size={15} /></span>
+        <span aria-hidden="true"><PortfolioIcon name="menu" size={22} /></span>
+      </button>
+      <details class="menu-fallback">
+        <summary>Menu</summary>
+        <ul>
           {
-            documentDownloads.map((document) => (
-              <a href={sitePath(document.path)} download>
-                {document.label}
-              </a>
+            navigation.map((item) => (
+              <li>
+                <a
+                  href={sitePath(item.path)}
+                  aria-current={item.id === activeRouteId ? "page" : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
             ))
           }
-        </div>
+        </ul>
       </details>
-
-      {
-        showExploreAnzania && (
-          <a
-            class="header-action header-action--accent"
-            href={sitePath(exploreAnzaniaPath)}
-            aria-describedby="anzania-load-note"
-          >
-            <span aria-hidden="true">◇</span>
-            Explore Anzania
-          </a>
-        )
-      }
-
-      <details class="mobile-navigation" name="portfolio-header-menu">
-        <summary aria-label="Open navigation menu">Menu</summary>
-        <nav aria-label="Primary mobile">
-          <ul>
-            {
-              navigation.map((item) => (
-                <li>
-                  <a
-                    href={sitePath(item.path)}
-                    aria-current={isActive(item) ? "page" : undefined}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))
-            }
-            <li class="mobile-navigation__action">
-              <a href={sitePath(documentsPath)}>View all documents</a>
-            </li>
-            {
-              documentDownloads.map((document) => (
-                <li>
-                  <a href={sitePath(document.path)} download>
-                    {document.label}
-                  </a>
-                </li>
-              ))
-            }
-            {
-              showExploreAnzania && (
-                <li class="mobile-navigation__action">
-                  <a
-                    href={sitePath(exploreAnzaniaPath)}
-                    aria-describedby="anzania-load-note"
-                  >
-                    Explore Anzania
-                  </a>
-                </li>
-              )
-            }
-          </ul>
-        </nav>
-      </details>
+    </nav>
+    <div class="site-header__utilities">
+      <a class="documents-link" href={sitePath(documentsPath)}
+        >Résumé &amp; CV <PortfolioIcon name="up" size={16} /></a
+      >
+      <a class="contact-link" href={sitePath("contact/")}
+        >Contact <PortfolioIcon /></a
+      >
     </div>
   </Container>
-
-  {
-    showExploreAnzania && (
-      <p id="anzania-load-note" class="visually-hidden">
-        Explore Anzania opens a cinematic journey through the same portfolio.
-      </p>
-    )
-  }
 </header>

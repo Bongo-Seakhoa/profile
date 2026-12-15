@@ -46,7 +46,7 @@ const companyMark = experience.company
           <div class="experience-record__company-line">
             <p class="experience-record__company">{experience.company}</p>
             <span class="experience-record__status">
-              {experience.current ? "Current role" : "Completed chapter"}
+              {experience.current ? "Current role" : "Past role"}
             </span>
           </div>
           <h3>{experience.role}</h3>
@@ -59,7 +59,13 @@ const companyMark = experience.company
         </div>
         <div>
           <dt>Context</dt>
-          <dd>{experience.remote ? "Remote, " : ""}{experience.location}</dd>
+          <dd>
+            {
+              experience.remote && experience.location !== "Remote"
+                ? "Remote, "
+                : ""
+            }{experience.location}
+          </dd>
         </div>
       </dl>
     </header>
@@ -391,7 +397,7 @@ const companyMark = experience.company
     }
 
     .experience-record__status {
-      display: none;
+      font-size: 0.61rem;
     }
   }
 </style>

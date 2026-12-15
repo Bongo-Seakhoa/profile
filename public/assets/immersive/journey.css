@@ -1,0 +1,1961 @@
+@font-face {
+  font-family: Anzania;
+  src: url(../typography/cormorant.woff2) format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Anzania;
+  src: url(../typography/cormorant-italic.woff2) format("woff2");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: Manrope;
+  src: url(../typography/manrope.woff2) format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+:root {
+  --accent: #ffda93;
+  --paper: #fff6e2;
+  --hline: #ffe3ab45;
+  --hpad: clamp(28px, 4.4vw, 85px);
+  --edge: clamp(48px, 7vw, 135px);
+  --title: Anzania, Georgia, serif;
+  --mono: "IBM Plex Mono", monospace;
+  font-family: Manrope, system-ui, sans-serif;
+}
+.experience {
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--paper);
+  --view: 100%;
+  --bar: clamp(80px, 11vh, 115px);
+}
+.experience button {
+  cursor: pointer;
+}
+.horizon-entry,
+.horizon-header,
+.compass-footer,
+.wayfinding {
+  position: absolute;
+}
+.horizon-entry {
+  inset: 0;
+  z-index: 6;
+}
+.horizon-header,
+.horizon-bottom,
+.compass-footer {
+  z-index: 14;
+  left: var(--hpad);
+  right: var(--hpad);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.horizon-header {
+  height: var(--bar);
+  padding-top: env(safe-area-inset-top);
+  border-bottom: 1px solid #fff0c72c;
+}
+.horizon-tools,
+.journey-actions,
+.journey-settings,
+.journey-directions,
+.object-list {
+  display: flex;
+  align-items: center;
+}
+.horizon-tools {
+  gap: clamp(15px, 2vw, 33px);
+}
+.experience
+  :is(
+    .horizon-tools button,
+    .world-sign,
+    .journey-link,
+    .journey-guide,
+    .journey-directions button,
+    .journey-crossing,
+    .object-list button,
+    .journey-stops button,
+    .chamber-tabs button
+  ) {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: inherit;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.experience .horizon-header .world-sign {
+  font: 600 36px/0.98 var(--title);
+  letter-spacing: -0.04em;
+  gap: 12px;
+}
+.world-sign svg {
+  width: 45px;
+  height: 45px;
+}
+.horizon-tools svg,
+.world-sign svg,
+.journey-crossing > span:first-child {
+  color: var(--accent);
+}
+.journey-exit {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  background: #1a110c33;
+  border: 1px solid #fff1d387;
+  color: inherit;
+  border-radius: 32px;
+  text-decoration: none;
+  padding: 9px 18px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.journey-exit span {
+  margin-right: 4px;
+}
+.experience
+  :is(.horizon-header, .horizon-entry, .compass-footer, .wayfinding)
+  :is(button, a):where(:not(.journey-cta)):hover,
+.journey-link:hover {
+  color: var(--accent);
+}
+.experience .scene {
+  height: var(--view);
+  bottom: auto;
+}
+.experience .scene__foreground {
+  inset: 0;
+  transform: scale(1.045) translate3d(var(--parallax-x), var(--parallax-y), 0);
+  mask-image: linear-gradient(transparent 79%, #000);
+}
+.experience .scene__veil {
+  background:
+    linear-gradient(
+      180deg,
+      #100b07ad,
+      transparent 23%,
+      transparent 53%,
+      #100c0790 85%,
+      #110f0bfa
+    ),
+    linear-gradient(90deg, #140e09cb, #160f0878 34%, transparent 66%);
+}
+.experience[data-reading-side="right"] .scene__veil {
+  transform: scaleX(-1);
+}
+.scene__horizon-line {
+  display: none;
+}
+.scene__vignette {
+  opacity: 0.42;
+}
+.experience.is-viewing-scene :is(.wayfinding, .compass-footer, .horizon-header),
+.experience.is-traversing :is(.wayfinding, .compass-footer, .horizon-header) {
+  opacity: 0;
+  pointer-events: none;
+}
+:is(.horizon-heading, .wayfinding) {
+  position: absolute;
+  z-index: 5;
+  left: var(--edge);
+  text-shadow: 0 2px 22px #1c100990;
+  max-height: calc(100% - var(--bar) - 120px);
+  scrollbar-width: thin;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.horizon-heading {
+  top: 48%;
+  transform: translateY(-50%);
+  width: 74%;
+}
+.wayfinding {
+  bottom: 19%;
+  width: 40%;
+  max-height: calc(81% - var(--bar) - 10px);
+  padding: 6px;
+  left: calc(var(--edge) - 6px);
+}
+.experience[data-reading-side="right"] .wayfinding {
+  left: auto;
+  right: var(--edge);
+  width: 39%;
+}
+.experience :is(.horizon-heading, .wayfinding) :is(p, h1, h2) {
+  margin: 0;
+}
+.experience .journey-tag,
+.journey-settings small,
+.route-label,
+.journey-notes aside small {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  color: var(--accent);
+  font: 400 12px/1.5 var(--mono);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.journey-tag:before {
+  content: "";
+  width: 41px;
+  height: 10px;
+  display: inline-block;
+  background:
+    linear-gradient(var(--accent), var(--accent)) no-repeat left center / 32px
+      1px,
+    linear-gradient(
+        45deg,
+        transparent 21%,
+        var(--accent) 23%,
+        var(--accent) 75%,
+        transparent 76%
+      )
+      no-repeat right center / 8px 8px;
+  clip-path: polygon(0 42%, 76% 42%, 89% 0, 100% 50%, 89% 100%, 76% 58%, 0 58%);
+}
+.experience .horizon-heading h1,
+.experience .wayfinding h2 {
+  font: 500 clamp(65px, min(7.7vw, 12.4dvh), 162px)/0.93 var(--title);
+  letter-spacing: -0.05em;
+  margin: 19px 0 23px;
+  text-wrap: balance;
+  color: var(--paper);
+}
+.experience .wayfinding h2 em {
+  display: block;
+  color: var(--accent);
+  font-weight: 500;
+}
+.experience .horizon-heading h1 {
+  font-size: clamp(100px, min(15.7vw, 24vh), 300px);
+  margin-bottom: 18px;
+}
+.experience :is(.journey-intro, .scene-question) {
+  font-size: clamp(17px, 1.35vw, 23px);
+  line-height: 1.55;
+  max-width: 39ch;
+  color: #fff4e0;
+  text-wrap: pretty;
+  letter-spacing: -0.012em;
+}
+.experience[data-scene-mode="inner"] .wayfinding h2,
+.experience[data-location="observatory-horizons"] .wayfinding h2 {
+  font-size: clamp(56px, min(6.7vw, 10.5dvh), 135px);
+}
+.journey-actions {
+  gap: 27px;
+  margin-top: 30px;
+  flex-wrap: wrap;
+}
+.experience .journey-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 55px;
+  gap: 32px;
+  padding: 12px 25px;
+  background: linear-gradient(115deg, #ffe4a8, #f1c47f);
+  color: #281c13;
+  border: 1px solid #ffe3b5;
+  border-radius: 3px;
+  text-decoration: none;
+  text-shadow: none;
+  font-size: 15px;
+  font-weight: 750;
+  transition:
+    background 0.2s,
+    box-shadow 0.25s,
+    transform 0.25s;
+  white-space: pre-wrap;
+}
+.experience .journey-cta:is(:hover, :focus-visible) {
+  color: #191208;
+  background: #ffdf9f;
+  box-shadow: 0 8px 38px #fbc26745;
+  transform: translateY(-2px);
+}
+.journey-cta span,
+.journey-link span {
+  font-size: 22px;
+  line-height: 1;
+}
+.object-list {
+  gap: 8px 24px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.object-list:empty {
+  display: none;
+}
+.experience .object-list button {
+  border-bottom: 1px solid #ffdc8c61;
+  color: #ffe8b5;
+  min-height: 40px;
+}
+.horizon-bottom,
+.compass-footer {
+  bottom: 0;
+  min-height: clamp(87px, 12vh, 130px);
+  border-top: 1px solid var(--hline);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.horizon-bottom {
+  position: absolute;
+}
+.guide-portrait {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #ffd695aa;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  background: radial-gradient(ellipse at 60% 20%, #b98146, #332016 85%);
+  flex: none;
+}
+.guide-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.experience .journey-guide,
+.experience .journey-crossing {
+  gap: 14px;
+  text-align: left;
+}
+.journey-settings {
+  gap: 22px;
+}
+.journey-settings small {
+  font-size: 10px;
+  margin-bottom: 2px;
+}
+.experience .journey-crossing {
+  border-left: 1px solid var(--hline);
+  padding-left: 22px;
+}
+.journey-crossing .ability-icon {
+  display: block;
+  width: 42px;
+  height: 42px;
+  max-width: none;
+}
+.experience .power-dialog .power-list strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.experience .power-dialog .power-list strong .ability-icon {
+  display: block;
+  flex: none;
+  width: 29px;
+  height: 29px;
+}
+.journey-stops {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  left: 51%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.journey-stops button {
+  width: clamp(38px, 3.8vw, 68px);
+  position: relative;
+}
+.journey-stops button:before {
+  content: "";
+  width: 100%;
+  height: 1px;
+  position: absolute;
+  background: var(--hline);
+}
+.journey-stops button span {
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  border: 1px solid #f3d9a1a1;
+  background: #24190e;
+  color: transparent;
+  font-size: 0;
+}
+.journey-stops button:is([aria-current], :hover) span {
+  background: var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: 5px;
+  box-shadow: 0 0 25px #ffcd67;
+}
+.journey-stops li:first-child button:before {
+  left: 50%;
+  width: 50%;
+}
+.journey-stops li:last-child button:before {
+  right: 50%;
+  width: 50%;
+}
+.journey-directions {
+  gap: 14px;
+}
+.experience .journey-directions button {
+  gap: 20px;
+  min-height: 49px;
+  min-width: 49px;
+  border: 1px solid #ffe8bba6;
+  border-radius: 36px;
+  font-size: 14px;
+}
+.journey-directions button [aria-hidden] {
+  font-size: 21px;
+}
+.experience .journey-directions button[data-next-location] {
+  padding: 0 20px;
+}
+.experience .journey-directions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.experience .pilot-waypoints {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  inset: 0 0 auto;
+  z-index: 4;
+  height: var(--view);
+  transform: scale(1.045) translate3d(var(--parallax-x), var(--parallax-y), 0);
+  transform-origin: center;
+  transition: transform 220ms ease-out;
+}
+.experience .pilot-waypoint {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  top: var(--pilot-y);
+  left: var(--pilot-x);
+  width: 52px;
+  height: 52px;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  color: #ffdf99;
+  isolation: isolate;
+}
+.pilot-waypoint__pin {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffebbf;
+  border-radius: 50%;
+  background: #160e0970;
+  box-shadow:
+    0 0 0 4px #110c0652,
+    0 0 0 5px #ffdb918f,
+    0 0 26px #ffc76991;
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+.pilot-waypoint__pin i {
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  border: 1px solid #fff1c6;
+  background: #ffd281bf;
+  box-shadow: 0 1px 5px #201509;
+}
+.pilot-waypoint__pin:before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid #ffdf894d;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.pilot-waypoint__label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(calc(-50% + var(--label-shift, 0px)));
+  width: max-content;
+  max-width: 178px;
+  padding: 6px 12px;
+  background: #1b130deb;
+  color: #fff0d3;
+  border: 1px solid #ffdb8e50;
+  box-shadow: 0 5px 16px #21100047;
+  border-radius: 3px;
+  font-size: 13px;
+  font-weight: 670;
+  line-height: 1.35;
+}
+[data-pilot-label-side="below"] .pilot-waypoint__label {
+  top: calc(100% + 6px);
+  bottom: auto;
+}
+.pilot-waypoint:hover .pilot-waypoint__pin,
+.pilot-waypoint:focus-visible .pilot-waypoint__pin {
+  background: #291702;
+  box-shadow:
+    0 0 0 8px #ffdc9577,
+    0 0 0 10px #ffe0aa85,
+    0 0 46px #ffb526b8;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .experience[data-motion="on"]
+    [data-primary="true"]
+    .pilot-waypoint__pin:before {
+    animation: landmark-pulse 3s ease-out infinite;
+  }
+  @keyframes landmark-pulse {
+    0% {
+      opacity: 0;
+      scale: 0.8;
+    }
+    25% {
+      opacity: 1;
+    }
+    90%,
+    100% {
+      opacity: 0;
+      scale: 1.65;
+    }
+  }
+  .experience[data-motion="on"]:not(.is-traversing) .wayfinding {
+    animation: arrive-at-place 0.55s ease-out both;
+  }
+  @keyframes arrive-at-place {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
+}
+.experience [hidden] {
+  display: none !important;
+}
+html[data-experience-state="arrival"]
+  :is(.compass-footer, .wayfinding, .pilot-waypoints, .horizon-tools button) {
+  display: none;
+}
+.experience .explore-dialog {
+  font-family: Manrope, system-ui, sans-serif;
+  color: var(--paper);
+  line-height: 1.55;
+  border-radius: 8px;
+  background: linear-gradient(125deg, #2c2118, #15120f 85%);
+  border: 1px solid #ffdb994a;
+  max-height: 90dvh;
+  overflow: auto;
+}
+/* The frame owns scrolling. Keep the dialog border and any toolbar outside it. */
+.experience .explore-dialog[open]:has(> .explore-dialog__frame) {
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+}
+.experience .explore-dialog > .explore-dialog__frame {
+  min-height: 0;
+  overscroll-behavior: contain;
+  scrollbar-color: #b28a52 transparent;
+  scrollbar-width: thin;
+}
+.experience .explore-dialog::backdrop {
+  background: #0d0904a8;
+  backdrop-filter: blur(8px);
+}
+.experience .explore-dialog h2 {
+  color: inherit;
+  font: 500 clamp(36px, 4vw, 70px)/1 var(--title);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  margin: 0.15em 0;
+}
+.experience .journey-notes {
+  width: min(900px, 92vw);
+}
+.note-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30% auto;
+}
+.note-grid :is(aside, article) {
+  padding: clamp(22px, 3vw, 54px);
+}
+.note-grid aside {
+  background: #ffd6980b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+  gap: 12px;
+}
+.note-grid aside small {
+  display: block;
+  color: var(--accent);
+  font-size: 11px;
+}
+.note-grid aside strong {
+  font: 500 42px/1.3 var(--title);
+}
+.experience .note-grid aside button {
+  border-bottom: 1px solid var(--hline);
+}
+.note-grid .guide-portrait {
+  width: clamp(108px, 10vw, 170px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.note-grid .dialog-close,
+.journey-reader .dialog-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  z-index: 2;
+}
+.note-grid p {
+  margin: 0 0 1em;
+  color: #e3dace;
+}
+.note-grid article p:first-child {
+  margin-right: 32px;
+}
+.note-grid article h2 {
+  margin-bottom: 20px !important;
+}
+.note-grid article p[data-clue] {
+  color: var(--accent);
+}
+.experience :is(.journey-confirm, .power-dialog) {
+  width: min(640px, 92vw);
+}
+.experience .journey-reader {
+  width: min(960px, 92vw);
+}
+.journey-reader .explore-dialog__frame {
+  padding: clamp(20px, 4vw, 60px);
+  padding-top: 54px;
+}
+.journey-reader .chapter-panel__inside {
+  display: block;
+  position: static;
+  max-height: none;
+  overflow: visible;
+}
+.journey-reader .chapter-panel__inside > * + * {
+  margin-top: 20px;
+}
+.journey-reader .chapter-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+.power-list {
+  display: grid;
+  gap: 10px;
+}
+.experience .power-list button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  background: #ffffff06;
+  color: var(--paper);
+  gap: 22px;
+  padding: 14px 22px;
+  border-radius: 5px;
+  border: 1px solid var(--hline);
+}
+.experience .power-list button:is(:hover, [aria-pressed="true"]) {
+  background: #fece8218;
+  border-color: var(--accent);
+}
+.power-list small,
+.power-list strong {
+  display: block;
+}
+.power-list small {
+  font-size: 14px;
+  opacity: 0.86;
+}
+.power-list .ability-dock__glyph {
+  font-size: 29px;
+  color: var(--accent);
+}
+.chamber-tabs {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.chamber-tabs button[aria-pressed="true"] {
+  color: var(--accent);
+  border-bottom: 2px solid currentColor;
+}
+.experience .guide-card__figure {
+  overflow: hidden;
+}
+.experience .guide-card__figure img {
+  object-fit: contain;
+  object-position: center top;
+}
+.experience .journey-confirm .journey-actions {
+  justify-content: space-between;
+}
+.experience .journey-directions .traversal-controls__copy {
+  display: inline;
+}
+.experience :is(a, button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+@media (max-width: 1120px) {
+  .journey-stops {
+    display: none;
+  }
+  .experience .wayfinding {
+    width: 42%;
+  }
+  .experience .wayfinding h2 {
+    font-size: min(7vw, 10vh);
+  }
+  .experience :is(.journey-intro, .scene-question) {
+    font-size: 16px;
+  }
+  .journey-actions {
+    gap: 15px;
+    margin-top: 21px;
+  }
+  .experience .journey-cta {
+    padding: 10px 15px;
+    min-height: 48px;
+    gap: 16px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 750px), (max-height: 580px) {
+  :root {
+    --hpad: 5vw;
+    --edge: 6vw;
+  }
+  .experience {
+    --bar: 66px;
+  }
+  .experience .horizon-header .world-sign {
+    font-size: 26px;
+    gap: 6px;
+  }
+  .world-sign svg {
+    width: 31px;
+    height: 31px;
+  }
+  .horizon-tools {
+    gap: 10px;
+  }
+  .experience .horizon-tools button,
+  .experience .journey-exit {
+    font-size: 13px;
+    gap: 6px;
+    min-width: 34px;
+  }
+  .journey-exit {
+    padding: 4px 10px;
+    min-height: 36px;
+  }
+  .journey-exit span,
+  .route-label span,
+  .journey-settings small,
+  .journey-crossing > span + span {
+    display: none;
+  }
+  .journey-settings,
+  .journey-directions {
+    gap: 10px;
+  }
+  .experience .journey-guide {
+    gap: 8px;
+    font-size: 13px;
+  }
+  .experience .journey-crossing {
+    padding-left: 12px;
+    min-width: 40px;
+  }
+  .experience .journey-directions button {
+    min-width: 44px;
+    min-height: 44px;
+    gap: 9px;
+    font-size: 13px;
+  }
+  .experience .journey-directions button[data-next-location] {
+    padding: 0 12px;
+  }
+  .guide-portrait {
+    width: 38px;
+    height: 38px;
+  }
+  .horizon-bottom,
+  .compass-footer {
+    min-height: 72px;
+  }
+  .experience .journey-tag,
+  .route-label {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    gap: 9px;
+  }
+  .note-grid {
+    display: block;
+  }
+  .note-grid aside {
+    padding: 14px 60px 14px 18px;
+    flex-direction: row;
+    text-align: left;
+    justify-content: flex-start;
+  }
+  .note-grid .guide-portrait {
+    width: 54px;
+  }
+  .note-grid aside strong {
+    font-size: 27px;
+  }
+  .experience .note-grid aside small {
+    display: none;
+  }
+  .experience .note-grid aside button {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .note-grid article p:first-child {
+    margin-right: 0;
+  }
+  .experience .journey-confirm .journey-actions {
+    justify-content: center;
+  }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 580px) and (min-height: 550px) {
+  .experience {
+    --view: 59%;
+    background: #130f0a;
+  }
+  html[data-experience-state="arrival"] .experience {
+    --view: 100%;
+  }
+  .experience .scene .scene__veil {
+    background: linear-gradient(
+      #100a05aa,
+      transparent 35%,
+      transparent 69%,
+      #130f0a
+    );
+  }
+  html[data-experience-state="arrival"] .experience .scene__veil {
+    background: linear-gradient(
+      #100a0599,
+      transparent 25%,
+      #110b05b0 59%,
+      #130f0a
+    );
+  }
+  .experience .scene__vignette {
+    opacity: 0.2;
+  }
+  .experience .wayfinding,
+  .experience[data-reading-side="right"] .wayfinding,
+  .horizon-heading {
+    top: auto;
+    bottom: max(13.5%, 86px);
+    left: calc(var(--edge) - 6px);
+    right: calc(var(--edge) - 6px);
+    width: auto;
+    max-height: 45%;
+    padding: 6px;
+  }
+  .horizon-heading {
+    transform: none;
+    max-height: 68%;
+    bottom: 16%;
+  }
+  .experience .horizon-heading h1 {
+    font-size: min(27vw, 16vh);
+    margin: 12px 0 14px;
+  }
+  .experience[data-scene-mode] .wayfinding h2,
+  .experience[data-location] .wayfinding h2 {
+    font-size: clamp(37px, min(12vw, 6.8vh), 76px);
+    margin: 10px 0 14px;
+    line-height: 0.98;
+    text-wrap: initial;
+  }
+  .experience .wayfinding h2 em {
+    display: inline;
+  }
+  .experience .wayfinding .scene-question {
+    font-size: clamp(15px, 2dvh, 20px);
+    line-height: 1.4;
+    max-width: 46ch;
+  }
+  .experience .wayfinding .journey-actions {
+    gap: 6px 14px;
+    margin-top: 16px;
+  }
+  .experience .object-list {
+    margin-top: 3px;
+    gap: 0 17px;
+  }
+  .experience .object-list button {
+    font-size: 13px;
+    min-height: 36px;
+  }
+  .experience .journey-settings small {
+    display: none;
+  }
+  .experience.is-viewing-scene {
+    --view: 100%;
+  }
+}
+@media (max-width: 490px) {
+  .experience .horizon-tools [data-view-scene-button] {
+    display: none;
+  }
+  .experience .journey-directions .traversal-controls__copy {
+    display: none;
+  }
+  .horizon-tools {
+    gap: 5px;
+  }
+  .journey-actions {
+    gap: 12px;
+  }
+  .experience .journey-cta {
+    font-size: 13px;
+    gap: 9px;
+    padding: 9px 13px;
+  }
+  .experience .journey-link {
+    font-size: 13px;
+    gap: 5px;
+  }
+}
+@media (max-width: 390px) {
+  .experience .horizon-header .world-sign {
+    font-size: 23px;
+  }
+  .horizon-tools svg,
+  .horizon-header .world-sign svg {
+    display: none;
+  }
+  .experience .journey-exit {
+    font-size: 12px;
+  }
+}
+@media (max-height: 670px) and (max-aspect-ratio: 1/1) {
+  .experience {
+    --view: 53%;
+  }
+  .experience .wayfinding,
+  .experience[data-reading-side="right"] .wayfinding {
+    max-height: 48%;
+    bottom: 73px;
+  }
+  .experience .wayfinding .journey-actions {
+    margin-top: 9px;
+  }
+  .experience .wayfinding .scene-question {
+    font-size: 14px;
+  }
+}
+@media (max-height: 580px) and (min-aspect-ratio: 1/1) {
+  .experience {
+    --bar: 50px;
+  }
+  .horizon-bottom,
+  .compass-footer {
+    min-height: 55px;
+  }
+  .wayfinding {
+    bottom: 57px;
+    max-height: calc(100% - 112px);
+  }
+  .horizon-heading {
+    max-height: calc(100% - 110px);
+    top: 50%;
+  }
+  .experience .horizon-heading h1 {
+    font-size: 18vh;
+    margin: 4px 0;
+  }
+  .experience[data-scene-mode] .wayfinding h2 {
+    font-size: 10vh;
+    margin: 7px 0;
+  }
+  .experience .wayfinding h2 em {
+    display: inline;
+  }
+  .experience :is(.journey-intro, .scene-question) {
+    font-size: 14px;
+  }
+  .experience .journey-actions {
+    margin-top: 8px;
+  }
+}
+.experience [data-chamber-route]:not([aria-current]) {
+  display: none;
+}
+.chamber-tabs {
+  padding-right: 29px;
+  gap: 3px 18px;
+}
+.experience .chamber-tabs button[aria-pressed="true"] {
+  color: var(--accent);
+  box-shadow: inset 0 -2px var(--accent);
+}
+.experience .journey-reader a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.experience .review-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.experience [data-review-choice] {
+  padding: 10px 18px;
+  min-height: 44px;
+  background: transparent;
+  color: var(--paper);
+  border: 1px solid var(--hline);
+}
+.experience
+  [data-review-choice]:is(:focus-visible, :hover, [aria-pressed="true"]) {
+  background: var(--accent);
+  color: #27190b;
+}
+[data-review-result] {
+  padding: 14px 18px;
+  background: #ffe9b510;
+  border-left: 2px solid var(--accent);
+}
+@media (max-width: 540px) {
+  .experience .chamber-tabs button {
+    font-size: 12px;
+  }
+  .chamber-tabs {
+    gap: 4px 11px;
+  }
+}
+@media (max-width: 370px) {
+  .experience .horizon-header .world-sign {
+    font-size: 21px;
+  }
+  .experience .horizon-tools button {
+    min-width: 28px;
+  }
+  .journey-exit {
+    padding: 3px 8px;
+  }
+}
+@media (min-height: 670px) and (max-aspect-ratio: 1/1) {
+  .experience[data-scene-mode="inner"] .wayfinding {
+    max-height: 46%;
+    bottom: max(13.5%, 83px);
+  }
+}
+
+/* The Bazaar's vanishing point sits just left of centre in a 16:9 crop. */
+@media (min-aspect-ratio: 1/1) and (min-width: 581px) {
+  .experience[data-location="bazaar-skill"][data-scene-mode="outer"]
+    .wayfinding {
+    width: 32%;
+  }
+  .experience[data-location="bazaar-skill"][data-scene-mode="outer"]
+    .wayfinding
+    h2 {
+    font-size: min(7vw, 11.5dvh);
+  }
+}
+.experience .pilot-waypoints {
+  z-index: 7;
+}
+.experience .journey-reader .inside-now-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 12px;
+}
+.experience
+  .journey-reader
+  :is(
+    .inside-now-card p,
+    [data-chapter-inside-summary],
+    [data-chapter-tab-panel] p
+  ) {
+  font-size: 15px;
+  line-height: 1.55;
+}
+.experience .journey-reader h3 {
+  font: 500 clamp(32px, 3.2vw, 46px)/1.08 var(--title);
+  margin: 6px 0;
+}
+.experience .journey-reader h4 {
+  font-size: 19px;
+  line-height: 1.3;
+}
+.experience .journey-reader [data-inside-tab] {
+  font-size: 14px;
+  min-height: 44px;
+}
+
+/* Keep the guide on the painting and let the power originate at their body. */
+.experience.is-traversing .pilot-waypoints {
+  opacity: 0;
+  pointer-events: none;
+}
+.experience.is-reframing .companion img,
+.experience.is-traversing .companion img {
+  transition: none !important;
+}
+.companion .landing-ring {
+  position: absolute;
+  width: 160%;
+  height: 13%;
+  border: 2px solid #ffdfa3;
+  bottom: -6.5%;
+  left: -30%;
+  border-radius: 50%;
+  opacity: 0;
+  box-shadow:
+    0 0 16px #fcbd4e,
+    inset 0 0 12px #fff3ad;
+  pointer-events: none;
+}
+.experience .companion[data-grounded] .companion__ground {
+  left: 7%;
+  right: 7%;
+  height: 8%;
+  bottom: -4%;
+  background: radial-gradient(
+    ellipse,
+    #0c0805de 0,
+    #17100ace 22%,
+    #25170d77 50%,
+    transparent 72%
+  );
+  filter: blur(1px);
+}
+
+.experience .journey-cta .travel-with {
+  font: inherit;
+}
+.experience .companion[data-grounded] .companion__insight {
+  display: none;
+}
+.crossing-caption {
+  display: none;
+  pointer-events: none;
+}
+.experience .power-dialog {
+  width: min(770px, 94vw);
+}
+.power-dialog .explore-dialog__frame {
+  padding: clamp(18px, 2.4vw, 36px);
+  max-height: 88dvh;
+  overflow-y: auto;
+}
+.experience .power-dialog h2 {
+  font-size: clamp(34px, 4vw, 54px);
+}
+.experience .power-dialog .explore-dialog__header {
+  margin-bottom: 0;
+  padding-bottom: 14px;
+}
+.experience [data-route-power] {
+  text-align: left;
+  background: #fff3d009;
+  border: 1px solid var(--hline);
+  border-radius: 5px;
+  padding: 12px 18px;
+  font-size: 15px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--paper);
+  width: 100%;
+  margin: 16px 0;
+}
+.experience [data-route-power] > span:first-child {
+  color: var(--accent);
+  font-size: 28px;
+}
+.experience .power-dialog small {
+  display: block;
+  color: #ede0c9;
+  font-size: 14px;
+  line-height: 1.45;
+  margin-top: 3px;
+}
+.experience .power-dialog [data-power-lock] {
+  color: var(--accent);
+  font-size: 14px;
+  margin: 12px 0;
+}
+.experience .power-dialog .power-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.experience .power-dialog .power-list button {
+  position: relative;
+  padding: 10px 12px 10px 4px;
+  gap: 6px;
+  min-height: 145px;
+  line-height: 1.4;
+}
+.power-dialog .power-frame {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 34%;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 6px 6px #0007);
+}
+.experience .power-dialog .power-list .power-frame img {
+  display: block;
+  position: absolute;
+  width: 300%;
+  height: auto;
+  max-width: none;
+  max-height: none;
+}
+.experience
+  .power-dialog
+  :is([data-route-power], [data-power-id]):is([aria-pressed="true"], :hover) {
+  border-color: var(--accent);
+  background: #ffd78d19;
+}
+.experience .power-dialog button[aria-pressed="true"] strong {
+  color: var(--accent);
+}
+.experience .power-dialog button[aria-pressed="true"] strong::after {
+  content: " ✓";
+}
+.experience .power-dialog strong {
+  font-size: 16px;
+}
+@media (max-aspect-ratio: 1/1), (max-width: 580px) and (min-height: 550px) {
+  .experience.is-traversing .crossing-caption {
+    display: block;
+    position: absolute;
+    top: calc(var(--view) + 4vh);
+    left: 6%;
+    right: 6%;
+    text-align: center;
+    z-index: 5;
+  }
+  .crossing-caption small {
+    display: block;
+    font: 12px/1.5 var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+  }
+  .crossing-caption span {
+    font: 500 clamp(31px, 9vw, 54px)/1 var(--title);
+  }
+  .experience .journey-settings .journey-crossing > span + span {
+    display: inline;
+  }
+  .experience .journey-settings .journey-crossing {
+    gap: 6px;
+    font-size: 12px;
+    padding-left: 9px;
+  }
+  .journey-crossing .ability-icon {
+    width: 31px;
+    height: 31px;
+  }
+  .experience .journey-settings .journey-crossing {
+    color: var(--accent);
+  }
+}
+@media (max-width: 645px) {
+  .experience .power-dialog .power-list {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .experience .power-dialog .power-list button {
+    min-height: 88px;
+    padding: 7px 8px;
+    gap: 11px;
+  }
+  .power-dialog .power-list img {
+    height: 80px;
+    width: 75px;
+  }
+  .experience .power-dialog small {
+    font-size: 13px;
+  }
+  .experience .power-dialog [data-route-power] {
+    padding: 10px 12px;
+    margin: 8px 0;
+  }
+  .experience .power-dialog [data-power-lock] {
+    font-size: 13px;
+    margin: 3px 0 10px;
+  }
+}
+@media (max-width: 365px) {
+  .experience .journey-settings .journey-crossing > span:first-child {
+    display: none;
+  }
+  .journey-settings,
+  .journey-directions {
+    gap: 6px;
+  }
+}
+
+@media (max-aspect-ratio: 1/1), (max-width: 580px) and (min-height: 550px) {
+  .experience .pilot-skip {
+    top: auto;
+    bottom: max(6vh, calc(env(safe-area-inset-bottom) + 10px));
+    border-color: var(--hline);
+    background-color: #211a11;
+  }
+}
+
+/* Match the moving stage to the same painted area on desktop and phone. */
+[data-ink-stage] {
+  position: fixed;
+  inset: 0 0 auto;
+  width: 100%;
+  height: var(--view);
+  z-index: 17;
+  pointer-events: none;
+}
+.experience[data-pilot-crossing] .companion {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
+  animation: none;
+}
+.experience
+  .companion[data-support]
+  :is(
+    .companion__plate,
+    .companion__rim,
+    .companion__aura,
+    .companion__insight,
+    figcaption
+  ) {
+  display: none;
+}
+.experience .companion[data-support] [data-companion-image] {
+  translate: 0 var(--guide-foot-offset, 6%);
+  transform: none;
+  filter: drop-shadow(0 -1px 0 #ffe4a9) drop-shadow(1px 2px 1px #1d120d6e);
+}
+.companion:is([data-support="hover"], [data-support="flight"]) {
+  translate: calc(var(--parallax-x) * 1.045) calc(var(--parallax-y) * 1.045);
+}
+.experience .companion:not([data-grounded]) .companion__ground {
+  left: -23%;
+  right: -23%;
+  bottom: -22%;
+  height: 28%;
+  background: transparent url("./ink/updraft.svg") center top / 100% auto
+    no-repeat;
+  border-radius: 0;
+  filter: drop-shadow(0 1px 5px #64e6da66);
+}
+.experience .companion[data-support="flight"] .companion__ground {
+  left: -32%;
+  right: -32%;
+  bottom: -25%;
+  height: 31%;
+  background-image: url("./ink/cloudbank.svg");
+  filter: drop-shadow(0 3px 4px #44232c70);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .experience[data-motion="on"]:not(.is-traversing)
+    .companion[data-support="hover"] {
+    animation: air-rest 3.8s ease-in-out infinite;
+  }
+  .experience[data-motion="on"]:not(.is-traversing)
+    .companion[data-support="flight"] {
+    animation: air-rest 3.1s ease-in-out infinite;
+    --lift: -7%;
+  }
+}
+@keyframes air-rest {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(var(--lift, -3.6%));
+  }
+}
+
+.experience
+  .companion[data-face-left]:not([data-at-ease])
+  [data-companion-image]:is(
+    [data-guide-pose="idle"],
+    [data-guide-pose="present"],
+    [data-guide-pose="travel"]
+  ) {
+  scale: -1 1;
+}
+
+.companion:not([data-at-ease]) :is(.guide-eyes, .guide-clasp),
+.companion[data-charge] :is(.guide-eyes, .guide-clasp),
+.companion[data-charge] [data-companion-image] {
+  visibility: hidden;
+}
+.experience .companion[data-at-ease] [data-companion-image] {
+  scale: 1;
+  transform: none;
+}
+.companion .guide-charge {
+  position: absolute;
+  z-index: 4;
+  display: block;
+  left: 15%;
+  bottom: 0;
+  width: 70%;
+  height: 90%;
+  pointer-events: auto;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.companion .guide-charge[hidden],
+.companion .guide-current[hidden],
+.experience.is-viewing-scene .guide-charge,
+.experience.is-traversing .guide-charge,
+.companion:not([data-at-ease]) .guide-charge {
+  display: none;
+}
+.companion .guide-charge:focus-visible {
+  outline: 2px solid #ffe296;
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+.companion .guide-current {
+  position: absolute;
+  pointer-events: none;
+  left: -325%;
+  bottom: -85%;
+  width: 750%;
+  height: 300%;
+  max-width: none;
+  max-height: none;
+  z-index: 2;
+}
+.companion .guide-eyes,
+.companion .guide-clasp {
+  position: absolute;
+  pointer-events: none;
+  translate: -50% -50%;
+  opacity: 0;
+}
+.guide-eyes {
+  width: 9%;
+  height: 1.26%;
+  display: flex;
+  justify-content: space-between;
+}
+.guide-eyes::before,
+.guide-eyes::after {
+  content: "";
+  display: block;
+  width: 40%;
+  height: 75%;
+  border-radius: 50%;
+  background: currentColor;
+  border-bottom: 1px solid #2e170e;
+}
+.guide-clasp {
+  width: 10%;
+  aspect-ratio: 1;
+  background: #fff9ce;
+  clip-path: polygon(
+    50% 0,
+    58% 39%,
+    98% 50%,
+    58% 59%,
+    50% 100%,
+    40% 60%,
+    0 50%,
+    40% 39%
+  );
+}
+.companion:has(.guide-charge:is(:hover, :focus-visible):not([hidden]))
+  [data-companion-image] {
+  filter: drop-shadow(0 0 1px #fff3bd) drop-shadow(0 0 7px #ffbf457d);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .experience[data-motion="on"] .companion[data-at-ease]:not([data-charge]) {
+    .guide-eyes {
+      animation: guide-blink var(--rest-time) steps(1) infinite;
+    }
+    .guide-clasp {
+      animation: guide-glint calc(var(--rest-time) * 1.6) ease-in-out infinite;
+    }
+    [data-companion-image] {
+      animation: guide-settle 0.46s ease-out;
+    }
+  }
+}
+/* The breathing layer covers the scarf and eyes. A soft overlap at the
+   belt keeps lower garments and the planted cane in their original place. */
+.companion .guide-breath {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: none;
+}
+.guide-breath > img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mask-image: linear-gradient(black 42%, transparent 55%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .experience[data-motion="on"]
+    .companion[data-at-ease]:not([data-charge])[data-rigged] {
+    --inhale: -0.47%;
+    --adjust: 0.65%;
+    --drift: 0.34deg;
+    &[data-at-ease="hana"],
+    &[data-at-ease="nia"],
+    &[data-at-ease="mateo"] {
+      --inhale: -0.38%;
+      --adjust: -0.32%;
+      --drift: -0.21deg;
+    }
+    &[data-at-ease="manu"],
+    &[data-at-ease="amani"] {
+      --inhale: -0.61%;
+      --adjust: -0.68%;
+      --drift: -0.46deg;
+    }
+    .guide-breath {
+      display: block;
+      transform-origin: 50% 49%;
+      animation:
+        guide-inhale var(--rest-time) ease-in-out infinite,
+        guide-adjust calc(var(--rest-time) * 2.4) ease-in-out infinite;
+    }
+    .guide-breath > img {
+      filter: drop-shadow(0 -1px 0 #ffe4a9) drop-shadow(1px 2px 1px #1d120d6e);
+    }
+    .guide-breath > .guide-grip[hidden] {
+      display: none;
+    }
+    .guide-breath > .guide-grip:not([hidden]) {
+      filter: none;
+      mask-image: radial-gradient(
+        ellipse 20% 12% at var(--grip),
+        black 55%,
+        transparent 99%
+      );
+      animation: guide-grip calc(var(--rest-time) * 2.4) ease-in-out infinite;
+    }
+    [data-companion-image] {
+      mask-image: linear-gradient(transparent 42%, black 47%);
+    }
+  }
+}
+@keyframes guide-grip {
+  0%,
+  35%,
+  52%,
+  100% {
+    translate: 0 0;
+  }
+  39% {
+    translate: 0.5% -1.15%;
+  }
+  44% {
+    translate: 0.25% -0.6%;
+  }
+  47% {
+    translate: 0.35% -0.76%;
+  }
+}
+@keyframes guide-inhale {
+  0%,
+  88%,
+  100% {
+    translate: 0 0;
+  }
+  38% {
+    translate: 0 var(--inhale);
+  }
+  58% {
+    translate: 0 calc(var(--inhale) * 0.74);
+  }
+}
+@keyframes guide-adjust {
+  0%,
+  35%,
+  84%,
+  100% {
+    transform: none;
+  }
+  44%,
+  64% {
+    transform: translateX(var(--adjust)) rotate(var(--drift));
+  }
+}
+@keyframes guide-blink {
+  0%,
+  32%,
+  36%,
+  100% {
+    opacity: 0;
+  }
+  33%,
+  35% {
+    opacity: 1;
+  }
+}
+@keyframes guide-glint {
+  0%,
+  57%,
+  64%,
+  100% {
+    opacity: 0;
+    rotate: 0deg;
+  }
+  60% {
+    opacity: 0.9;
+    rotate: 44deg;
+  }
+}
+@keyframes guide-settle {
+  0% {
+    filter: drop-shadow(0 0 3px #ffd78b) brightness(1.13);
+  }
+}
+
+/* Measure destinations at their final coordinates, including when reduced motion
+   applies a short transition duration to every property. The pin still pulses. */
+.experience .pilot-waypoint,
+.experience .pilot-waypoint__label {
+  transition-property: none !important;
+}
+
+.experience[data-motion="on"] .scene__effects-canvas[data-relief] {
+  opacity: 1;
+  transition: transform 220ms ease-out;
+}
+
+@media (min-width: 1020px) and (min-aspect-ratio: 6/5) {
+  .experience[data-scene-mode="inner"][data-location="stone-pass"] .wayfinding {
+    width: 30%;
+  }
+  .experience[data-scene-mode="inner"][data-location="oasis-audience"]
+    .wayfinding {
+    width: 29%;
+  }
+}
+
+/* The fourth tap briefly lights the painting from the guide's position.
+   The inks are on the guide canvas, above this light and below the controls. */
+@media (prefers-reduced-motion: no-preference) {
+  .experience[data-motion="on"]:has([data-power-phase="hold"]) .scene {
+    animation: draw-light 1.34s ease-in both;
+  }
+  .experience[data-motion="on"]:has([data-power-phase="burst"]) .scene {
+    animation: impact-light 690ms ease-out both;
+  }
+  .experience[data-motion="on"]:has([data-power-phase="burst"]) .scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    --centre: calc(var(--avatar-left) + var(--avatar-height) * 0.333)
+      calc(var(--avatar-top) + var(--avatar-height) * 0.38);
+    --flare: color-mix(in srgb, var(--guide-accent) 70%, #fff);
+    background:
+      radial-gradient(
+        ellipse at var(--centre),
+        var(--flare) 0%,
+        transparent 58%
+      ),
+      var(
+        --trail,
+        repeating-conic-gradient(
+          from 13deg at var(--centre),
+          transparent 0deg 5deg,
+          var(--flare) 5.3deg,
+          transparent 5.7deg 12deg
+        )
+      );
+    mix-blend-mode: screen;
+    animation: light-spill 660ms ease-out both;
+  }
+  .experience:has(
+      [data-at-ease="sol"],
+      [data-at-ease="ren"],
+      [data-at-ease="lucia"]
+    )
+    .scene::after {
+    --trail: repeating-radial-gradient(
+      ellipse at var(--centre),
+      transparent 0 8vw,
+      var(--flare) 8.2vw,
+      transparent 8.6vw 11vw
+    );
+  }
+  .experience:has(
+      [data-at-ease="zuri"],
+      [data-at-ease="mateo"],
+      [data-at-ease="avery"]
+    )
+    .scene::after {
+    --trail: repeating-linear-gradient(
+      -31deg,
+      transparent 0 8vmin,
+      var(--flare) 8.4vmin,
+      transparent 8.5vmin 13vmin
+    );
+  }
+  .experience:has(
+      [data-at-ease="hana"],
+      [data-at-ease="manu"],
+      [data-at-ease="priya"]
+    )
+    .scene::after {
+    --trail: linear-gradient(0deg, var(--flare), transparent 53%);
+  }
+}
+@keyframes draw-light {
+  0%,
+  42% {
+    filter: brightness(1);
+  }
+  100% {
+    filter: brightness(0.7) saturate(0.81);
+  }
+}
+@keyframes impact-light {
+  0% {
+    filter: brightness(0.7) saturate(0.81);
+  }
+  16% {
+    filter: brightness(1.23) saturate(1.26);
+  }
+  100% {
+    filter: brightness(1) saturate(1);
+  }
+}
+@keyframes light-spill {
+  from {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.53;
+  }
+  53% {
+    opacity: 0.22;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* The guide and crest rise together. The foot of the column stays on the lake. */
+.companion .water-spout {
+  display: none;
+}
+@property --water-lift {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+.experience .companion[data-water] .companion__ground {
+  inset: 100% -15% auto;
+  height: calc(var(--water-depth) + var(--water-lift, 0px));
+  background: none;
+  filter: none;
+  pointer-events: none;
+}
+.experience[data-location="oasis-audience"]
+  .companion[data-water]
+  .companion__ground {
+  left: -1%;
+  right: -1%;
+}
+.companion[data-water] .water-spout {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .experience[data-motion="on"]:not(.is-traversing)
+    .companion[data-water][data-support="hover"] {
+    animation: water-bob 3.8s ease-in-out infinite;
+    transform: translateY(calc(-1 * var(--water-lift, 0px)));
+    .spout-spin {
+      animation: spout-turn 1.45s linear infinite;
+    }
+    .pool-wake {
+      animation: ring-out 3.6s ease-out infinite;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+    .pool-wake + .pool-wake {
+      animation-delay: -1.8s;
+    }
+    .spout-spray {
+      animation: aerate 1.6s ease-out infinite;
+    }
+    .spout-spray + .spout-spray {
+      animation-delay: -0.86s;
+    }
+    .spout-curl {
+      animation: break-crest 2.8s ease-in-out infinite alternate;
+    }
+    .spout-twist {
+      animation: updraft 2.45s ease-in-out infinite;
+    }
+    .spout-eddy {
+      animation: meander 2.3s ease-in-out infinite alternate;
+    }
+    .spout-drop {
+      animation: scatter 1.58s linear infinite;
+    }
+    .spout-drop + .spout-drop {
+      animation-delay: -0.93s;
+      animation-duration: 1.75s;
+    }
+  }
+}
+@keyframes water-bob {
+  0%,
+  100% {
+    --water-lift: 0px;
+  }
+  50% {
+    --water-lift: calc(var(--avatar-height) * 0.032);
+  }
+}
+@keyframes spout-turn {
+  to {
+    transform: translateY(-42px);
+  }
+}
+@keyframes ring-out {
+  from {
+    transform: scale(0.62);
+    opacity: 0.2;
+  }
+  23% {
+    opacity: 0.85;
+  }
+  to {
+    transform: scale(1.59);
+    opacity: 0;
+  }
+}
+@keyframes aerate {
+  from {
+    transform: scaleX(0.68) translateY(17px);
+    opacity: 0;
+  }
+  27% {
+    opacity: 0.95;
+  }
+  55% {
+    transform: scaleX(1.05) translateY(-10px);
+    opacity: 0.85;
+  }
+  to {
+    transform: scaleX(1.38) translateY(14px);
+    opacity: 0;
+  }
+}
+@keyframes break-crest {
+  from {
+    transform: scale(0.97, 1.08) skewX(-5deg);
+  }
+  to {
+    transform: scale(1.025, 0.91) skewX(6deg);
+  }
+}
+@keyframes meander {
+  from {
+    transform: translateX(-4px) scaleX(0.95);
+  }
+  to {
+    transform: translateX(5px) scaleX(1.06);
+  }
+}
+@keyframes scatter {
+  0% {
+    transform: scaleX(0.77) translateY(10px);
+    opacity: 0;
+  }
+  18% {
+    transform: scaleX(0.88) translateY(-2px);
+    opacity: 1;
+  }
+  36% {
+    transform: scaleX(0.99) translateY(-7px);
+  }
+  52% {
+    transform: scaleX(1.07) translateY(-4px);
+    opacity: 1;
+  }
+  85%,
+  100% {
+    transform: scaleX(1.22) translateY(26px);
+    opacity: 0;
+  }
+}
+@keyframes updraft {
+  0% {
+    transform: translateY(17px) skewX(6deg);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.96;
+  }
+  65% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(-21px) skewX(-5deg);
+    opacity: 0;
+  }
+}

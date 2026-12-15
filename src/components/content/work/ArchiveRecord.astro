@@ -1,0 +1,63 @@
+---
+import { sitePath } from "../../../lib/urls";
+import { archive, snapshotFor } from "./projects";
+import type { Project } from "../../../lib/content/schemas";
+interface Props {
+  project: Project;
+  projects: Project[];
+}
+const { project, projects } = Astro.props;
+const entries = projects.filter((item) => Object.hasOwn(archive, item.id));
+const entry = snapshotFor(project.id);
+if (!entry) throw new Error("Missing archive record for " + project.id);
+---
+
+<div class="shelf">
+  <nav class="archive-list" aria-label="Earlier projects">
+    <b class="rubric">Earlier projects</b>
+    {
+      entries.map((item, i) => (
+        <a
+          href={sitePath(`work/${item.slug}/`)}
+          aria-current={item.id === project.id ? "page" : undefined}
+        >
+          <small>{String(i + 1).padStart(2, "0")}</small>
+          {snapshotFor(item.id)?.name}
+        </a>
+      ))
+    }
+  </nav>
+  <section class="archive-detail" aria-labelledby="archive-title">
+    <b class="rubric">{entry.scope}</b>
+    <h1 id="archive-title">{entry.name}</h1>
+    <p>{entry.question}</p>
+    <dl>
+      {
+        [
+          ["Input", entry.input],
+          ["Method", entry.method],
+          ["Output", entry.output],
+        ].map(([label, detail]) => (
+          <div>
+            <>
+              <dt>{label}</dt>
+              <dd>{detail}</dd>
+            </>
+          </div>
+        ))
+      }
+    </dl>
+    <div class="why"><b>My contribution and scope</b>{entry.credit}</div>
+    {
+      project.publicUrl && (
+        <a href={project.publicUrl} target="_blank" rel="noreferrer">
+          View repository{" "}
+          <>
+            <span aria-hidden="true">↗</span>
+            <span class="visually-hidden"> (opens in a new tab)</span>
+          </>
+        </a>
+      )
+    }
+  </section>
+</div>

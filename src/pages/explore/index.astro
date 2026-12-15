@@ -3,6 +3,8 @@ import "@fontsource-variable/source-serif-4/wght.css";
 import "@fontsource-variable/ibm-plex-sans/wght.css";
 import "@fontsource/ibm-plex-mono/400.css";
 
+import WaterSpout from "../../components/immersive/WaterSpout.astro";
+import RouteAtlas from "../../components/immersive/RouteAtlas.astro";
 import ContextChamber from "../../components/immersive/ContextChamber.astro";
 import ArchiveCheckpoint from "../../components/immersive/ArchiveCheckpoint.astro";
 import JourneyCheckpoints from "../../components/immersive/JourneyCheckpoints.astro";
@@ -100,6 +102,7 @@ const structuredData = JSON.stringify({
       href={sitePath("assets/immersive/anzania-explorer-v2.css")}
     />
 
+    <link rel="stylesheet" href={sitePath("assets/immersive/journey.css")} />
     <meta property="og:site_name" content="Bongo Seakhoa - Portfolio" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
@@ -143,8 +146,6 @@ const structuredData = JSON.stringify({
           data-scene-foreground
         >
         </div>
-        <div class="pilot-roller" data-pilot-roller="left" hidden></div>
-        <div class="pilot-roller" data-pilot-roller="right" hidden></div>
         <canvas
           class="scene__effects-canvas"
           data-scene-effects
@@ -176,214 +177,151 @@ const structuredData = JSON.stringify({
       </div>
 
       <section
-        class="arrival-gate"
+        class="horizon-entry"
         data-arrival-gate
         aria-labelledby="arrival-title"
         hidden
       >
-        <div class="arrival-gate__frame">
-          <p class="arrival-gate__kicker">A portfolio told as a journey</p>
-          <h1 id="arrival-title">ANZANIA</h1>
-          <p class="arrival-gate__definition">Anzania is a fictional place.</p>
-          <p class="arrival-gate__invitation">
-            Cross eight locations. Choose an original illustrated companion and
-            decide how you travel. Every place opens into a deeper, living
-            record of the work.
+        <div class="horizon-heading">
+          <p class="journey-tag">A portfolio by Bongo Seakhoa</p>
+          <h1 id="arrival-title">Anzania</h1>
+          <p class="journey-intro">
+            <span>Anzania is a fictional place.</span> Choose a guide to lead you
+            through eight places and the work behind them.
           </p>
-          <div class="arrival-gate__actions">
-            <button
-              class="explore-button explore-button--primary"
-              data-begin-journey
-              type="button"
+          <div class="journey-actions">
+            <button type="button" class="journey-cta" data-begin-journey
+              ><span class="travel-with"
+                >Travel with <b data-guide-label>Amani</b></span
+              >
+              <span aria-hidden="true">→</span></button
             >
-              Begin the journey
-              <span aria-hidden="true">→</span>
-            </button>
-            <a class="explore-button explore-button--quiet" href={sitePath("")}>
-              Continue in Static View
-            </a>
+            <button type="button" class="journey-link" data-open-atlas
+              >Open atlas <span aria-hidden="true">◇</span></button
+            >
           </div>
-          <p class="arrival-gate__note">
-            Keyboard: left and right travel · Enter opens a location · hold V to
-            view the scene · hold L to look back
-          </p>
+        </div>
+        <div class="horizon-bottom">
+          <button
+            type="button"
+            class="journey-guide"
+            data-change-guide
+            aria-haspopup="dialog"
+          >
+            <span class="guide-portrait"><img data-portrait alt="" /></span>
+            <span>Your guide · <strong data-guide-label>Amani</strong></span>
+            <span aria-hidden="true">⌄</span>
+          </button>
+          <span class="route-label"
+            >01 / 08 <span> · Threshold Dunes</span></span
+          >
         </div>
       </section>
-
-      <div class="explorer-shell" data-explorer hidden>
-        <header class="explorer-topbar">
-          <a
-            class="explorer-brand"
-            href={sitePath("")}
-            aria-label="Return to Bongo Seakhoa's Static View portfolio"
+      <header class="horizon-header" data-world-header hidden>
+        <button
+          type="button"
+          class="world-sign"
+          data-home
+          aria-label="Anzania introduction"
+          ><svg
+            class="seal"
+            viewBox="0 0 52 52"
+            stroke="currentColor"
+            fill="none"
+            aria-hidden="true"
+            ><circle cx="26" cy="26" r="20.5"></circle><circle
+              cx="26"
+              cy="26"
+              r="17.5"
+              stroke-dasharray="1 3"></circle><path
+              d="M26 0l3.3 22.7L52 26l-22.7 3.3L26 52l-3.3-22.7L0 26l22.7-3.3Z"
+              fill="currentColor"
+              stroke="none"></path><path
+              d="M13 13l9 13-9 13 13-9 13 9-9-13 9-13-13 9Z"
+              fill="currentColor"
+              stroke="none"></path><circle cx="26" cy="26" r="4" fill="#251d14"
+            ></circle><circle cx="26" cy="26" r="1.6" fill="currentColor"
+            ></circle></svg
+          > Anzania</button
+        >
+        <nav class="horizon-tools" aria-label="Explore controls">
+          <button
+            type="button"
+            data-map-button
+            aria-haspopup="dialog"
+            aria-label="Atlas"
           >
-            <span class="explorer-brand__name">BONGO SEAKHOA</span>
-            <span class="explorer-brand__world">Explore Anzania</span>
-          </a>
-
-          <div class="journey-progress" aria-label="Journey progress">
-            <span class="journey-progress__label" data-progress-label
-              >01 / 08</span
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              aria-hidden="true"
+              ><path
+                d="M2.5 5.5 9 3l6 2.5L21.5 3v15.5L15 21l-6-2.5L2.5 21ZM9 3v15.5M15 5.5V21"
+              ></path></svg
+            > Atlas
+          </button>
+          <button
+            data-view-scene-button
+            type="button"
+            aria-label="Press and hold to view the current scene"
+            aria-keyshortcuts="V"
+            aria-pressed="false"
+            title="Hold to view scenery"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+              ><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"></path></svg
             >
-            <span class="journey-progress__track" aria-hidden="true">
-              <span data-progress-bar></span>
-            </span>
-          </div>
-
-          <nav class="explorer-tools" aria-label="Explore controls">
-            <button
-              class="tool-button"
-              data-map-button
-              type="button"
-              aria-haspopup="dialog"
-              aria-label="Atlas"
-            >
-              <span aria-hidden="true">◇</span>
-              <span>Atlas</span>
-            </button>
-            <button
-              class="tool-button"
-              data-guide-button
-              type="button"
-              aria-haspopup="dialog"
-              aria-label="Guide"
-            >
-              <span aria-hidden="true">◉</span>
-              <span>Guide</span>
-            </button>
-            <button
-              class="tool-button tool-button--scene"
-              data-view-scene-button
-              type="button"
-              aria-label="Press and hold to view the current scene"
-              aria-keyshortcuts="V"
-              aria-pressed="false"
-            >
-              <span aria-hidden="true">◫</span>
-              <span data-view-scene-label>View scene</span>
-            </button>
-            <button
-              class="tool-button"
-              data-options-button
-              type="button"
-              aria-haspopup="dialog"
-              aria-label="Options"
-            >
-              <span aria-hidden="true">＋</span>
-              <span>Options</span>
-            </button>
-          </nav>
-        </header>
-
+          </button>
+          <button
+            type="button"
+            data-options-button
+            aria-haspopup="dialog"
+            aria-label="Options"
+            title="Options">•••</button
+          >
+          <a
+            class="journey-exit"
+            href={sitePath("")}
+            aria-label="Exit to professional portfolio"
+            ><span>Exit to </span>Portfolio ↗</a
+          >
+        </nav>
+      </header>
+      <div class="explorer-shell" data-explorer hidden>
         <ContextChamber />
         <ArchiveCheckpoint />
         <JourneyCheckpoints />
-
-        <aside class="location-rail" aria-label="Anzania locations">
-          <p class="location-rail__title">THE CROSSING</p>
-          <ol data-location-rail-list></ol>
-        </aside>
-
         <main
-          class="chapter-panel"
+          class="wayfinding"
           id="chapter-content"
           data-chapter-panel
           data-mode="outer"
           aria-labelledby="location-name"
         >
-          <div
-            class="chapter-panel__body"
-            data-chapter-body
-            role="region"
-            aria-label="Location and project evidence"
-            tabindex="0"
-          >
-            <header class="location-mark">
-              <div class="location-mark__overline">
-                <p class="location-mark__number" data-location-number>01</p>
-                <p class="location-mark__region" data-location-region>
-                  The Western Reach
-                </p>
-              </div>
-              <h2 id="location-name" data-location-name tabindex="-1">
-                Threshold Dunes
-              </h2>
-              <p class="location-mark__brief" data-scene-brief></p>
-              <div class="location-mark__actions">
-                <a class="location-mark__evidence" data-scene-evidence hidden
-                ></a>
-                <button
-                  class="scene-action scene-action--portal"
-                  data-scene-portal
-                  type="button"
-                  hidden></button>
-              </div>
-            </header>
-            <div class="chapter-panel__meta">
-              <p class="chapter-panel__eyebrow" data-chapter-eyebrow>
-                The point of entry
-              </p>
-              <p class="chapter-panel__signal">
-                <span data-chapter-signal>Now building</span>
-                <strong data-chapter-signal-value
-                  >Reliable company intelligence and retail data systems</strong
-                >
-              </p>
-            </div>
-            <h2 id="chapter-title" data-chapter-title>
-              Work that turns ambiguity into usable systems.
-            </h2>
-            <p class="chapter-panel__lead" data-chapter-lead></p>
-            <div class="chapter-panel__actions" data-chapter-actions></div>
-            <section
-              class="chapter-panel__inside"
-              data-chapter-inside
-              aria-labelledby="inside-title"
-            >
-              <div class="chapter-panel__inside-header">
-                <div>
-                  <p data-chapter-inside-kicker>Inside the waystation</p>
-                  <h3 id="inside-title" data-chapter-inside-title>
-                    A live map of what Bongo is building now.
-                  </h3>
-                </div>
-                <p
-                  class="chapter-panel__inside-summary"
-                  data-chapter-inside-summary
-                >
-                </p>
-              </div>
-              <div
-                class="chapter-panel__tabs"
-                data-chapter-tabs
-                role="tablist"
-                aria-label="Project evidence sections"
-              >
-              </div>
-              <div
-                class="chapter-panel__tab-panel"
-                id="inside-panel"
-                data-chapter-tab-panel
-                role="tabpanel"
-                tabindex="0"
-              >
-              </div>
-              <a
-                class="chapter-panel__artifact"
-                data-chapter-artifact
-                href={sitePath("work/")}
-              >
-                <span>Recommended route</span>
-                <strong>Systems, research and professional record</strong>
-                <small>Continue into the complete evidence.</small>
-                <b aria-hidden="true">↗</b>
-              </a>
-            </section>
-            <div class="chapter-panel__evidence" data-chapter-evidence></div>
-            <div class="chapter-panel__facts" data-chapter-facts></div>
+          <p class="journey-tag">
+            <span data-location-number>01</span> / 08 <span data-location-region
+            ></span>
+          </p>
+          <h2 id="location-name" data-location-name tabindex="-1"></h2>
+          <p class="scene-question" data-scene-brief></p>
+          <div class="journey-actions">
+            <button type="button" class="journey-cta" data-inspect></button>
+            <button type="button" class="journey-link" data-scene-portal
+            ></button>
           </div>
+          <div class="object-list" data-more-objects></div>
         </main>
-
         <figure
           class="companion"
           data-companion
@@ -393,7 +331,9 @@ const structuredData = JSON.stringify({
           <div class="companion__plate" aria-hidden="true"></div>
           <div class="companion__rim" aria-hidden="true"></div>
           <div class="companion__aura" aria-hidden="true"></div>
-          <div class="companion__ground" aria-hidden="true"></div>
+          <div class="companion__ground" aria-hidden="true">
+            <WaterSpout />
+          </div><div class="landing-ring" aria-hidden="true"></div>
           <img
             data-companion-image
             src={sitePath("assets/immersive/characters/amani-idle.webp")}
@@ -402,7 +342,6 @@ const structuredData = JSON.stringify({
             height="960"
             decoding="async"
           />
-          <img data-pilot-guide alt="" decoding="async" hidden />
           <figcaption>
             <span class="companion__role">YOUR GUIDE</span>
             <strong id="companion-name" data-companion-name>Amani</strong>
@@ -417,132 +356,249 @@ const structuredData = JSON.stringify({
             Begin with the system, then follow the evidence that makes it real.
           </blockquote>
         </figure>
-
-        <section
-          class="ability-dock"
-          data-ability-dock
-          aria-labelledby="ability-dock-title"
+        <div aria-hidden="true" class="crossing-caption">
+          <small data-cross-name></small><span data-cross-destination></span>
+        </div><p
+          class="scene-view-status"
+          data-scene-view-status
+          aria-hidden="true"
         >
-          <header class="ability-dock__header">
-            <p id="ability-dock-title">Choose how you cross</p>
-            <span data-selected-ability-name>Sandfold</span>
-          </header>
-          <div class="ability-dock__list" data-ability-list></div>
-        </section>
-
-        <div class="look-control">
-          <button
-            data-look-back-button
-            type="button"
-            aria-label="Press and hold this button, or hold L, to look back"
-            aria-keyshortcuts="L"
-            aria-pressed="false"
-          >
-            <span class="look-control__icon" aria-hidden="true">↶</span>
-            <span>Hold button or L to look back</span>
-          </button>
-        </div>
-
-        <p class="scene-view-status" data-scene-view-status aria-hidden="true">
-          Viewing the scene <span aria-hidden="true">·</span> Release to return
+          Viewing the scene · Release to return
         </p>
-
-        <div class="traversal-controls" aria-label="Travel between locations">
-          <button
-            data-previous-location
-            type="button"
-            aria-label="Travel to previous location"
-          >
-            <span aria-hidden="true">←</span>
-            <span class="traversal-controls__copy">Previous</span>
-          </button>
-          <div class="traversal-controls__sigil" aria-hidden="true">
-            <span></span>
+        <footer class="compass-footer">
+          <div class="journey-settings">
+            <button
+              class="journey-guide"
+              type="button"
+              data-ask-guide
+              aria-haspopup="dialog"
+            >
+              <span class="guide-portrait"><img data-portrait alt="" /></span>
+              <span><small>Ask</small><span data-guide-label>Amani</span></span>
+            </button>
+            <button
+              type="button"
+              class="journey-crossing"
+              data-crossing
+              aria-label="Choose a crossing"
+              aria-haspopup="dialog"
+            >
+              <span aria-hidden="true" data-crossing-symbol>✧</span>
+              <span
+                ><small data-crossing-mode>By location</small><span
+                  data-selected-ability-name>Dune Surf</span
+                ></span
+              >
+            </button>
           </div>
-          <button
-            data-next-location
-            type="button"
-            aria-label="Travel to next location"
-          >
-            <span class="traversal-controls__copy">Next crossing</span>
-            <span aria-hidden="true">→</span>
-          </button>
-        </div>
-
-        <p class="mode-indicator" data-mode-indicator>
-          <span aria-hidden="true"></span>
-          <b data-mode-copy>Outer approach</b>
-        </p>
+          <nav aria-label="Anzania locations">
+            <ol class="journey-stops" data-location-rail-list></ol>
+          </nav>
+          <div class="journey-directions">
+            <button
+              data-previous-location
+              type="button"
+              aria-label="Travel to previous location"
+              ><span aria-hidden="true">←</span></button
+            >
+            <button
+              data-next-location
+              type="button"
+              aria-label="Travel to next location"
+              ><span class="traversal-controls__copy">Next stop</span><span
+                aria-hidden="true">→</span
+              ></button
+            >
+          </div>
+        </footer>
       </div>
-
       <dialog
-        class="explore-dialog map-dialog"
-        data-map-dialog
-        aria-labelledby="map-dialog-title"
+        class="explore-dialog journey-notes"
+        data-note-dialog
+        aria-labelledby="field-title"
+      >
+        <div class="note-grid">
+          <button
+            type="button"
+            class="dialog-close"
+            data-close-dialog
+            aria-label="Close">×</button
+          >
+          <aside>
+            <div class="guide-portrait"><img data-portrait alt="" /></div>
+            <div>
+              <strong data-guide-label>Amani</strong><small data-specialty
+              ></small>
+            </div>
+            <button
+              type="button"
+              data-guide-button
+              class="journey-link"
+              aria-label="Choose a guide">Change guide ⌄</button
+            >
+          </aside>
+          <article>
+            <p class="journey-tag" data-note-location></p><h2 id="field-title">
+            </h2>
+            <p data-hint></p><p data-clue></p>
+            <button type="button" class="journey-cta" data-note-continue
+            ></button>
+          </article>
+        </div>
+      </dialog>
+      <dialog
+        class="explore-dialog journey-reader"
+        data-record-dialog
+        aria-label="Project background"
+      >
+        <div class="explore-dialog__frame" data-chapter-body tabindex="0">
+          <button
+            type="button"
+            class="dialog-close"
+            data-close-dialog
+            aria-label="Close">×</button
+          >
+          <section
+            class="chapter-panel__inside"
+            data-chapter-inside
+            aria-labelledby="inside-title"
+          >
+            <div class="chapter-panel__inside-header">
+              <div>
+                <p data-chapter-inside-kicker>Inside the waystation</p>
+                <h3 id="inside-title" data-chapter-inside-title>
+                  A live map of what Bongo is building now.
+                </h3>
+              </div>
+              <p
+                class="chapter-panel__inside-summary"
+                data-chapter-inside-summary
+              >
+              </p>
+            </div>
+            <div
+              class="chapter-panel__tabs"
+              data-chapter-tabs
+              role="tablist"
+              aria-label="Project evidence sections"
+            >
+            </div>
+            <div
+              class="chapter-panel__tab-panel"
+              id="inside-panel"
+              data-chapter-tab-panel
+              role="tabpanel"
+              tabindex="0"
+            >
+            </div>
+            <a
+              class="chapter-panel__artifact"
+              data-chapter-artifact
+              href={sitePath("work/")}
+            >
+              <span>Recommended route</span>
+              <strong>Systems, research and professional record</strong>
+              <small>Continue into the complete evidence.</small>
+              <b aria-hidden="true">↗</b>
+            </a>
+          </section>
+          <a data-scene-evidence class="option-static-link" hidden></a>
+          <div class="chapter-panel__actions" data-chapter-actions></div>
+        </div>
+      </dialog>
+      <dialog
+        class="explore-dialog power-dialog"
+        data-power-dialog
+        aria-labelledby="ability-dock-title"
+      >
+        <div class="explore-dialog__frame" data-ability-dock>
+          <header class="explore-dialog__header">
+            <div>
+              <p class="dialog-kicker">
+                Your guide · <span data-crossing-guide>Amani</span>
+              </p>
+              <h2 id="ability-dock-title">
+                How will your guide take you there?
+              </h2>
+            </div><button
+              type="button"
+              class="dialog-close"
+              data-close-dialog
+              aria-label="Close">×</button
+            >
+          </header>
+          <button type="button" data-route-power aria-pressed="true"
+            ><span aria-hidden="true">✧</span><span
+              ><strong>Follow the landscape</strong><small
+                data-route-description></small></span
+            ></button
+          >
+          <p data-power-lock></p>
+          <div class="power-list" data-ability-list></div>
+        </div>
+      </dialog>
+      <dialog
+        class="explore-dialog journey-confirm"
+        data-exit-dialog
+        aria-labelledby="leave-title"
+      >
+        <div class="explore-dialog__frame">
+          <p class="dialog-kicker">Anzania</p>
+          <h2 id="leave-title">Leave the journey?</h2>
+          <p data-exit-explanation></p>
+          <div class="journey-actions">
+            <button
+              class="journey-link"
+              type="button"
+              autofocus
+              data-close-dialog>Stay in Anzania</button
+            >
+            <a
+              class="journey-cta"
+              target="_blank"
+              rel="noopener"
+              data-confirm-exit>Open portfolio ↗</a
+            >
+          </div>
+        </div>
+      </dialog>
+      <dialog
+        class="explore-dialog journey-end"
+        data-journey-end
+        aria-labelledby="journey-end-title"
       >
         <div class="explore-dialog__frame">
           <header class="explore-dialog__header">
             <div>
-              <p class="dialog-kicker">
-                Eight locations · one professional story
-              </p>
-              <h2 id="map-dialog-title">Atlas of Anzania</h2>
+              <p class="dialog-kicker">Oasis of Audience · 08 / 08</p>
+              <h2 id="journey-end-title">Journey complete</h2>
               <p>
-                Eight locations map the work, learning, systems and purpose as
-                one guided narrative.
+                Thanks for exploring Anzania. If you have a role or project in
+                mind, I’d like to hear about it.
               </p>
             </div>
             <button
-              class="dialog-close"
               type="button"
+              class="dialog-close"
               data-close-dialog
-              aria-label="Close atlas"
+              aria-label="Return to the pavilion">×</button
             >
-              ×
-            </button>
           </header>
-          <div class="map-dialog__body">
-            <div
-              class="map-dialog__art"
-              role="group"
-              aria-label="Interactive route atlas"
-              aria-describedby="map-dialog-route-note"
+          <nav aria-label="Continue to Bongo Seakhoa’s portfolio">
+            <a class="option-static-link" href={sitePath("work/")}
+              >Explore my work <span aria-hidden="true">→</span></a
             >
-              <div class="map-dialog__terrain" aria-hidden="true">
-                <span></span><span></span><span></span><span></span>
-              </div>
-              <div class="map-dialog__route" aria-hidden="true">
-                <span class="map-dialog__route-segment"></span>
-                <span class="map-dialog__route-segment"></span>
-                <span class="map-dialog__route-segment"></span>
-                <span class="map-dialog__route-segment"></span>
-                <span class="map-dialog__route-segment"></span>
-                <span class="map-dialog__route-segment"></span>
-                <span class="map-dialog__route-segment"></span>
-              </div>
-              <div class="map-dialog__atlas-title" aria-hidden="true">
-                <span>Anzania route &middot; 01&ndash;08</span>
-                <strong>The evidence trail</strong>
-              </div>
-              <ol
-                class="map-dialog__locations"
-                data-map-location-list
-                aria-label="Choose one of the eight Anzania waystations"
-              >
-              </ol>
-              <div class="map-dialog__legend" aria-hidden="true">
-                <span><i></i>Current</span>
-                <span><i></i>Visited</span>
-                <span><i></i>Ahead</span>
-              </div>
-              <p class="map-dialog__atlas-note" id="map-dialog-route-note">
-                Select any waystation to travel there. Waystations you have
-                visited are marked on the route.
-              </p>
-            </div>
-          </div>
+            <a class="option-static-link" href={sitePath("documents/")}
+              >Choose a résumé or CV <span aria-hidden="true">→</span></a
+            >
+            <a class="option-static-link" href={sitePath("contact/")}
+              >Contact me <span aria-hidden="true">→</span></a
+            >
+          </nav>
         </div>
       </dialog>
+
+      <RouteAtlas />
 
       <dialog
         class="explore-dialog guide-dialog"
@@ -600,19 +656,23 @@ const structuredData = JSON.stringify({
               <span>
                 <strong>Cinematic motion</strong>
                 <small>
-                  Scene parallax, companion movement and four authored
-                  crossings.
+                  2.5D scenery, guide movement and animated crossings. Turn off
+                  for still scenes.
                 </small>
               </span>
               <input data-motion-toggle type="checkbox" checked />
             </label>
-            <label class="option-row">
-              <span>
-                <strong>Ambient soundscape</strong>
-                <small>Reserved for a future rights-cleared audio layer.</small>
-              </span>
-              <input type="checkbox" disabled />
-            </label>
+            <button
+              type="button"
+              data-look-back-button
+              aria-label="Press and hold this button, or hold L, to look back"
+              aria-keyshortcuts="L"
+              aria-pressed="false"
+              class="journey-link">Hold to look back</button
+            >
+            <button type="button" data-change-guide class="journey-link"
+              >Choose a guide</button
+            >
             <div class="option-row option-row--stacked">
               <span>
                 <strong>Keyboard controls</strong>
@@ -623,9 +683,7 @@ const structuredData = JSON.stringify({
               </span>
             </div>
             <a class="option-static-link" href={sitePath("")}>
-              Return to the complete Static View portfolio <span
-                aria-hidden="true">→</span
-              >
+              Exit to professional portfolio <span aria-hidden="true">→</span>
             </a>
           </div>
         </div>

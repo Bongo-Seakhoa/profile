@@ -2,16 +2,18 @@
 import manifest from "../../../public/assets/immersive/runtime-manifest.json";
 import { sitePath } from "../../lib/urls";
 
-const caseStudyPath = sitePath("work/metapos-app-data-management/");
+const caseStudyPath = sitePath(
+  "work/metapos-app-data-management/#request-demo",
+);
 const waypoints = [
   { action: "journey-next", label: "Stone Pass" },
   { action: "checkpoint-enter", label: "Enter checkpoint" },
   { action: "chamber-enter", label: "Context Chamber" },
-  { action: "chamber-exit", label: "Return to Stone Pass" },
   { action: "journey-back", label: "Return to Threshold Dunes" },
   { action: "workbench", label: "Working table", dialog: true },
   { action: "source-books", label: "Source books", dialog: true },
   { action: "validation-scroll", label: "Validation scroll", dialog: true },
+  { action: "chamber-exit", label: "Return to Stone Pass" },
   { action: "archive-exit", label: "Return to Archive entrance" },
   {
     action: "archive-shelves",
@@ -28,7 +30,10 @@ const waypoints = [
     return Object.entries(location.inner.checkpoint).map(([action, pin]) => ({
       action,
       label: pin.label,
-      dialog: "journey-checkpoint-dialog",
+      dialog:
+        action === "threshold-route-map"
+          ? "route-atlas"
+          : "journey-checkpoint-dialog",
     }));
   }),
 ];
@@ -62,10 +67,7 @@ const waypoints = [
   }
 </div>
 
-<div class="pilot-effects" data-pilot-effects aria-hidden="true" hidden>
-  <img data-pilot-effect-far alt="" hidden />
-  <img data-pilot-effect-near alt="" hidden />
-</div>
+<canvas data-ink-stage width="1" height="1" hidden aria-hidden="true"></canvas>
 
 <button class="pilot-skip" data-pilot-skip type="button" hidden>
   Skip crossing
@@ -89,6 +91,19 @@ const waypoints = [
       </button>
     </form>
 
+    <nav class="chamber-tabs" aria-label="Inspect the chamber">
+      <button type="button" data-inspection="workbench" aria-pressed="true"
+        >Request</button
+      >
+      <button type="button" data-inspection="source-books" aria-pressed="false"
+        >Source books</button
+      >
+      <button
+        type="button"
+        data-inspection="validation-scroll"
+        aria-pressed="false">Validation</button
+      >
+    </nav>
     <section
       class="context-chamber__panel"
       data-chamber-panel="workbench"
@@ -100,15 +115,15 @@ const waypoints = [
           <p class="dialog-kicker">Working table</p>
           <h2 id="context-chamber-workbench-title">Trace a request</h2>
           <p>
-            Fictional records and roles illustrate how project access shapes an
-            answer.
+            In this fictional project, MetaPOS Mind supplies permitted records.
+            The connected assistant uses them to draft a reply.
           </p>
         </div>
       </header>
 
       <div class="context-chamber__request">
         <strong>Request</strong>
-        <p>What should I review before the inventory sync release?</p>
+        <p>Can we announce the new returns page?</p>
       </div>
 
       <fieldset class="context-chamber__roles">
@@ -143,17 +158,82 @@ const waypoints = [
       >
         <strong data-chamber-status>Project access granted</strong>
         <p data-chamber-answer>
-          The release review is pending. Compare the latest test run with the
-          readiness checklist.
+          Wait for approval. Desktop testing is complete, but only the release
+          lead can approve the announcement.
         </p>
         <div class="context-chamber__sources" data-chamber-sources>
           <span>Sources</span>
           <ul aria-label="Sources used in the answer">
-            <li>Delivery note 18</li>
-            <li>Readiness checklist</li>
+            <li>Desktop test report</li>
+            <li>Release review</li>
           </ul>
         </div>
       </div>
+      <figure class="request-path" aria-label="What reaches the assistant">
+        <figcaption>
+          <span>Fig. 01 &nbsp; / &nbsp; Request path</span><strong
+            >Read-only MCP</strong
+          >
+        </figcaption>
+        <svg
+          viewBox="0 0 760 194"
+          role="img"
+          aria-label="The Python service checks the requester’s project membership. A match permits source lookup. Otherwise the assistant receives no project records."
+        >
+          <g fill="none" stroke="#dac18a" stroke-width="2">
+            <path d="M153 98H202m-8 -5 8 5-8 5"></path>
+            <path
+              class="access-yes"
+              d="M350 98H379V48H414m-8-5 8 5-8 5M562 48H592V98H618m-8-5 8 5-8 5"
+            ></path>
+            <path
+              class="access-no"
+              d="M350 98H379V149H414m-8-5 8 5-8 5M562 149H592V98H618m-8-5 8 5-8 5"
+            ></path>
+          </g>
+          {
+            (
+              [
+                [9, 68, "Requester", "Role + question", ""],
+                [204, 68, "Check scope", "Python service", ""],
+                [417, 17, "Read sources", "In scope", "access-yes"],
+                [417, 119, "Stop lookup", "Out of scope", "access-no"],
+                [620, 68, "Assistant", "Reply", ""],
+              ] as const
+            ).map(([x, y, a, b, cls]) => (
+              <g transform={`translate(${x} ${y})`} class={cls}>
+                <rect
+                  width="134"
+                  height="60"
+                  rx="7"
+                  stroke="currentColor"
+                  fill="#211e18"
+                />
+                <>
+                  <text x="67" y="25">
+                    {a}
+                  </text>
+                  <text x="67" y="45" class="minor">
+                    {b}
+                  </text>
+                </>
+              </g>
+            ))
+          }
+        </svg>
+        <p data-reading="granted">
+          The assistant can cite two records. Testing passed, but the release
+          decision is still open.
+        </p>
+        <p data-reading="limited">
+          The lookup ends at the membership check. The reply never receives a
+          title, an excerpt or a project decision.
+        </p>
+      </figure>
+      <a class="option-static-link" href={caseStudyPath}>
+        Leave Anzania for the professional demo <span aria-hidden="true">→</span
+        >
+      </a>
     </section>
 
     <section
@@ -166,28 +246,127 @@ const waypoints = [
         <div>
           <p class="dialog-kicker">Fictional project records</p>
           <h2 id="context-chamber-books-title">The source books</h2>
-          <p>Two entries support the example answer at the working table.</p>
+          <p data-books-summary>
+            Can we announce the returns page? Compare what the tester observed
+            with what the release lead authorised.
+          </p>
         </div>
       </header>
-      <dl class="context-chamber__records">
-        <div>
-          <dt>Delivery note 18</dt>
-          <dd>
-            The inventory sync release is still in review. The project team can
-            inspect a new test run.
-          </dd>
-        </div>
-        <div>
-          <dt>Readiness checklist</dt>
-          <dd>
-            Compare the latest run with the release checks before asking the
-            owner to sign off.
-          </dd>
-        </div>
-      </dl>
-      <p class="context-chamber__note">
-        In the walkthrough, project contributors have access to these records.
+      <p class="context-chamber__note" data-books-limited hidden>
+        Your role has no project membership. The service stops before it reads
+        any records. Choose <strong>Project contributor</strong> under Request to
+        compare the evidence. The diagram below shows how that decision works.
       </p>
+      <div data-books-records>
+        <dl class="context-chamber__records">
+          <div>
+            <dt>01 &nbsp; Desktop test report</dt>
+            <dd>
+              The tester submitted a return in a desktop browser and got a
+              confirmation number. Mobile was outside this test.
+            </dd>
+          </div>
+          <div>
+            <dt>02 &nbsp; Release review</dt>
+            <dd>
+              The release lead has the draft announcement. Its status is
+              <strong>pending review</strong>. Only the lead can approve
+              publication.
+            </dd>
+          </div>
+        </dl>
+        <div class="revision-lab claim-lab">
+          <fieldset>
+            <legend>Which line would you put in the team update?</legend>
+            <label
+              ><input type="radio" name="claim" value="tested" checked /> Desktop
+              test passed</label
+            >
+            <label
+              ><input type="radio" name="claim" value="devices" /> Works on every
+              device</label
+            >
+            <label
+              ><input type="radio" name="claim" value="publish" /> Ready to announce</label
+            >
+          </fieldset>
+          <div role="status">
+            <p class="tested">
+              <strong>Supported by 01.</strong> Report the successful desktop return.
+              Keep the announcement on hold until the lead signs off.
+            </p>
+            <p class="devices">
+              <strong>Broader than the test.</strong> Only the desktop result is documented.
+              Ask for the mobile test record before making a claim about mobile.
+            </p>
+            <p class="publish">
+              <strong>Blocked by 02.</strong> A confirmation number proves the return
+              went through. Publication needs a separate decision. Send the test result
+              to the lead and wait for approval.
+            </p>
+          </div>
+        </div>
+      </div>
+      <figure class="erd-plate">
+        <figcaption>
+          <span>Fig. 02 &nbsp; / &nbsp; Entity relationships</span><strong
+            >Illustrative model</strong
+          >
+        </figcaption>
+        <p>
+          The permission belongs to a person on a project. A document link
+          carries no permission of its own.
+        </p>
+        <div class="erd-tables">
+          {
+            [
+              ["Person", "person_id", "display_name"],
+              ["Membership", "person_id + project_id", "role"],
+              ["Project", "project_id", "name"],
+              [
+                "Record",
+                "record_id",
+                "project_id",
+                "revision",
+                "review_status",
+              ],
+            ].map(([label, key, ...fields], i) => (
+              <div class="entity">
+                <strong>{label}</strong>
+                <code>
+                  <b>PK</b> {key}
+                </code>
+                {fields.map((f) => (
+                  <code>
+                    {f === "project_id" && <b>FK </b>}
+                    {f}
+                  </code>
+                ))}
+                {i < 3 && (
+                  <span aria-label={i === 1 ? "many to one" : "one to many"}>
+                    {i === 1 ? "N ─ 1" : "1 ─ N"}
+                  </span>
+                )}
+              </div>
+            ))
+          }
+        </div>
+        <p>
+          <b>PK</b> identifies a row. <b>FK</b> points to a related row. <b>N</b
+          > means many. A project can have many records and many contributors.
+        </p>
+        <details>
+          <summary>Follow one lookup by hand</summary><p>
+            Suppose Amara is a contributor to project 7 and requests record 42.
+            Record 42 belongs to project 9. Looking up the record by number
+            alone would find it. Joining membership on both the person and the
+            record’s project returns no match, so the lookup stops.
+          </p><p>
+            If she joins project 9, the same request can proceed to validation.
+            A role change affects the lookup without rewriting the document.
+          </p>
+        </details>
+      </figure>
     </section>
 
     <section
@@ -201,28 +380,320 @@ const waypoints = [
           <p class="dialog-kicker">Engineering notes</p>
           <h2 id="context-chamber-scroll-title">The validation scroll</h2>
           <p>
-            As primary developer, I built the Python context and validation
-            layer and its read-only MCP-compatible interface.
+            I built the Python service that checks and selects records. Think of
+            a librarian who checks your card before handing you a file.
           </p>
         </div>
       </header>
       <dl class="context-chamber__records">
         <div>
           <dt>Check the shape</dt>
-          <dd>Validate structured project records against JSON Schema.</dd>
+          <dd>
+            I defined required fields using JSON Schema. A missing review status
+            cannot be treated as an approval.
+          </dd>
         </div>
         <div>
           <dt>Resolve the scope</dt>
-          <dd>Use sources the requester is authorized to access.</dd>
+          <dd>
+            The assistant opens a referenced source with the requester’s own
+            permissions. A link alone grants no access.
+          </dd>
         </div>
         <div>
           <dt>Serve the context</dt>
-          <dd>Expose the assembled record through the read-only interface.</dd>
+          <dd>
+            A read-only connection called MCP lets the assistant request the
+            evidence. I also added checks for edits during review so a person
+            can catch a stale handoff.
+          </dd>
         </div>
       </dl>
+      <div class="revision-lab">
+        <p class="dialog-kicker">
+          Try a handoff &nbsp; / &nbsp; Illustrative records
+        </p>
+        <h3>Would you send the draft?</h3>
+        <p>
+          A reviewer checked revision 17. The source is edited while the draft
+          is open. Choose the revision that the service reads at handoff.
+        </p>
+        <fieldset>
+          <legend>Current source revision</legend>
+          <label
+            ><input type="radio" name="handoff-revision" value="17" checked /> 17
+            · Unchanged</label
+          >
+          <label
+            ><input type="radio" name="handoff-revision" value="18" /> 18 · Edited</label
+          >
+        </fieldset>
+        <div role="status">
+          <p class="revision-match">
+            <strong>Matches the draft.</strong> The handoff can continue to the release
+            lead. The version check says nothing about whether the lead has approved
+            it.
+          </p>
+          <p class="revision-stale">
+            <strong>Stop and compare.</strong> The draft cites 17. Reload 18 and ask
+            the reviewer to check the changed text before handing it on. This prevents
+            a newer decision being overwritten by an older draft.
+          </p>
+        </div>
+      </div>
       <a class="option-static-link" href={caseStudyPath}>
-        Read the MetaPOS Mind case study <span aria-hidden="true">→</span>
+        Leave Anzania for the professional demo <span aria-hidden="true">→</span
+        >
       </a>
     </section>
   </div>
 </dialog>
+
+<style is:global>
+  .experience #context-chamber-dialog {
+    width: min(1024px, 95vw);
+    max-width: 95vw;
+  }
+  .experience #context-chamber-dialog .context-chamber__frame {
+    max-height: calc(90dvh - 2px);
+  }
+  .request-path,
+  .erd-plate,
+  .revision-lab {
+    margin: 18px 0 0;
+    border: 1px solid #aa915763;
+    padding: 16px 21px;
+    border-radius: 8px;
+    color: #eddfc7;
+    background: #120f0bba;
+  }
+  .request-path figcaption,
+  .erd-plate figcaption {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.035em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    color: #f1ce86;
+  }
+  .request-path svg {
+    width: 100%;
+    display: block;
+    max-height: 192px;
+    color: #f0d7a2;
+  }
+  .request-path svg text {
+    text-anchor: middle;
+    fill: currentColor;
+    font: 600 16px system-ui;
+  }
+  .request-path svg .minor {
+    font: 400 14px system-ui;
+  }
+  .request-path :is(.access-yes, .access-no) {
+    stroke: currentColor;
+  }
+  .request-path g:is(.access-yes, .access-no) {
+    stroke: none;
+  }
+  .request-path .access-yes {
+    color: #92e3b2;
+  }
+  .request-path .access-no {
+    color: #ffb58b;
+  }
+  [data-access="limited"] ~ .request-path .access-yes,
+  [data-access="granted"] ~ .request-path .access-no {
+    opacity: 0.36;
+    color: #cfc4af;
+  }
+  .context-chamber__result[data-access="limited"]
+    ~ .request-path
+    [data-reading="granted"],
+  .context-chamber__result[data-access="granted"]
+    ~ .request-path
+    [data-reading="limited"] {
+    display: none;
+  }
+  .request-path p,
+  .erd-plate p,
+  .revision-lab p {
+    font-size: 15px;
+    line-height: 1.55;
+    margin: 0.6em 0;
+  }
+  .erd-tables {
+    display: grid;
+    grid-template-columns: 1fr 1.38fr 1fr 1.1fr;
+    gap: 48px;
+    margin: 20px 0;
+    align-items: start;
+  }
+  .entity {
+    position: relative;
+    background: #231f17;
+    border-radius: 5px;
+    border: 1px solid #816943;
+  }
+  .entity strong,
+  .entity code {
+    display: block;
+    padding: 7px 10px;
+  }
+  .entity strong {
+    font-size: 16px;
+    background: #614624;
+    color: #fff4d8;
+  }
+  .entity code {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    border-top: 1px solid #fadd9826;
+  }
+  .entity b,
+  .erd-plate p b,
+  .entity span {
+    color: #f3ca79;
+  }
+  .entity span {
+    position: absolute;
+    width: 50px;
+    left: 100%;
+    top: 38px;
+    text-align: center;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  .erd-plate summary {
+    color: #ffe0a6;
+    cursor: pointer;
+    padding: 9px 0;
+  }
+  [data-books-records] dl {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  }
+  .claim-lab [role="status"] p {
+    display: none;
+  }
+  .claim-lab:has([value="tested"]:checked) .tested,
+  .claim-lab:has([value="devices"]:checked) .devices,
+  .claim-lab:has([value="publish"]:checked) .publish {
+    display: block;
+  }
+  .claim-lab:not(:has([value="tested"]:checked)) [role="status"] {
+    border-color: #ffb58b;
+  }
+  .claim-lab label:has(:checked) {
+    background: #eabe6826;
+    color: #ffe3a7;
+  }
+  .revision-lab h3 {
+    margin: 5px 0;
+    font: 400 29px/1.1 var(--title);
+  }
+  .revision-lab fieldset {
+    border: 0;
+    padding: 0;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .revision-lab legend {
+    font-weight: 600;
+    margin: 8px 0;
+  }
+  .revision-lab label {
+    cursor: pointer;
+    padding: 9px;
+    background: #ffffff0b;
+  }
+  .revision-lab input {
+    accent-color: #fed075;
+  }
+  .revision-lab [role="status"] {
+    border-left: 3px solid #92e3b2;
+    padding-left: 12px;
+  }
+  .revision-lab:has([value="18"]:checked) [role="status"] {
+    border-color: #ffb58b;
+  }
+  .revision-lab:has([value="17"]:checked) .revision-stale,
+  .revision-lab:has([value="18"]:checked) .revision-match {
+    display: none;
+  }
+  @media (max-width: 850px) {
+    .erd-tables {
+      grid-template-columns: 1fr;
+      gap: 34px;
+    }
+    .entity span {
+      left: calc(50% - 25px);
+      top: calc(100% + 6px);
+    }
+    .request-path {
+      overflow: auto;
+    }
+    .request-path svg {
+      min-width: 605px;
+    }
+    .request-path,
+    .erd-plate,
+    .revision-lab {
+      padding: 12px;
+    }
+  }
+  @media (min-width: 1000px) {
+    .experience #context-chamber-dialog .context-chamber__frame {
+      padding: 30px 42px;
+    }
+    .experience #context-chamber-dialog h2 {
+      font-size: clamp(35px, 3vw, 48px);
+    }
+    .experience #context-chamber-dialog .chamber-tabs {
+      margin-bottom: 18px;
+    }
+    .experience #context-chamber-dialog .context-chamber__header {
+      padding-bottom: 12px;
+    }
+    #context-chamber-dialog [data-chamber-panel="workbench"]:not([hidden]) {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+      column-gap: 24px;
+    }
+    #context-chamber-dialog
+      [data-chamber-panel="workbench"]
+      :is(header, .request-path, .option-static-link) {
+      grid-column: 1/-1;
+    }
+    #context-chamber-dialog
+      [data-chamber-panel="workbench"]
+      :is(
+        .context-chamber__request,
+        .context-chamber__roles,
+        .context-chamber__trace
+      ) {
+      grid-column: 1;
+    }
+    #context-chamber-dialog .context-chamber__result {
+      grid-column: 2;
+      grid-row: 2/5;
+      margin-top: 1rem;
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 7px;
+    }
+    #context-chamber-dialog .context-chamber__roles {
+      grid-template-columns: 1fr;
+    }
+    #context-chamber-dialog .request-path svg {
+      max-height: 162px;
+    }
+    #context-chamber-dialog .request-path {
+      padding: 14px 18px;
+    }
+  }
+</style>

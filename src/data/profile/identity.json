@@ -5,13 +5,13 @@
     "alternateNames": ["Bongo Kosa"],
     "fullNameVariants": ["Bongo Bokoa Seakhoa", "Bongo Bokoa Kosa"],
     "headline": "AI and data systems engineer",
-    "valueStatement": "I build governed AI systems and data pipelines that make decisions traceable, testable and accountable to people.",
+    "valueStatement": "I build AI systems and data pipelines that help organisations make reliable decisions.",
     "location": "Debrecen, Hungary",
     "availability": "Open to remote, contract and globally distributed opportunities",
     "email": "bongokosa@gmail.com",
     "summary": [
-      "I work at the intersection of data engineering, governed AI and statistically validated decision systems. At MetaPOS, I build retail data workflows and MetaPOS Mind, a permission-aware context system for people and AI assistants.",
-      "My independent work includes OmniMind, a local AI-work control plane, and FXPM, a regime-aware trading research and execution system. I separate implemented controls from measured results, and keep human approval explicit where decisions carry risk.",
+      "At MetaPOS, I build retail data pipelines and was the primary developer of MetaPOS Mind. It checks which records a person can access before an AI assistant uses them to answer a question.",
+      "I also built OmniMind to coordinate work across AI coding tools. In FXPM, I study how validation checks affect decisions under changing market conditions.",
       "I am studying Engineering Management at the University of Debrecen. My background combines data science training with practical data engineering and technical learning support across distributed teams."
     ],
     "identityNote": "Bongo Seakhoa is also known professionally and legally in some records as Bongo Kosa. Both names refer to the same person and body of work.",
@@ -54,6 +54,6 @@
       }
     ],
     "evidenceState": "owner-supplied-profile",
-    "lastReviewed": "2026-09-08"
+    "lastReviewed": "2026-12-15"
   }
 ]

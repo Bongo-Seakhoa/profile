@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
   "canonicalRoot": "src/data/profile/",
-  "reviewedOn": "2026-11-27",
+  "reviewedOn": "2026-12-15",
   "sourceHashes": {
     "capabilities.json": "da75627090a46fa965373178eb62634dcd4ac6a3c5c5d1e9c4f8c4bb18cb979b",
     "credentials.json": "5ded85f406bb8a5a9baae3d13b8360d34f936f5651e4b7e701fca8b82655d6e9",
-    "document-manifest.json": "d0897a3d407b1aa6068f2df6783d8d1e2d0f46911afe2f6c39d91bea9577b38c",
+    "document-manifest.json": "d7e022a7e2ac690f90f03baefff6c3d19a0f684cdc47d1a8c886564169adccba",
     "education.json": "387545a173190d0a432153f98096aac8015647eb8250a996afa11260d830d34b",
-    "experience.json": "e4c0c7f4a99337c31232fd35449ae38cbe59f14236761a2386fe965f25ba237c",
-    "identity.json": "6514b13673b688b4473e9810d0412353ab082c148982618fc02f7c2d4b565f72",
+    "experience.json": "14f2ccdf758e1c740f5219b0a31d09749c9300568c858d90cd6bf1d3630b7010",
+    "identity.json": "79df86f60c7e57f39475b027902489469144afcb0177eb2cca3dfcd1bbfdb993",
     "methodologies.json": "5fc5237a53ed06073666e9e3751d71291277d87331c1d76b5a33e45304431dcf",
-    "projects.json": "f7ac4b2920aae59b15f11932f823e99601dae562d53f2f5decbfcb1f95ada402",
-    "research.json": "91ae0d8f1a26756afe094d7ae16c3333b413fa0f0831f6c1da6f169ed9d4707e",
-    "routes.json": "027fcc845396a80a611299367d210ee3f0915d73a762a51bb0d8445f224c7f17",
+    "projects.json": "0fb46b5a58931e5ad19f084243549d5c7dc0d025f04d3868d28d5104df759303",
+    "research.json": "606f3084a80b2e6b49201624848e2a640beff40bcc45fc4c19a1e20447668228",
+    "routes.json": "0ec73da92235080e070454554e9df5938adf25b705a1523fa6ed4609e846f515",
     "services.json": "dc8fd1d7d2884d89a585b05276ddef77379df02a077b897474a97091fce1ea00",
-    "site-settings.json": "24401af54468aa483eec0469163686a9af91c90f66b3304ecde7bf22b64976d1",
+    "site-settings.json": "46f8927396e3ea61829ad1b849f7934848c4109ba02ebbe44a9c3aa923073645",
     "skills.json": "88df9b9b3718afd42b6ca584154f2406335bb659d4bf7e4fe3d2a957ad08606e"
   }
 }

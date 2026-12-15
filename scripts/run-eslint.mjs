@@ -9,6 +9,8 @@ const results = await eslint.lintFiles([
   "scripts",
   "public/assets/immersive/anzania-explorer.js",
   "public/assets/immersive/anzania-scene-effects.js",
+  "public/assets/immersive/ink/crossing.js",
+  "public/assets/immersive/ink/companion.js",
   "astro.config.ts",
   "*.config.mjs",
 ]);

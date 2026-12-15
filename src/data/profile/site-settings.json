@@ -5,7 +5,7 @@
     "siteUrl": "https://bongo-seakhoa.github.io/profile/",
     "basePath": "/profile",
     "defaultTitle": "Bongo Seakhoa | AI and Data Systems Engineer",
-    "defaultDescription": "I build governed AI systems and data pipelines that make decisions traceable, testable and accountable to people.",
+    "defaultDescription": "I build AI systems and data pipelines that help organisations make reliable decisions.",
     "locale": "en",
     "themeColor": "#12261F",
     "publicContactLinkIds": ["email", "linkedin", "github"],
@@ -20,6 +20,6 @@
       "linkedInReconciliation": "pending-owner-export",
       "unsupportedClaims": "reject"
     },
-    "lastReviewed": "2026-09-08"
+    "lastReviewed": "2026-12-15"
   }
 ]

@@ -1,13 +1,25 @@
+@font-face {
+  font-family: Manrope;
+  src: url("/profile/assets/typography/manrope.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+
 @layer tokens {
   :root {
-    --canvas: #f3ead9;
-    --surface: #fbf5ea;
-    --surface-muted: #e7d7bd;
-    --surface-quiet: #efe2cf;
-    --ink: #19140f;
-    --ink-soft: #685b4e;
-    --rust: #994a2f;
-    --rust-strong: #843f28;
+    --forest: #163d34;
+    --tan: #f4dfbb;
+    --accent: #934220;
+    --dust: #59574f;
+    --rule: #372c192e;
+    --canvas: #f8f3e8;
+    --surface: #fffbef;
+    --surface-muted: #ece5d7;
+    --surface-quiet: #f2ecdf;
+    --ink: #202720;
+    --ink-soft: var(--dust);
+    --rust: var(--accent);
+    --rust-strong: #843f22;
     --gold: #d3a651;
     --gold-ink: #8c6928;
     --gold-light: #edc978;
@@ -15,15 +27,18 @@
     --teal: #47716c;
     --teal-strong: #315b56;
     --leather: #211c16;
-    --line: rgba(43, 33, 25, 0.18);
+    --line: var(--rule);
     --line-strong: rgba(43, 33, 25, 0.38);
-    --focus: #173f57;
+    --focus: #337c73;
     --shadow-small: 0 1px 0 rgba(43, 33, 25, 0.12);
     --shadow-medium: 0 24px 70px rgba(43, 33, 25, 0.13);
 
     --font-display: "Source Serif 4 Variable", Georgia, serif;
-    --font-body: "IBM Plex Sans Variable", "Segoe UI", sans-serif;
+    --font-body: Manrope, Arial, sans-serif;
     --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+    --serif: var(--font-display);
+    --sans: var(--font-body);
+    --mono: var(--font-mono);
 
     --step--1: clamp(0.82rem, 0.8rem + 0.08vw, 0.88rem);
     --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
@@ -43,8 +58,8 @@
     --space-8: 4.5rem;
     --space-9: 6.5rem;
 
-    --content-gutter: clamp(1rem, 3vw, 2.5rem);
-    --container-wide: 78rem;
+    --content-gutter: 6.5%;
+    --container-wide: 1380px;
     --container-content: 64rem;
     --container-prose: 47rem;
     --reading-measure: 70ch;
@@ -53,7 +68,22 @@
     --radius-medium: 0.08rem;
     --radius-large: 0.15rem;
     --target-size: 2.75rem;
-    --header-offset: 6rem;
+    --header-offset: 1.25rem;
     --section-space: clamp(3.75rem, 8vw, 7rem);
+  }
+  @media (max-width: 1120px) {
+    :root {
+      --content-gutter: 4.5%;
+    }
+  }
+  @media (max-width: 830px) {
+    :root {
+      --content-gutter: 6%;
+    }
+  }
+  @media (max-width: 590px) {
+    :root {
+      --content-gutter: 5%;
+    }
   }
 }

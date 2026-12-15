@@ -12,8 +12,12 @@ const route = content.routes.find((entry) => entry.id === "experience");
 
 if (!route) throw new Error("Experience route content is missing.");
 
-const experience = [...content.experience].sort((left, right) =>
-  (right.dateStart ?? "").localeCompare(left.dateStart ?? ""),
+const experience = [...content.experience].sort(
+  (left, right) =>
+    Number(right.current) - Number(left.current) ||
+    (right.dateEnd ?? "").localeCompare(left.dateEnd ?? "") ||
+    (left.featuredOrder ?? Infinity) - (right.featuredOrder ?? Infinity) ||
+    (right.dateStart ?? "").localeCompare(left.dateStart ?? ""),
 );
 ---
 
@@ -42,9 +46,8 @@ const experience = [...content.experience].sort((left, right) =>
       <div class="route-intro-note">
         <h2 id="timeline-note-title">Concurrent remote roles</h2>
         <p>
-          Several roles overlapped across time zones and organisations. Dates
-          are shown month by month so progression and concurrency are easy to
-          follow.
+          I combined my role at MetaPOS with remote teaching and mentoring for
+          2U / edX and Blossom Academy.
         </p>
       </div>
     </Container>

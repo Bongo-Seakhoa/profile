@@ -3,13 +3,16 @@ import type { Project } from "../../lib/content/schemas";
 import { sitePath } from "../../lib/urls";
 import StatusBadge from "./StatusBadge.astro";
 import TechnologyList from "./TechnologyList.astro";
+import { exampleFor } from "./work/projects";
 
 export interface Props {
   project: Project;
-  variant?: "lead" | "standard" | "archive";
+  variant?: "lead" | "standard" | "archive" | "sample";
 }
 
 const { project, variant = "standard" } = Astro.props;
+const example = exampleFor(project.id);
+const detail = `work/${project.slug}/`;
 const statusLabel =
   project.status === "professional"
     ? "Professional system"
@@ -35,24 +38,75 @@ const externalLinkLabel =
   data-signal-card
 >
   <div class="project-card__meta">
-    <StatusBadge label={statusLabel} tone={statusTone} />
+    {
+      variant === "sample" ? (
+        <span>{statusLabel}</span>
+      ) : (
+        <StatusBadge label={statusLabel} tone={statusTone} />
+      )
+    }
     <span>{project.type}</span>
   </div>
   <div class="project-card__body">
     <h3>
-      <a href={sitePath(`work/${project.slug}/`)}>{project.title}</a>
+      <a href={sitePath(detail)}>{project.title}</a>
     </h3>
-    {project.role && <p class="project-card__role">Role: {project.role}</p>}
+    {project.role && <p class="project-card__role">{project.role}</p>}
     <p class="project-card__summary">{project.summary}</p>
   </div>
+  {
+    variant === "sample" && example && (
+      <div class="project-scenario">
+        <b>Illustrative scenario</b>
+        <h4>{example.question}</h4>
+        {example.choices.map(([choice, outcome]) => (
+          <div>
+            <strong>{choice}</strong>
+            <span aria-hidden="true">→</span>
+            <span>{outcome}</span>
+          </div>
+        ))}
+      </div>
+    )
+  }
   <TechnologyList items={project.technologies} label="Technology stack" />
   <div class="project-card__actions">
-    <a href={sitePath(`work/${project.slug}/`)}> View case study </a>
+    {
+      (!example || variant !== "sample") && (
+        <a href={sitePath(detail)}>
+          {project.caseStudyDepth === "full"
+            ? "View case study"
+            : "Project snapshot"}
+          <span class="visually-hidden"> for {project.title}</span>
+        </a>
+      )
+    }
+    {
+      example &&
+        (variant === "sample" ||
+          project.id === "metapos-app-data-management") && (
+          <a href={sitePath(detail + "#" + example.anchor)}>{example.action}</a>
+        )
+    }
+    {
+      project.demoUrl && project.status !== "archived" && (
+        <a href={project.demoUrl} target="_blank" rel="noreferrer">
+          Try the live demo
+          <span class="visually-hidden">
+            {" "}
+            for {project.title} (opens in a new tab)
+          </span>
+        </a>
+      )
+    }
     {
       project.publicUrl && project.status !== "archived" && (
         <a href={project.publicUrl} target="_blank" rel="noreferrer">
           {externalLinkLabel}
-          <span class="visually-hidden"> for {project.title}</span>
+          <span class="visually-hidden">
+            {" "}
+            for {project.title} (opens in a new tab)
+          </span>
         </a>
       )
     }
@@ -60,6 +114,91 @@ const externalLinkLabel =
 </article>
 
 <style>
+  .project-card.project-card--sample {
+    display: flex;
+    background: var(--forest);
+    color: #fff9ed;
+    padding: clamp(1.25rem, 3vw, 3rem);
+    border: 0;
+    border-radius: 0.3rem;
+    box-shadow: none;
+    transform: none;
+    gap: 1.15rem;
+  }
+  .project-card--sample::before,
+  .project-card--sample::after,
+  .project-card--sample .project-card__role {
+    display: none;
+  }
+  .project-card--sample .project-card__meta {
+    color: var(--tan);
+  }
+  .project-card--sample .project-card__body h3 {
+    font-size: clamp(2rem, 3vw, 3.8rem);
+  }
+  .project-card--sample h3 a,
+  .project-card--sample .project-card__body .project-card__summary,
+  .project-card--sample .project-card__actions a {
+    color: #fff9ed;
+  }
+  .project-card--sample .project-card__actions {
+    margin: 0;
+    border-top-color: #ffffff40;
+    padding: 0;
+    gap: 0.35rem 1rem;
+  }
+  .project-card--sample .project-card__actions a:first-child {
+    background: #ffe5bd;
+    color: #2c231a;
+    padding: 0.65rem 1rem;
+    margin-block-start: 0.55rem;
+    border-radius: 0.25rem;
+    font-size: 0.92rem;
+    text-decoration: none;
+  }
+  .project-card--sample .project-card__actions a:first-child:hover {
+    background: #fff7e9;
+  }
+  .project-card--sample .project-card__actions a:focus-visible,
+  .project-card--sample h3 a:focus-visible {
+    outline-color: var(--tan);
+  }
+  .project-card--sample :global(.technology-list *) {
+    color: #f3e5c8;
+  }
+  .project-scenario {
+    border-block-start: 1px solid #ffffff40;
+    padding-top: 1rem;
+  }
+  .project-scenario b {
+    font: 600 0.75rem var(--mono);
+    letter-spacing: 0.07em;
+    color: var(--tan);
+    text-transform: uppercase;
+  }
+  .project-scenario h4 {
+    font: 500 clamp(1.3rem, 1.8vw, 2rem)/1.16 var(--serif);
+    margin: 0.6rem 0 1rem;
+    letter-spacing: -0.03em;
+    color: #fff9ed;
+  }
+  .project-scenario > div {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0.625rem;
+    align-items: center;
+    font-size: 0.9rem;
+    border-block-start: 1px solid #ffffff40;
+    padding: 0.6rem 0;
+  }
+  .project-scenario > div span:last-child {
+    text-align: right;
+  }
+  @media (max-width: 37rem) {
+    .project-scenario > div {
+      font-size: 0.8rem;
+    }
+  }
   .project-card {
     position: relative;
     display: flex;
@@ -203,7 +342,7 @@ const externalLinkLabel =
     font-size: 0.78em;
   }
 
-  .project-card__actions a:last-child {
+  .project-card:not(.project-card--sample) .project-card__actions a:last-child {
     color: var(--indigo);
   }
 

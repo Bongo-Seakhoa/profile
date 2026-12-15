@@ -111,7 +111,7 @@
         ]
       }
     ],
-    "lastReviewed": "2026-09-08"
+    "lastReviewed": "2026-12-15"
   },
   {
     "id": "cv",
@@ -189,8 +189,8 @@
             "label": "Experience continued",
             "itemIds": [
               "blossom-superagent-mentor",
-              "1eight-data-analyst-consultant",
               "turing-freelance-data-scientist",
+              "1eight-data-analyst-consultant",
               "appen-internet-analyst"
             ]
           },
@@ -221,6 +221,7 @@
             "label": "Selected projects",
             "itemIds": [
               "metapos-app-data-management",
+              "best-eleven",
               "omnimind",
               "fxpm-validation-system"
             ]
@@ -281,6 +282,6 @@
         ]
       }
     ],
-    "lastReviewed": "2026-09-08"
+    "lastReviewed": "2026-12-15"
   }
 ]

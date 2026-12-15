@@ -1,7 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const smokeRoutes = ["", "work/", "documents/", "contact/"] as const;
+const smokeRoutes = [
+  "",
+  "work/",
+  "work/metapos-app-data-management/#request-demo",
+  "documents/",
+  "contact/",
+] as const;
 
 test.describe("Cross-browser Static View smoke", () => {
   for (const route of smokeRoutes) {
@@ -21,13 +27,12 @@ test.describe("Cross-browser Static View smoke", () => {
       await expect(page.locator("header.site-header")).toHaveCount(1);
       await expect(page.locator("footer.site-footer")).toHaveCount(1);
       await expect(page.locator("canvas")).toHaveCount(0);
+      await expect(page.locator('a[href*="/explore/"]')).toHaveCount(0);
       await expect(
         page.locator('script[src="/profile/assets/static/static-runtime.js"]'),
       ).toHaveCount(1);
       await expect(page.locator("script[src]")).toHaveCount(1);
-      await page.waitForFunction(
-        () => document.documentElement.dataset.staticReady === "true",
-      );
+      await expect(page.locator("[data-command-trigger]")).toBeVisible();
       await page.waitForFunction(() =>
         Array.from(document.images)
           .filter(
@@ -50,6 +55,19 @@ test.describe("Cross-browser Static View smoke", () => {
       expect(staticState.bodyText).not.toContain("\u2014");
       expect(staticState.horizontalOverflow).toBeLessThanOrEqual(1);
       expect(staticState.enhanced).toBe(true);
+      if (route.endsWith("#request-demo")) {
+        const demo = page.locator("#request-demo");
+        await expect(demo).toBeVisible();
+        await expect(demo).toContainText(
+          "Can we announce the new returns page?",
+        );
+        await expect(
+          demo.getByRole("button", { name: "Project member" }),
+        ).toBeVisible();
+        await expect(
+          demo.getByRole("button", { name: "Outside the project" }),
+        ).toBeVisible();
+      }
       expect(consoleErrors).toEqual([]);
       expect(pageErrors).toEqual([]);
 

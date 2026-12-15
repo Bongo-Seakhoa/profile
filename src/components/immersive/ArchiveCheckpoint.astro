@@ -2,8 +2,22 @@
 import projects from "../../data/profile/projects.json";
 import { sitePath } from "../../lib/urls";
 
-const cnnProject = projects.find(({ id }) => id === "visualizing-filters-cnn");
+function record(id: string) {
+  const project = projects.find((item) => item.id === id && item.public);
+  if (!project) throw new Error(`Missing published archive record ${id}`);
+  return { ...project, href: sitePath(`work/${project.slug}/`) };
+}
+
+const omni = record("omnimind");
+const eleven = record("best-eleven");
+const cnn = record("visualizing-filters-cnn");
+const mind = record("metapos-app-data-management");
 const methodPath = sitePath("work/human-governed-ai-delivery-method/");
+
+// The estimates belong to one local run in the OmniMind project record.
+const selected = 3600;
+const available = 8502;
+const reduction = ((1 - selected / available) * 100).toFixed(2);
 ---
 
 <dialog
@@ -12,7 +26,8 @@ const methodPath = sitePath("work/human-governed-ai-delivery-method/");
   data-archive-dialog
   aria-label="Archive of Echoes"
 >
-  <div class="explore-dialog__frame context-chamber__frame">
+  <div class="archive-bar">
+    <span class="dialog-kicker">Archive of Echoes</span>
     <form method="dialog" class="context-chamber__close">
       <button
         class="dialog-close"
@@ -23,47 +38,19 @@ const methodPath = sitePath("work/human-governed-ai-delivery-method/");
         <span aria-hidden="true">×</span>
       </button>
     </form>
-
+  </div>
+  <div class="explore-dialog__frame context-chamber__frame">
     <section
       data-archive-panel="archive-shelves"
       aria-labelledby="archive-shelves-title"
       hidden
     >
-      <header class="explore-dialog__header context-chamber__header">
-        <div>
-          <p class="dialog-kicker">Source shelves</p>
-          <h2 id="archive-shelves-title" tabindex="-1">Inspect the records</h2>
-          <p>Two projects show different ways to make evidence available.</p>
-        </div>
-      </header>
-
-      <div class="archive-records">
-        <article>
-          <p class="dialog-kicker">Client-safe case study</p>
-          <h3>OmniMind</h3>
-          <p>
-            Read how the system supplies bounded project context and how one
-            context pack was checked against its sources.
-          </p>
-          <a href={sitePath("work/omnimind/")}>Read the OmniMind case study</a>
-        </article>
-        <article>
-          <p class="dialog-kicker">Public code</p>
-          <h3>Visualizing Filters of a CNN</h3>
-          <p>
-            See how TensorFlow and VGG16 were used to visualize learned filters
-            and inspect the code that produced the images.
-          </p>
-          <a href={sitePath("work/visualizing-filters-cnn/")}
-            >Read the CNN case study</a
-          >
-          {
-            cnnProject?.publicUrl && (
-              <a href={cnnProject.publicUrl}>Open the public repository</a>
-            )
-          }
-        </article>
-      </div>
+      <p class="dialog-kicker">Source shelves</p>
+      <h2 id="archive-shelves-title" tabindex="-1">Inspect the records</h2>
+      <p>
+        Pick a project to see what I built, how I checked it and where the
+        evidence ends.
+      </p>
     </section>
 
     <section
@@ -71,106 +58,730 @@ const methodPath = sitePath("work/human-governed-ai-delivery-method/");
       aria-labelledby="archive-astrolabe-title"
       hidden
     >
-      <header class="explore-dialog__header context-chamber__header">
+      <div class="review">
         <div>
-          <p class="dialog-kicker">Astrolabe</p>
+          <p class="dialog-kicker">Astrolabe / Fictional review</p>
           <h2 id="archive-astrolabe-title" tabindex="-1">
-            Trace a release decision
+            Can the announcement go out?
           </h2>
           <p>
-            Follow the evidence from implementation through review to a human
-            decision.
+            The team wants to announce the returns page today. What do the two
+            records establish?
           </p>
         </div>
-      </header>
-
-      <ol class="archive-trace">
-        <li>
-          <strong>Record the evidence</strong>
-          <p>
-            Capture what changed, the checks run, and the risks that carry into
-            handoff.
+        <dl class="ledger">
+          <div>
+            <dt>Desktop test report</dt>
+            <dd>Passed</dd>
+          </div>
+          <div>
+            <dt>Release review</dt>
+            <dd>Awaiting approval</dd>
+          </div>
+        </dl>
+        <div>
+          <div
+            class="review-choices"
+            role="group"
+            aria-label="What would you recommend?"
+          >
+            <button
+              type="button"
+              data-review-choice="announce"
+              aria-pressed="false">Announce now</button
+            >
+            <button type="button" data-review-choice="hold" aria-pressed="false"
+              >Hold for approval</button
+            >
+          </div>
+          <p data-review-result role="status">
+            Choose an action to check your reasoning.
           </p>
-        </li>
-        <li>
-          <strong>Verify independently</strong>
-          <p>
-            Review the implementation against its acceptance criteria and check
-            the automated results.
-          </p>
-        </li>
-        <li>
-          <strong>Authorize the release</strong>
-          <p>
-            The person responsible reviews the evidence and records the decision
-            to release or hold.
-          </p>
-        </li>
-      </ol>
-      <a href={methodPath}>Read the Human-Governed AI Delivery Method</a>
+          <a href={methodPath}>Read the Human-Governed AI Delivery Method</a>
+        </div>
+      </div>
     </section>
+
+    <fieldset class="book">
+      <legend class="dialog-kicker">Project archive / Choose a record</legend>
+      <div class="records">
+        <label
+          ><input
+            type="radio"
+            name="archive-project"
+            value={omni.id}
+            checked
+          /><span>01</span>{omni.title}</label
+        >
+        <article aria-labelledby="archive-omni">
+          <div class="plate">
+            <p class="dialog-kicker">Local measurement / 28 Aug 2026</p>
+            <p class="figure">{reduction}% <span>less context</span></p>
+            <div class="bars">
+              <p>Source material <b>8,502 tokens</b></p>
+              <div></div>
+              <p>Selected material <b>3,600 tokens</b></p>
+              <div style={`width: ${(selected / available) * 100}%`}></div>
+            </div>
+            <p>
+              Selection took 2.199 seconds for one task. Token counts are
+              estimates.
+            </p>
+          </div>
+          <div class="notes">
+            <p class="dialog-kicker">System design / Client-safe summary</p>
+            <h3 id="archive-omni">What was missing from the first review?</h3>
+            <p>
+              I designed OmniMind to select the source lines an AI assistant
+              needs for one task. Each handoff keeps the references and flags
+              gaps for the next reviewer.
+            </p>
+            <p>
+              In a separate graphics review the first selection repeated
+              interface code and left out the shader that drew the image.
+              Without that source, the reviewer could not check the drawing
+              logic.
+            </p>
+            <details>
+              <summary>How I checked the revision</summary>
+              <p>
+                I compared the revised selection with the source files and
+                checked that it included the drawing code. The local timing
+                alone tells us nothing about answer quality or API cost.
+              </p>
+            </details>
+            <a href={omni.href}>Read the OmniMind case study</a>
+          </div>
+        </article>
+
+        <label
+          ><input type="radio" name="archive-project" value={eleven.id} /><span
+            >02</span
+          >{eleven.title}</label
+        >
+        <article aria-labelledby="archive-eleven">
+          <div class="plate">
+            <p class="dialog-kicker">Illustrative lineup / 9 of 11 selected</p>
+            <h4>Who keeps wicket?</h4>
+            <p>
+              Ari can keep or bat. Bea can only keep. Cam can only bat. Fill
+              both roles with different players.
+            </p>
+            <fieldset>
+              <legend class="visually-hidden">Choose a keeper</legend>
+              <div class="switch">
+                <label
+                  ><input
+                    type="radio"
+                    name="archive-keeper"
+                    checked
+                    aria-describedby="pair-ari"
+                  />Ari · 95</label
+                >
+                <div id="pair-ari">
+                  <p class="equation">Ari 95 + Cam 78 <b>= 173</b></p>
+                  <p>
+                    Using Ari as keeper leaves Cam as the only eligible batter.
+                  </p>
+                </div>
+                <label
+                  ><input
+                    type="radio"
+                    name="archive-keeper"
+                    aria-describedby="pair-bea"
+                  />Bea · 91</label
+                >
+                <div id="pair-bea">
+                  <p class="equation">Bea 91 + Ari 95 <b>= 186</b></p>
+                  <p>
+                    Giving Bea the gloves frees Ari to bat. The pair gains 13
+                    points.
+                  </p>
+                </div>
+                <label
+                  ><input
+                    type="radio"
+                    name="archive-keeper"
+                    aria-describedby="no-pair"
+                  />Both absent</label
+                >
+                <div id="no-pair">
+                  <p class="equation">No eligible XI</p>
+                  <p>
+                    Cam can bat, but nobody can keep. The solver must report the
+                    gap.
+                  </p>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+          <div class="notes">
+            <p class="dialog-kicker">
+              Creator and primary developer / Public code
+            </p>
+            <h3 id="archive-eleven">
+              Why can the best first pick weaken the team?
+            </h3>
+            <p>
+              I built Best Eleven to compare whole cricket teams under role and
+              roster limits. The browser assigns each player to one eligible
+              position and maximises the total rating.
+            </p>
+            <p>
+              I checked the JavaScript solver against SciPy across 120 seeded
+              scenarios, including selections with no legal team.
+            </p>
+            <details>
+              <summary>Where the ratings come from</summary>
+              <p>
+                I processed Cricsheet records from more than 23,000 matches in
+                Python. Ratings account for opponents and match conditions.
+                Missing ball-by-ball data limits comparisons across eras.
+              </p>
+            </details>
+            <div class="links">
+              <a href={eleven.href}>Read the Best Eleven case study</a>
+              {
+                eleven.demoUrl && (
+                  <a href={eleven.demoUrl}>Try the public selector</a>
+                )
+              }
+              {
+                eleven.publicUrl && (
+                  <a href={eleven.publicUrl}>Inspect the code</a>
+                )
+              }
+            </div>
+          </div>
+        </article>
+
+        <label
+          ><input type="radio" name="archive-project" value={cnn.id} /><span
+            >03</span
+          >CNN filters</label
+        >
+        <article aria-labelledby="archive-cnn">
+          <div class="plate">
+            <p class="dialog-kicker">
+              Illustrative filter / Invented pixel values
+            </p>
+            <h4>Which way does brightness change?</h4>
+            <div
+              class="pixels"
+              aria-label="Three identical rows of pixels, each with values 1, 1 and 7"
+              role="img"
+            >
+              {[1, 1, 7, 1, 1, 7, 1, 1, 7].map((value) => <span>{value}</span>)}
+            </div>
+            <fieldset>
+              <legend class="visually-hidden">Compare opposite edges</legend>
+              <div class="switch">
+                <label
+                  ><input
+                    type="radio"
+                    name="archive-filter"
+                    checked
+                    aria-describedby="filter-x"
+                  />Across</label
+                >
+                <div id="filter-x">
+                  <p>Right column minus left column</p><p class="equation">
+                    21 − 3 <b>= 18</b>
+                  </p>
+                </div>
+                <label
+                  ><input
+                    type="radio"
+                    name="archive-filter"
+                    aria-describedby="filter-y"
+                  />Down</label
+                >
+                <div id="filter-y">
+                  <p>Bottom row minus top row</p><p class="equation">
+                    9 − 9 <b>= 0</b>
+                  </p>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+          <div class="notes">
+            <p class="dialog-kicker">
+              Guided TensorFlow exercise / Public code
+            </p>
+            <h3 id="archive-cnn">{cnn.title}</h3>
+            <p>
+              A filter gives a stronger response to some patterns than others.
+              Here, the bright strip on the right stands out when you compare
+              columns. Switch to rows and it disappears from the score.
+            </p>
+            <p>
+              In the notebook I worked backwards. I selected a filter in the
+              trained VGG16 network and started with random pixels to reveal a
+              pattern that activates it.
+            </p>
+            <details>
+              <summary>What the image can explain</summary>
+              <p>
+                It shows a pattern one filter responds to. Explaining a
+                particular classification would also require tracing how the
+                rest of the network used that response.
+              </p>
+            </details>
+            <div class="links">
+              <a href={cnn.href}>Read the CNN case study</a>
+              {
+                cnn.publicUrl && (
+                  <a href={cnn.publicUrl}>Open the public repository</a>
+                )
+              }
+            </div>
+          </div>
+        </article>
+
+        <label
+          ><input type="radio" name="archive-project" value={mind.id} /><span
+            >04</span
+          >{mind.title}</label
+        >
+        <article aria-labelledby="archive-mind">
+          <div class="plate">
+            <p class="dialog-kicker">Fictional request / Returns page</p>
+            <h4>Can I share the release update?</h4>
+            <p>Change who asks or what happened during review.</p>
+            <fieldset>
+              <legend class="visually-hidden">Choose a handoff condition</legend
+              >
+              <div class="switch">
+                <label
+                  ><input
+                    type="radio"
+                    name="archive-request"
+                    checked
+                    aria-describedby="member-result"
+                  />Contributor</label
+                >
+                <div id="member-result">
+                  <p class="equation">Two records visible</p>
+                  <p>
+                    The desktop test passed. The release lead still needs to
+                    approve the announcement.
+                  </p>
+                </div>
+                <label
+                  ><input
+                    type="radio"
+                    name="archive-request"
+                    aria-describedby="outside-result"
+                  />Outsider</label
+                >
+                <div id="outside-result">
+                  <p class="equation">Access limited</p>
+                  <p>
+                    The requester has no project access. The assistant receives
+                    no project records.
+                  </p>
+                </div>
+                <label
+                  ><input
+                    type="radio"
+                    name="archive-request"
+                    aria-describedby="edit-result"
+                  />Late edit</label
+                >
+                <div id="edit-result">
+                  <p class="equation">Review again</p>
+                  <p>
+                    A contributor changed the release record during review.
+                    Check the latest version before handing it on.
+                  </p>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+          <div class="notes">
+            <p class="dialog-kicker">Primary developer / Client-safe summary</p>
+            <h3 id="archive-mind">Who gets to see a record?</h3>
+            <p>
+              I built the Python service behind MetaPOS Mind. It checks a
+              requester’s identity against each source before passing authorised
+              project records to an assistant.
+            </p>
+            <p>
+              A handoff also checks for concurrent edits. Someone may still have
+              access while the version they reviewed has changed.
+            </p>
+            <details>
+              <summary>How I tested the handoff</summary>
+              <p>
+                Automated checks cover record structure, source selection,
+                access rules and the complete handoff. The assistant reads
+                through a read-only interface and people own release decisions.
+              </p>
+            </details>
+            <a href={mind.href + "#request-demo"}
+              >Try the MetaPOS Mind access demo</a
+            >
+          </div>
+        </article>
+      </div>
+    </fieldset>
   </div>
 </dialog>
 
 <style>
+  .archive-checkpoint.explore-dialog {
+    --edge-pad: clamp(17px, 2.5vw, 36px);
+    width: min(1160px, calc(100vw - 28px));
+    overflow: hidden;
+  }
+  .archive-bar {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    padding: 5px var(--edge-pad);
+    border-bottom: 1px solid var(--hline);
+    background: #211a13;
+  }
+  .archive-bar::before {
+    content: "";
+    width: 13px;
+    height: 13px;
+    border: 1px solid var(--accent);
+    outline: 1px solid var(--hline);
+    outline-offset: 3px;
+    transform: rotate(45deg);
+    background: radial-gradient(circle, var(--accent) 15%, transparent 20%);
+  }
+  .archive-bar .context-chamber__close {
+    position: static;
+    margin-left: auto;
+  }
   .archive-checkpoint .context-chamber__frame {
-    background: linear-gradient(150deg, #211a11, #120e0a 66%);
+    background: linear-gradient(122deg, #261e16, #14110e 62%);
+    max-height: calc(90dvh - 57px);
+    padding: 1.45rem var(--edge-pad) 1.7rem;
+    overscroll-behavior: contain;
+    font-size: clamp(0.94rem, 1.08vw, 1.04rem);
+    scrollbar-color: #b28a52 transparent;
   }
-
-  .archive-records,
-  .archive-trace {
-    margin-block: 1.15rem;
+  .archive-checkpoint :is(p, dl, dd, fieldset, h3, h4) {
+    margin: 0;
   }
-
-  .archive-records {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-    gap: 0.7rem;
+  .archive-checkpoint fieldset {
+    border: 0;
+    min-width: 0;
+    padding: 0;
   }
-
-  .archive-records article {
-    border: 1px solid var(--line);
-    background: rgba(215, 169, 76, 0.05);
+  .archive-checkpoint p:not(.dialog-kicker, .figure, .equation) {
+    color: #e2d7c6;
   }
-
-  .archive-records article {
-    padding: 0.85rem 1rem;
+  .archive-checkpoint .dialog-kicker {
+    font: 500 0.72rem/1.5 var(--mono);
+    letter-spacing: 0.105em;
+    color: var(--accent);
   }
-
-  .archive-records h3 {
-    margin: 0 0 0.45rem;
-    font-family: "Source Serif 4 Variable", Georgia, serif;
-    font-size: 1.32rem;
+  .archive-checkpoint section h2,
+  .notes h3,
+  .plate h4 {
+    font: 600 clamp(2rem, 2.7vw, 2.7rem)/1.02 var(--title);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
-
-  .archive-records article > p:not(.dialog-kicker),
-  .archive-trace p {
-    margin: 0.35rem 0 0;
-    color: var(--cream-muted);
-    line-height: 1.5;
+  .archive-checkpoint section h2 {
+    margin: 0.2em 0;
   }
-
-  .archive-records a {
-    display: block;
-    width: fit-content;
-    margin-top: 0.7rem;
-  }
-
   .archive-checkpoint a {
-    color: var(--gold-bright);
+    color: var(--accent);
     text-decoration: underline;
-    text-underline-offset: 0.18em;
+    text-underline-offset: 0.2em;
+    text-decoration-color: #cba268b0;
   }
-
-  .archive-trace {
+  .archive-checkpoint a:hover {
+    color: white;
+  }
+  .review {
     display: grid;
-    gap: 0.8rem;
-    padding-inline-start: 1.3rem;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.82fr) minmax(
+        0,
+        1.26fr
+      );
+    gap: var(--edge-pad);
+    align-items: center;
   }
-
-  .archive-trace li::marker,
-  .archive-trace strong {
-    color: var(--gold-bright);
-    font-weight: 650;
+  .ledger {
+    border-block: 1px solid var(--hline);
+  }
+  .ledger div {
+    padding: 0.58rem 0;
+  }
+  .ledger div + div {
+    border-top: 1px dashed var(--hline);
+  }
+  .ledger dt {
+    color: #ebdac4;
+    font-size: 0.88rem;
+  }
+  .ledger dd {
+    color: #8fddc8;
+    font-weight: 800;
+    font-size: 1.04rem;
+  }
+  .ledger div + div dd {
+    color: #ffc480;
+  }
+  .review [data-review-choice] {
+    flex: auto;
+    padding: 0.45rem 0.7rem;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+  .review [data-review-result] {
+    margin-block: 0.65rem;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.92rem;
+  }
+  .review a,
+  .links,
+  .notes > a {
+    font-size: 0.92rem;
+  }
+  .archive-checkpoint .book {
+    margin-top: 1.5rem;
+  }
+  .book legend {
+    padding: 0 0 0.65rem;
+  }
+  .records {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .archive-checkpoint label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem 0.85rem;
+    min-height: 46px;
+    cursor: pointer;
+    border: 1px solid var(--hline);
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .archive-checkpoint label:hover {
+    background: #fff1cf0d;
+  }
+  .archive-checkpoint label:has(:checked) {
+    background: var(--accent);
+    color: #281a0b;
+  }
+  .archive-checkpoint label:has(:focus-visible),
+  .notes summary:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+    z-index: 1;
+  }
+  .archive-checkpoint label input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+  .records > label span {
+    font: 500 0.78rem var(--mono);
+    opacity: 0.8;
+  }
+  .records > article {
+    grid-column: 1/-1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+    border: 1px solid var(--hline);
+    background: #231e18;
+  }
+  .archive-checkpoint label:not(:has(:checked)) + :is(article, div) {
+    display: none;
+  }
+  .notes,
+  .plate {
+    min-width: 0;
+    padding: clamp(18px, 2.15vw, 32px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.8rem;
+  }
+  .notes h3 {
+    font-size: clamp(1.9rem, 2.6vw, 2.55rem);
+  }
+  .notes summary {
+    cursor: pointer;
+    color: #f6dfa9;
+    font-weight: 700;
+  }
+  .notes details p {
+    margin-top: 0.55rem;
+  }
+  .links {
+    display: flex;
+    gap: 0.4rem 1rem;
+    flex-wrap: wrap;
+  }
+  .plate {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+      linear-gradient(#fde9bd07 1px, transparent 1px) 0 0/24px 24px,
+      linear-gradient(90deg, #fde9bd07 1px, transparent 1px) 0 0/24px 24px,
+      linear-gradient(140deg, #163d3b, #102525);
+  }
+  .plate::before {
+    content: "";
+    position: absolute;
+    inset: -11rem -10rem auto auto;
+    border: 1px solid #bee6cd21;
+    border-radius: 50%;
+    width: 18rem;
+    aspect-ratio: 1;
+    box-shadow:
+      0 0 0 14px #bce7cf08,
+      0 0 0 32px #bce7cf08;
+    z-index: -1;
+  }
+  .plate h4 {
+    font-size: clamp(1.8rem, 2.1vw, 2.25rem);
+  }
+  .plate .figure {
+    font: 600 clamp(3.2rem, 5.6vw, 5.5rem)/1 var(--title);
+    color: #b0f2d9;
+    letter-spacing: -0.03em;
+  }
+  .figure span {
+    display: block;
+    margin-top: 0.4rem;
+    font:
+      600 1.1rem Manrope,
+      sans-serif;
+    letter-spacing: 0;
+  }
+  .bars p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    font-size: 0.93rem;
+    gap: 0.2rem 0.6rem;
+  }
+  .bars b {
+    color: white;
+    font-variant-numeric: tabular-nums;
+  }
+  .bars div {
+    height: 0.85rem;
+    background: repeating-linear-gradient(
+      110deg,
+      #ddc9a7 0 2px,
+      #ccb58c80 2px 6px
+    );
+    margin: 0.35rem 0 0.85rem;
+  }
+  .bars div:last-child {
+    background: #8adfc1;
+    margin-bottom: 0.3rem;
+  }
+  .switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .switch label {
+    flex: 1 0 auto;
+    justify-content: center;
+    font-size: 0.91rem;
+    padding: 0.5rem 0.68rem;
+  }
+  .switch > div {
+    order: 1;
+    flex: 0 0 100%;
+    padding-top: 0.6rem;
+  }
+  .equation {
+    color: #baf1df;
+    font: 600 clamp(1.6rem, 2.3vw, 2.15rem)/1.15 var(--title);
+    margin-block: 0.25rem;
+  }
+  .equation b {
+    color: #ffe09f;
+    white-space: nowrap;
+  }
+  .pixels {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+    max-width: 260px;
+  }
+  .pixels span {
+    display: grid;
+    place-items: center;
+    min-height: 32px;
+    background: #11201f;
+    color: #c1dfd7;
+    font: 1rem var(--mono);
+  }
+  .pixels span:nth-child(3n) {
+    background: #ebd399;
+    color: #221c0d;
+  }
+  .plate:has([aria-describedby="filter-x"]:checked)
+    .pixels
+    span:not(:nth-child(3n + 2)),
+  .plate:has([aria-describedby="filter-y"]:checked)
+    .pixels
+    span:is(:nth-child(-n + 3), :nth-child(n + 7)) {
+    box-shadow: inset 0 0 0 2px #fff3c9;
+  }
+  @media (max-width: 980px) {
+    .review {
+      grid-template-columns: 1fr 1fr;
+    }
+    .review > div:last-child {
+      grid-column: 1/-1;
+    }
+    .records > label {
+      font-size: 0.92rem;
+    }
+  }
+  @media (max-width: 760px) {
+    .records {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .records > article {
+      grid-template-columns: 1fr;
+      grid-row: 3;
+    }
+    .records > label {
+      padding: 0.55rem 0.65rem;
+    }
+  }
+  @media (max-width: 580px) {
+    .review {
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+    }
+    .review .ledger div {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.1rem 0.5rem;
+    }
+    .review .ledger dd {
+      font-size: 0.91rem;
+    }
+    .records > label span {
+      display: none;
+    }
+    .archive-checkpoint .context-chamber__frame {
+      padding-block: 1rem;
+    }
   }
 </style>

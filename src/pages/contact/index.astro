@@ -30,7 +30,7 @@ const github = identity.links.find((link) => link.id === "github");
     slot="masthead"
     eyebrow="Direct contact"
     title={route.title}
-    lede="Email is the direct contact path. LinkedIn, GitHub and polished professional documents are available without a form or account wall."
+    lede="For AI or data engineering roles, email me with the team, the problem you’re solving and the working arrangement."
   >
     <ActionLink href={`mailto:${identity.email}`}>Email Bongo</ActionLink>
     <ActionLink href="documents/" variant="secondary">
@@ -59,7 +59,7 @@ const github = identity.links.find((link) => link.id === "github");
           <SectionIntro
             id="contact-methods-title"
             eyebrow="Contact methods"
-            title="Choose the path that fits"
+            title="Get in touch"
             description={identity.availability}
           />
 
@@ -110,8 +110,10 @@ const github = identity.links.find((link) => link.id === "github");
         <aside class="contact-brief" aria-labelledby="contact-brief-title">
           <div class="contact-brief__heading">
             <div>
-              <p>Useful first signal</p>
-              <h2 id="contact-brief-title">A clear opening message helps.</h2>
+              <p>Project enquiries</p>
+              <h2 id="contact-brief-title">
+                What to include in a project brief
+              </h2>
             </div>
             <svg class="signal-glyph" viewBox="0 0 64 64" aria-hidden="true">
               <circle cx="32" cy="32" r="23"></circle>
@@ -136,14 +138,17 @@ const github = identity.links.find((link) => link.id === "github");
               <span>02</span>
               <div>
                 <strong>The outcome</strong>
-                <p>What useful change should exist and who needs to use it.</p>
+                <p>What you want to improve and who will use the result.</p>
               </div>
             </li>
             <li>
               <span>03</span>
               <div>
                 <strong>The constraints</strong>
-                <p>Relevant timing, access limits and working arrangement.</p>
+                <p>
+                  Your deadline, data access limits and preferred way of
+                  working.
+                </p>
               </div>
             </li>
           </ol>
@@ -159,21 +164,17 @@ const github = identity.links.find((link) => link.id === "github");
   <section
     class="page-section page-section--surface contact-assurance-section"
     aria-labelledby="contact-assurance-title"
-    data-section-label="Next step"
+    data-section-label="Freelance services"
   >
     <Container size="content">
       <div class="contact-assurance">
-        <p class="field-label">Next step</p>
+        <p class="field-label">Freelance services</p>
         <div>
-          <h2 id="contact-assurance-title">Ready for a conversation?</h2>
+          <h2 id="contact-assurance-title">Have a smaller project in mind?</h2>
           <p>
-            Email, LinkedIn, GitHub and downloadable documents make it easy to
-            move from portfolio review to a focused conversation about the role.
-          </p>
-          <p>
-            For a smaller, well-defined job, the
-            <a href={sitePath("services/")}>services page</a> lists fixed starting
-            prices.
+            For spreadsheet repairs, dashboards, websites and tutoring, <a
+              href={sitePath("services/")}>see services and starting prices</a
+            >.
           </p>
         </div>
       </div>

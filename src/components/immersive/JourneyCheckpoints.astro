@@ -1,10 +1,6 @@
 ---
-import documents from "../../data/profile/document-manifest.json";
-import education from "../../data/profile/education.json";
-import experience from "../../data/profile/experience.json";
-import identity from "../../data/profile/identity.json";
-import projects from "../../data/profile/projects.json";
-import research from "../../data/profile/research.json";
+import { loadProfileContent } from "../../lib/content/load-content";
+import { formatRecordDates } from "../../lib/content/format-record-dates";
 import { sitePath } from "../../lib/urls";
 
 interface EvidenceLink {
@@ -16,6 +12,7 @@ interface EvidenceItem {
   label?: string;
   title: string;
   detail?: string;
+  visit?: number;
   links?: EvidenceLink[];
 }
 
@@ -26,9 +23,12 @@ interface CheckpointPanel {
   title: string;
   intro: string;
   items: EvidenceItem[];
-  flow?: boolean;
   note?: string;
   links?: EvidenceLink[];
+  example?: {
+    prompt: string;
+    choices: [string, string][];
+  };
 }
 
 function getRecord<T extends { id: string }>(records: T[], id: string): T {
@@ -36,6 +36,16 @@ function getRecord<T extends { id: string }>(records: T[], id: string): T {
   if (!record) throw new Error(`Anzania checkpoint record is missing (${id}).`);
   return record;
 }
+
+const {
+  education,
+  credentials,
+  experience,
+  projects,
+  research,
+  identity,
+  documentManifest,
+} = await loadProfileContent();
 
 function projectLink(id: string, label: string): EvidenceLink {
   return { label, path: `work/${getRecord(projects, id).slug}/` };
@@ -46,53 +56,115 @@ const study = getRecord(
   "university-debrecen-engineering-management",
 );
 const training = getRecord(education, "explore-ai-data-science");
-const mentoring = getRecord(experience, "2u-edx-learning-specialist");
-const consulting = getRecord(experience, "1eight-data-analyst-consultant");
+const teaching = getRecord(experience, "2u-edx-learning-specialist");
+const mentoring = getRecord(experience, "blossom-superagent-mentor");
 const modelService = getRecord(projects, "regression-predict-api");
 const paper = getRecord(research, "ism-2026-validation-gates");
 const person = getRecord(identity, "bongo-seakhoa");
-const methodLink = {
-  label: "Read the delivery method",
-  path: "work/human-governed-ai-delivery-method/",
-};
+
+const groups = [
+  ["current-cloud", "Current cloud certifications"],
+  ["professional", "Professional certificates and specializations"],
+  ["academic-coursework", "University coursework"],
+  ["additional-learning", "Technical courses"],
+  ["history", "Expired certifications"],
+].map(([category, name]) => ({
+  category,
+  name,
+  records: credentials.filter((record) => record.category === category),
+}));
+
+function issuedDate(value: string) {
+  if (value.length === 4) return value;
+  const stamp = value.length === 7 ? value + "-01" : value;
+  return new Intl.DateTimeFormat("en-GB", {
+    day: value.length === 7 ? undefined : "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(stamp + "T00:00:00Z"));
+}
+
+const retail = getRecord(experience, "metapos-data-engineering-scientist");
+
+const inspections = [
+  {
+    label: "Missing receipt",
+    question: "Can the shop publish net sales of 70?",
+    record:
+      "A till records 100 in sales. A refund for 30 has no receipt number. The same amount appears on two purchases.",
+    check:
+      "Look up the original return at the till. Follow its receipt to the exact item and check for previous refunds. The amount alone cannot identify the sale.",
+    result:
+      "Hold the report. The till confirms one refund on this sale. Restore the missing reference and run the import again. A second reviewer can now trace 100 − 30 = 70 to one sale and one return.",
+  },
+  {
+    label: "Repeated import",
+    question: "Did the second import create another sale?",
+    record:
+      "Two purchases of 45 carry different receipt numbers. A network retry sends the first receipt again. The draft report shows 135.",
+    check:
+      "Compare the shop, till, receipt and item references. Keep both genuine purchases and ignore the repeated delivery. Removing every matching amount would leave just 45.",
+    result:
+      "Correct the report to 90. Have a reviewer replay the same file. Two sales and a total of 90 after both runs show that retries no longer change the result.",
+  },
+  {
+    label: "Private source",
+    question: "Is a correct answer safe to share?",
+    record:
+      "A public project update confirms a test passed. The assistant cites that update and includes a title from a restricted review note.",
+    check:
+      "Run the same request as a reviewer and as a guest. Compare the selected sources, answer and citations. Even a title can reveal a private decision.",
+    result:
+      "Block the guest view. Enforce access before preparing the assistant’s material, then repeat both checks. A guest should see only the test result and its public source.",
+  },
+  {
+    label: "Keyboard access",
+    question: "Does the release work without a mouse?",
+    record:
+      "A document preview opens on desktop and a phone. After closing it with Escape, the next Tab key takes the reader back to the start of the page.",
+    check:
+      "Open the preview from the second document link using Enter. Close it and check which link has focus. Repeat on the first link so a fixed return target cannot hide the bug.",
+    result:
+      "Return focus to the link that opened the preview. Once a second reviewer can close either preview and continue from that exact link, this check passes. The release owner still decides when to publish.",
+  },
+];
 
 const panels: CheckpointPanel[] = [
   {
-    id: "threshold-route-map",
+    id: "threshold-field-notes",
     biome: "threshold",
-    location: "Threshold Waystation",
-    title: "Choose what to explore",
+    location: "Threshold Dunes · Waystation",
+    title: "3 questions to follow",
     intro:
-      "Start with the question most relevant to your team. The route connects each to a different piece of my work, with a case study you can open directly.",
+      "Choose a question to travel within Anzania. Try the controls in each room to check the answer yourself.",
     items: [
       {
-        label: "Stone Pass of Context",
-        title: "Who can see what an assistant knows?",
+        label: "Stone Pass",
+        visit: 1,
+        title: "What can the assistant read?",
         detail:
-          "Try a request as two different roles in the Context Chamber. Compare the restricted response with the source-backed response.",
-        links: [
-          projectLink(
-            "metapos-app-data-management",
-            "Read the MetaPOS Mind case study",
-          ),
-        ],
+          "Ask about a release twice at the working table. Switch roles to see how permissions change the records available to the assistant.",
       },
       {
         label: "Archive of Echoes",
-        title: "How do you verify an AI handoff?",
+        visit: 3,
+        title: "Is there enough evidence to proceed?",
         detail:
-          "Inspect how OmniMind selects project context, then trace the evidence a reviewer needs before a human decides to release.",
-        links: [projectLink("omnimind", "Read the OmniMind case study")],
+          "Find the difference between a test that passed and permission to announce a release. Decide which record carries the decision.",
       },
       {
         label: "Observatory of Horizons",
-        title: "What makes evidence strong enough to act on?",
+        visit: 6,
+        title: "Could a winner be lucky?",
         detail:
-          "Compare an accepted study about validation gates with the separate development work that connects research to execution controls.",
-        links: [
-          projectLink("fxpm-validation-system", "Read the FXPM case study"),
-        ],
+          "Compare a single trial with twenty attempts. See why a strong result can still leave a system with no safe choice.",
       },
+    ],
+    links: [
+      projectLink("metapos-app-data-management", "MetaPOS Mind"),
+      projectLink("omnimind", "OmniMind"),
+      projectLink("fxpm-validation-system", "FXPM"),
     ],
   },
   {
@@ -101,229 +173,333 @@ const panels: CheckpointPanel[] = [
     location: "Garden of Origins",
     title: "Where I trained",
     intro:
-      "I started with hands-on data science training and now study how engineering decisions fit into wider systems and organizations.",
+      "My data science training taught me to test what a model predicts. Studying engineering management adds a second question. Who relies on that prediction, and what decision will they make?",
     items: [
       {
-        label: "Completed in 2022",
+        label: formatRecordDates(
+          training.dateStart,
+          training.dateEnd,
+          training.current,
+        ),
         title: training.qualification,
-        detail: `At ${training.institution}, I completed immersive data science training.`,
+        detail: `${training.institution} · Completed with ${training.result}.`,
       },
       {
-        label: "Current study",
+        label: formatRecordDates(study.dateStart, study.dateEnd, study.current),
         title: study.qualification,
-        detail: `At the ${study.institution}, I study engineering fundamentals, management and systems thinking.`,
+        detail: `${study.institution} · Undergraduate study in progress. Engineering fundamentals, management and systems thinking.`,
       },
     ],
     links: [
-      {
-        label: "View education and dates",
-        path: "education/#formal-education-title",
-      },
+      { label: "Formal education", path: "education/#formal-education-title" },
+      { label: "Full credential record", path: "credentials/" },
     ],
   },
   {
     id: "garden-mentoring-record",
     biome: "garden",
     location: "Garden of Origins",
-    title: "How I taught technical work",
-    intro: `As a ${mentoring.role} at ${mentoring.company}, I supported learners in FinTech, AI and Data Visualization bootcamps.`,
+    title: "How I give feedback",
+    intro:
+      "A learner needs a way to test an idea. A freelancer also needs to explain what the client will get. These roles asked me to do both.",
     items: [
       {
-        title: "Work through the problem",
-        detail:
-          "I tutored learners in Python, Git, GitHub and machine learning, and answered their technical questions on AskBCS.",
+        label: formatRecordDates(
+          teaching.dateStart,
+          teaching.dateEnd,
+          teaching.current,
+        ),
+        title: teaching.company,
+        detail: `As a ${teaching.role}, I tutored FinTech, AI and Data Visualization learners in Git, GitHub, Python and machine learning. I answered questions on AskBCS and graded assignments against rubrics.`,
       },
       {
-        title: "Make feedback actionable",
-        detail:
-          "I graded work against structured rubrics so learners could connect the feedback to the requirements of the assignment.",
+        label: formatRecordDates(
+          mentoring.dateStart,
+          mentoring.dateEnd,
+          mentoring.current,
+        ),
+        title: mentoring.company,
+        detail: `As a ${mentoring.role}, I helped aspiring freelancers identify the work they could offer, explain it to clients and take practical steps towards paid opportunities.`,
       },
     ],
-    links: [{ label: "View the experience record", path: "experience/" }],
+    example: {
+      prompt:
+        "A learner reports five orders. The file has five items on two receipts. How would you help?",
+      choices: [
+        [
+          "Tutor the learner",
+          "Ask them to write the two receipt IDs beside the five rows. Counting rows answers “how many items?” Counting distinct receipt IDs answers “how many orders?” Now add an item to either order and predict which count changes.",
+        ],
+        [
+          "Prepare the client reply",
+          "“This report counts each receipt once, even when it contains several items. I’ll include a sample receipt so you can check the count before we roll it out.”",
+        ],
+      ],
+    },
+    links: [{ label: "View both roles", path: "experience/" }],
   },
   {
     id: "forge-release-checklist",
     biome: "forge",
-    location: "Forge of Resolve",
-    title: "When the input fails a check",
+    location: "Foundry floor · Inspection station",
+    title: "What would hold up a release?",
     intro:
-      "Suppose a source record arrives without a required field just before a release. This example shows how schema validation and human release ownership fit together.",
-    flow: true,
-    items: [
+      "I set the acceptance criteria for this portfolio, separate the person making a change from the person checking it, and keep the final release decision. Choose a fictional case to try the same review method.",
+    items: [],
+    note: "A useful review leaves the next person a record of what failed, what changed and how to repeat the check. Passing one check settles only that question.",
+    links: [
       {
-        title: "Stop the invalid record",
-        detail:
-          "Reject it at validation so downstream work can’t treat it as complete.",
-      },
-      {
-        title: "Keep the failed check visible",
-        detail:
-          "Record the source and the missing field so the next reviewer knows what needs to change.",
-      },
-      {
-        title: "Put the decision in a reviewer’s hands",
-        detail:
-          "Send the correction through the check again. An independent reviewer verifies the evidence before the person responsible decides whether to release.",
+        label: "My delivery method",
+        path: "work/human-governed-ai-delivery-method/",
       },
     ],
-    links: [methodLink],
   },
   {
     id: "forge-handoff-record",
     biome: "forge",
-    location: "Forge of Resolve",
-    title: "What survives a handoff",
+    location: "Foundry floor · Handoff record",
+    title: "Can a teammate trust my handoff?",
     intro:
-      "I built handoff and work-assurance checks into MetaPOS Mind so teams could detect stale work before continuing.",
+      "I built the checks in MetaPOS Mind that catch changes during review. In this fictional handoff, the developer and the reviewer both worked from accurate information. Their copies disagree.",
     items: [
       {
-        title: "Detect concurrent changes",
+        label: "Author",
+        title: "Read version 3",
         detail:
-          "The Python system checks for concurrent changes at handoff to catch work based on an earlier state.",
+          "A developer sees a project note confirming that a desktop test passed. The service records which revision supported that answer.",
       },
       {
-        title: "Keep the receiving role in scope",
+        label: "Reviewer",
+        title: "Save version 4",
         detail:
-          "Identity-bound handoffs carry context within permission limits. Deterministic verification covers handoffs, routing and access boundaries.",
+          "A teammate adds a mobile test requirement before the developer passes the work on. The earlier answer has lost its context.",
+      },
+      {
+        label: "Recipient",
+        title: "Check again",
+        detail:
+          "The Python service checks for changes and which records the next person can read. A reviewer still owns the decision.",
       },
     ],
+    example: {
+      prompt: "What should the next person receive?",
+      choices: [
+        [
+          "Member with project access",
+          "Pause the old draft and reread the permitted revision. The next action is to test on mobile and send the result to the reviewer.",
+        ],
+        [
+          "Colleague outside the project",
+          "Withhold the project records and the earlier draft. Giving someone a task does not grant access to the documents behind it.",
+        ],
+      ],
+    },
+    note: "The handoff now records version 4, the desktop result and an open mobile test. The next developer knows exactly what to check. The assistant can read permitted records, while the reviewer decides whether to approve.",
     links: [
       projectLink(
         "metapos-app-data-management",
-        "Read the client-safe MetaPOS Mind case study",
+        "Open the MetaPOS Mind demonstration",
       ),
     ],
   },
   {
     id: "bazaar-capability-map",
     biome: "bazaar",
-    location: "Bazaar of Skill",
-    title: "Start with your team’s problem",
-    intro:
-      "Choose the problem you need help with. The examples below show how I’ve approached each one.",
+    location: "Market Court · MetaPOS",
+    title: "Where does a sale become a report?",
+    intro: `I’m a ${retail.role} at ${retail.company} (${formatRecordDates(retail.dateStart, retail.dateEnd, retail.current)}). I build the steps that turn till records into sales and stock reports. A single return shows why the two reports need different checks.`,
     items: [
       {
-        title: "Make retail data easier to trust",
+        label: "01 · Python",
+        title: "Check the source",
         detail:
-          "At MetaPOS, I use Python, SQL and data modelling to support transaction, inventory and sales workflows.",
-        links: [
-          {
-            label: "View the professional experience timeline",
-            path: "experience/",
-          },
-        ],
+          "I validate incoming records and flag conflicting changes. A return needs a traceable purchase. A second delivery of the same record should leave totals unchanged.",
       },
       {
-        title: "Turn analysis into a decision",
-        detail: `At ${consulting.company}, I used SQL, statistical analysis and visualization to turn complex datasets into recommendations for stakeholders.`,
-        links: [
-          projectLink(
-            "best-eleven",
-            "See how Best Eleven turns ball-by-ball data into team picks",
-          ),
-        ],
+        label: "02 · SQL",
+        title: "Connect the records",
+        detail:
+          "I model transactions and inventory. One receipt can have many items, and one item can have several refunds. Each link determines what a report will count.",
       },
       {
-        title: "Give AI the right company context",
+        label: "03 · Review",
+        title: "Explain the difference",
         detail:
-          "I built a read-only interface that assembles structured context within users’ permissions.",
-        links: [
-          projectLink(
-            "metapos-app-data-management",
-            "See the governed context system",
-          ),
-        ],
+          "I check sales totals against transactions and stock against item movements. I also built read-only dashboards so people can review the records their role allows.",
       },
     ],
+    example: {
+      prompt: "One receipt, two items. What changes when the scarf comes back?",
+      choices: [
+        [
+          "Why would a sales report show only 40?",
+          "A faulty report joins the refund to both items using the receipt number. It subtracts 30 twice. Link the return to line L2 and sum any partial refunds on that line first. The corrected report subtracts 30 once.",
+        ],
+        [
+          "Why is the scarf still missing from available stock?",
+          "The shop started with five scarves and sold one. Four remain available. If the returned scarf is damaged, the shop has five on site but only four to sell. It reaches five available only if inspection clears the return.",
+        ],
+        [
+          "What would the manager see in MetaPOS Mind?",
+          "I was the primary developer of this separate service. It checks access to project records before an assistant sees them. A manager could read an authorised review of a reporting fault. The assistant cannot change a till entry through that read-only connection.",
+        ],
+      ],
+    },
+    note: "With the refund applied, the till still shows the original 100, the sales report shows 70 kept and the stock count depends on inspection. Each figure answers a different question.",
     links: [
-      { label: "Compare capabilities and examples", path: "capabilities/" },
+      { label: "My MetaPOS role", path: "experience/" },
+      projectLink("metapos-app-data-management", "MetaPOS Mind case study"),
     ],
   },
   {
     id: "bazaar-model-service",
     biome: "bazaar",
-    location: "Bazaar of Skill",
-    title: "From a model to a prediction API",
+    location: "Market Court · Prediction service",
+    title: "Can I trust this hour’s estimate?",
     intro:
-      "This public coursework fork of an Explore AI Academy template shows how an application can call a trained regression model.",
+      "The Regression Predict API is an Explore AI Academy exercise preserved in my public fork. It shows how an energy dashboard can ask a trained model for an estimate of the shortfall in supply for one hour.",
     items: [
       {
-        title: "Prepare the model inputs",
+        label: "01 · Request",
+        title: "Send observations",
         detail:
-          "The model adapter parses a submitted record, encodes its timestamp and converts categorical weather fields into numbers before predicting the energy-load shortfall.",
+          "The app submits a timestamp and weather observations as JSON, a structured list of field names and values.",
       },
       {
-        title: "Return the prediction to the caller",
+        label: "02 · Prepare",
+        title: "Translate the inputs",
         detail:
-          "A Flask endpoint reads the JSON request, calls the model adapter and returns the estimate as JSON.",
-        links: modelService.publicUrl
-          ? [
-              {
-                label: "Inspect the public coursework fork",
-                path: modelService.publicUrl,
-              },
-            ]
-          : [],
+          "The adapter extracts time information and converts weather categories to numbers the model understands.",
+      },
+      {
+        label: "03 · Response",
+        title: "Return an estimate",
+        detail:
+          "The Flask service calls the model and returns its prediction as JSON. The app can display the estimate for that hour.",
       },
     ],
+    example: {
+      prompt:
+        "The dashboard asks for 18:00 in a city two hours ahead of UTC. What would I check?",
+      choices: [
+        [
+          "The timestamp is ambiguous",
+          "If the model expects UTC, 18:00 local time means 16:00 UTC. Sending 18:00 UTC asks about a different hour. Check the prepared input before trusting a plausible answer.",
+        ],
+        [
+          "Weather labels change",
+          "If the app gives “clear” a different numeric code from training, the model can return a believable result for the wrong conditions. Test the mapping with a known record.",
+        ],
+      ],
+    },
+    note: "A successful response tells me the service ran. To assess accuracy, I’d compare estimates against measured shortfalls for the same hours. The original contributors wrote the service. This review example is mine.",
     links: [
-      projectLink(
-        modelService.id,
-        "Read the Regression Predict API case study",
-      ),
+      projectLink(modelService.id, "Regression Predict API record"),
+      ...(modelService.publicUrl
+        ? [
+            {
+              label: "Inspect the coursework fork",
+              path: modelService.publicUrl,
+            },
+          ]
+        : []),
     ],
   },
   {
     id: "observatory-research-chart",
     biome: "observatory",
-    location: "Observatory of Horizons",
-    title: "How validation gates were studied",
-    intro: `${paper.statusLabel} · ${paper.role}`,
+    location: "Charting chamber · Accepted research",
+    title: "Could a winner be lucky?",
+    intro:
+      "A validation gate is a rule for deciding whether the evidence is strong enough to act. As a co-author, I studied how to test those rules as conditions change. Picking the best of many attempts makes chance harder to spot.",
     items: [
       {
+        label: paper.statusLabel + " · " + paper.role,
         title: paper.title,
-        detail: paper.summary,
+        detail: paper.citationNote,
       },
       {
-        title: "Two kinds of evidence",
+        label: "How the study separates evidence",
+        title: "Two ways to test the rule",
         detail:
-          "Simulation lets researchers control the conditions under which a gate is tested. Historical evaluation examines how the design behaves on recorded data across market conditions.",
+          "In a simulation, researchers control what changes and can check whether the rule reacts as expected. With historical records they can replay conditions that actually occurred. Neither test guarantees future results.",
       },
     ],
-    note: paper.citationNote,
+    example: {
+      prompt:
+        "Imagine a fair coin. You see five heads in a row. How many chances did the winner get?",
+      choices: [
+        [
+          "One set of five tosses",
+          "There are 32 equally likely sequences. Just one is all heads, so the chance is about 3.1%. That looks unusual if you picked the test in advance.",
+        ],
+        [
+          "Twenty independent sets of five",
+          "The chance of missing in every set is (31/32)²⁰. That leaves about a 47% chance of at least one all-heads result. Keep a record of every attempt and check a winner on fresh observations.",
+        ],
+      ],
+    },
+    note: "The coin example assumes independent attempts. Real strategies can share the same observations, so twenty trials may offer far less than twenty independent pieces of evidence. I would check how the winner was chosen and test it on fresh data. These figures illustrate the question and are separate from the paper’s findings.",
     links: [
       {
-        label: "View the accepted research record",
+        label: "Accepted research record",
         path: "research/#accepted-paper-title",
       },
+      ...(paper.publicUrl
+        ? [{ label: "ISM 2026 programme · PDF", path: paper.publicUrl }]
+        : []),
     ],
   },
   {
     id: "observatory-execution-instrument",
     biome: "observatory",
-    location: "Observatory of Horizons",
-    title: "How FXPM handles a candidate",
+    location: "Charting chamber · FXPM",
+    title: "When should the system wait?",
     intro:
-      "The separate FXPM development case study follows a strategy from selection to the checks that must pass before an order can be considered.",
-    flow: true,
+      "I designed FXPM to compare 50 strategies across four market conditions. I saved previous trials between runs and linked the evidence to checks that can stop an order. A top ranking answers only the first question.",
     items: [
       {
-        title: "Select for the market regime",
+        label: "01 · Selection",
+        title: "Which strategy fits?",
         detail:
-          "The system evaluates candidates by regime and keeps optimization state across runs.",
+          "A method suited to a trend may struggle when prices move sideways. Compare results under similar conditions and retain previous trials for review.",
       },
       {
-        title: "Keep weak evidence out of live execution",
+        label: "02 · Evidence",
+        title: "Is it ready?",
         detail:
-          "A readiness decision distinguishes tradeable candidates, paper-only candidates and cases where no order should be sent.",
+          "The strongest result in a weak group can still fall short. Keep an uncertain candidate in simulation or return no trade.",
       },
       {
-        title: "Check the broker constraints",
+        label: "03 · Feasibility",
+        title: "Can it run as tested?",
         detail:
-          "Preflight checks account for contract metadata, position sizing, spread and margin.",
+          "Even a qualified candidate must fit the broker’s contract size, trading costs and available margin. A mismatch can change the risk.",
       },
     ],
-    note: "This describes the development system. Funded live performance and production readiness remain unverified.",
+    example: {
+      prompt:
+        "The highest-ranked candidate reaches review. Change one condition and follow the decision.",
+      choices: [
+        [
+          "Limited evidence",
+          "Simulation only. Record what the candidate would have done so a reviewer can check its behaviour without placing an order.",
+        ],
+        [
+          "No candidate qualifies",
+          "Record a no-trade decision. A system that always picks the highest score would still choose something when every candidate fails.",
+        ],
+        [
+          "Order size below the minimum",
+          "Stop the order. Rounding up to the broker’s minimum would increase the intended exposure.",
+        ],
+        [
+          "All checks pass",
+          "The candidate can proceed to the next stage. This decision describes eligibility. It cannot prove a return or even confirm that an order was filled.",
+        ],
+      ],
+    },
+    note: "The useful output is the recorded decision and its reason, including a decision to wait. This development system has no verified funded live performance or production-readiness claim.",
     links: [
       projectLink(
         "fxpm-validation-system",
@@ -334,44 +510,66 @@ const panels: CheckpointPanel[] = [
   {
     id: "oasis-documents",
     biome: "oasis",
-    location: "Oasis of Audience",
-    title: "Open my résumé or CV",
+    location: "Hiring pavilion · Documents",
+    title: "Choose a résumé or CV",
     intro:
-      "Use the résumé for a quick review of selected work or the CV for the full experience and credential record. Both are available under either professional name.",
+      "Start with the résumé to shortlist experience. Use the CV to check dates, teaching roles and credentials. Both names refer to me. Choose the name on the application you received.",
     items: [person.primaryName, ...person.alternateNames].map((name) => ({
       title: name,
-      links: documents.flatMap((document) =>
+      links: documentManifest.flatMap((document) =>
         document.variants
           .filter((variant) => variant.displayName === name)
-          .map((variant) => ({
-            label: `${document.id === "cv" ? "CV" : "Résumé"} for ${name}`,
-            path: variant.previewPath,
-          })),
+          .flatMap((variant) => {
+            const type = document.id === "cv" ? "CV" : "Résumé";
+            return [
+              {
+                label: `Preview ${type} · ${document.pageCount} pages`,
+                path: variant.previewPath,
+              },
+              { label: `${type} PDF`, path: variant.pdfPath },
+            ];
+          }),
       ),
     })),
+    note: "Choosing a preview or PDF opens a document outside Anzania in a new tab. Your place here stays open.",
   },
   {
     id: "oasis-contact",
     biome: "oasis",
-    location: "Oasis of Audience",
+    location: "Hiring pavilion · Contact",
     title: "Tell me what you’re building",
     intro:
-      "I’m open to AI systems, data engineering and analytical roles or projects with remote and distributed teams.",
+      "I’m open to AI systems, data engineering and analytical work with remote and distributed teams. Choose an editable draft to open in your email app. You decide when to send.",
     items: [
       {
-        title: "Hiring for a role?",
+        label: "Hiring",
+        title: "Describe the role",
         detail:
-          "Send the role or team name, the problem you want the person to own and the working arrangement.",
+          "What would I own in the first few months? A concrete goal, like reconciling weekly sales reports, helps me choose relevant work to show you.",
+        links: [
+          {
+            label: "Draft a role enquiry",
+            path: `mailto:${person.email}?subject=${encodeURIComponent("Role enquiry")}&body=${encodeURIComponent("Hi Bongo,\r\n\r\nOur team is hiring for …\r\nThe first problem we’d like you to own is …\r\nThe working arrangement and timeline are …")}`,
+          },
+        ],
       },
       {
-        title: "Scoping a project?",
+        label: "Project",
+        title: "Describe the decision",
         detail:
-          "Tell me what you need delivered, what you have already and any timing constraints.",
+          "Who uses the result and how will they check it? For a project assistant, one useful test is whether two people with different permissions see the right sources.",
+        links: [
+          {
+            label: "Draft a project brief",
+            path: `mailto:${person.email}?subject=${encodeURIComponent("Project enquiry")}&body=${encodeURIComponent("Hi Bongo,\r\n\r\nWe need to help … decide …\r\nToday we use …\r\nWe’ll know this works when …\r\nOur timing constraints are …")}`,
+          },
+        ],
       },
     ],
+    note: "Leave out confidential records, customer details and access keys. If your email app doesn’t open, copy the address below.",
     links: [
-      { label: "Email Bongo", path: `mailto:${person.email}` },
-      { label: "View other contact options", path: "contact/" },
+      { label: person.email, path: `mailto:${person.email}` },
+      { label: "Other contact options", path: "contact/" },
     ],
   },
 ];
@@ -396,183 +594,556 @@ const panels: CheckpointPanel[] = [
         <span aria-hidden="true">×</span>
       </button>
     </form>
-
     {
-      panels.map((panel) => {
-        const titleId = `${panel.id}-title`;
-        const EntryList = panel.flow ? "ol" : "ul";
-        return (
-          <section
-            data-journey-panel={panel.id}
-            data-checkpoint-biome={panel.biome}
-            aria-labelledby={titleId}
-            hidden
-          >
-            <header class="explore-dialog__header context-chamber__header journey-checkpoint__header">
-              <div>
-                <p class="dialog-kicker">{panel.location}</p>
-                <h2 id={titleId} tabindex="-1">
-                  {panel.title}
-                </h2>
-                <p>{panel.intro}</p>
-              </div>
-            </header>
-
-            <EntryList
-              class="journey-checkpoint__evidence"
-              data-flow={panel.flow ? "true" : undefined}
-            >
+      panels.map((panel) => (
+        <section
+          data-journey-panel={panel.id}
+          data-checkpoint-biome={panel.biome}
+          aria-labelledby={panel.id + "-title"}
+          hidden
+        >
+          <header class="explore-dialog__header context-chamber__header journey-checkpoint__header">
+            <div>
+              <p class="dialog-kicker">{panel.location}</p>
+              <h2 id={panel.id + "-title"} tabindex="-1">
+                {panel.title}
+              </h2>
+              <p>{panel.intro}</p>
+            </div>
+          </header>
+          {panel.items.length > 0 && (
+            <ul class="journey-checkpoint__evidence">
               {panel.items.map((item) => (
                 <li>
-                  {item.label && (
-                    <p class="journey-checkpoint__source">{item.label}</p>
-                  )}
+                  {item.label && <p class="eyebrow">{item.label}</p>}
                   <h3>{item.title}</h3>
-                  {item.detail && (
-                    <p class="journey-checkpoint__detail">{item.detail}</p>
+                  {item.detail && <p class="detail">{item.detail}</p>}
+                  {item.visit !== undefined && (
+                    <button
+                      class="journey-link"
+                      type="button"
+                      data-visit-stop={item.visit}
+                    >
+                      Travel to {item.label} →
+                    </button>
                   )}
                   {item.links?.length ? (
-                    <div class="journey-checkpoint__links">
+                    <div class="sources">
                       {item.links.map((link) => (
-                        <a href={sitePath(link.path)}>{link.label}</a>
+                        <a
+                          href={sitePath(link.path)}
+                          aria-label={
+                            panel.id === "oasis-documents"
+                              ? link.label + " for " + item.title
+                              : undefined
+                          }
+                        >
+                          {link.label}
+                        </a>
                       ))}
                     </div>
                   ) : null}
                 </li>
               ))}
-            </EntryList>
+            </ul>
+          )}
+          {panel.id === "forge-release-checklist" && (
+            <fieldset class="inspection">
+              <legend class="eyebrow">Choose an inspection</legend>
+              <div class="case-picker">
+                {inspections.map(
+                  ({ label, question, record, check, result }, index) => (
+                    <>
+                      <input
+                        type="radio"
+                        name="inspection"
+                        id={"inspection-" + index}
+                        checked={index === 0}
+                        aria-controls={"case-" + index}
+                      />
+                      <label for={"inspection-" + index}>{label}</label>
+                      <article id={"case-" + index}>
+                        <h3>{question}</h3>
+                        <p class="detail">{record}</p>
+                        <p class="detail">
+                          <b>My check</b> · {check}
+                        </p>
+                        <details>
+                          <summary>See the decision and retest</summary>
+                          <p class="detail">{result}</p>
+                        </details>
+                      </article>
+                    </>
+                  ),
+                )}
+              </div>
+            </fieldset>
+          )}
 
-            {panel.note && <p class="journey-checkpoint__note">{panel.note}</p>}
-            {panel.links?.length ? (
-              <div class="journey-checkpoint__links journey-checkpoint__links--footer">
+          {panel.id === "garden-study-record" && (
+            <section class="exercise" aria-labelledby="qualifications-heading">
+              <p class="eyebrow">Learning record</p>
+              <h3 id="qualifications-heading">
+                {credentials.length} credentials by subject and status
+              </h3>
+              <p class="detail">
+                Open a group, then select a title to check its source. Courses
+                within a specialization count toward one credential.
+              </p>
+              {groups.map(({ category, name, records }) => (
+                <details open={category === "current-cloud"}>
+                  <summary>
+                    {name} <span>({records.length})</span>
+                  </summary>
+                  <ul class="awards">
+                    {records.map((record) => (
+                      <li>
+                        <div>
+                          <a href={sitePath(record.verificationUrl)}>
+                            {record.title} <span aria-hidden="true">↗</span>
+                          </a>
+                          <small>{record.issuer}</small>
+                        </div>
+                        <div>
+                          {record.issued &&
+                            !record.statusLabel.includes(
+                              record.issued.slice(0, 4),
+                            ) && (
+                              <time datetime={record.issued}>
+                                Issued {issuedDate(record.issued)}
+                              </time>
+                            )}
+                          {!record.issued && (
+                            <span>Issue date unavailable</span>
+                          )}
+                          <small>{record.statusLabel}</small>
+                        </div>
+                        {record.components.length > 0 && (
+                          <ul>
+                            {record.components.map((course) => (
+                              <li>
+                                {course.verificationUrl ? (
+                                  <a href={sitePath(course.verificationUrl)}>
+                                    {course.title}{" "}
+                                    <span aria-hidden="true">↗</span>
+                                  </a>
+                                ) : (
+                                  course.title
+                                )}
+                                {course.issued && (
+                                  <time datetime={course.issued}>
+                                    {" "}
+                                    · {issuedDate(course.issued)}
+                                  </time>
+                                )}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ))}
+            </section>
+          )}
+
+          {panel.example && (
+            <section class="exercise" aria-labelledby={panel.id + "-exercise"}>
+              <p class="eyebrow">
+                {panel.id === "bazaar-capability-map"
+                  ? "Fictional receipt · Sample amounts"
+                  : "Try an example"}
+              </p>
+              <h3 id={panel.id + "-exercise"}>{panel.example.prompt}</h3>
+              {panel.id === "bazaar-capability-map" && (
+                <div class="receipt">
+                  <input id="return-scarf" type="checkbox" checked />
+                  <label for="return-scarf">Apply the scarf refund</label>
+                  <ol aria-label="Receipt, items and refunds">
+                    <li>
+                      <b>Receipt R17</b>One sale · 100
+                    </li>
+                    <li>
+                      <b>Two items on R17</b>L1 · Bag +70
+                      <br />
+                      L2 · Scarf +30
+                    </li>
+                    <li class="adjustment">
+                      <div>
+                        <b>Refund for L2</b>Scarf −30 · 70 kept
+                      </div>
+                      <div>
+                        <b>No refunds</b>100 kept
+                      </div>
+                    </li>
+                  </ol>
+                </div>
+              )}
+              {panel.id === "observatory-research-chart" && (
+                <figure>
+                  <figcaption>
+                    Chance of at least one set of five heads
+                  </figcaption>
+                  {[1, 20].map((attempts) => {
+                    const chance = 100 * (1 - (31 / 32) ** attempts);
+                    const label = attempts === 1 ? "One set" : "20 sets";
+                    return (
+                      <div class="chance">
+                        {label}
+                        <meter
+                          min="0"
+                          max="100"
+                          value={chance}
+                          aria-label={label}
+                        >
+                          {chance.toFixed(1)}%
+                        </meter>
+                        <b>{chance.toFixed(1)}%</b>
+                      </div>
+                    );
+                  })}
+                </figure>
+              )}
+              {panel.example.choices.map(([choice, response]) => (
+                <details>
+                  <summary>{choice}</summary>
+                  <p class="detail">{response}</p>
+                </details>
+              ))}
+            </section>
+          )}
+
+          {panel.note && <p class="detail note">{panel.note}</p>}
+          {panel.links?.length ? (
+            <footer class="offsite">
+              <p class="eyebrow">Optional links outside Anzania</p>
+              <div class="sources">
                 {panel.links.map((link) => (
                   <a href={sitePath(link.path)}>{link.label}</a>
                 ))}
               </div>
-            ) : null}
-          </section>
-        );
-      })
+            </footer>
+          ) : null}
+        </section>
+      ))
     }
   </div>
 </dialog>
 
 <style>
   .journey-checkpoint {
-    width: min(54rem, calc(100vw - 28px));
+    width: min(65rem, calc(100vw - 28px));
   }
-
   .journey-checkpoint__frame {
     background: linear-gradient(150deg, #231b12, #100d0a 73%);
+    max-height: min(88dvh, calc(100dvh - 34px));
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block-start: 3rem;
   }
-
+  .journey-checkpoint .context-chamber__close {
+    position: sticky;
+    top: 0;
+    height: 0;
+    display: flex;
+    justify-content: flex-end;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .journey-checkpoint .dialog-close {
+    position: static;
+    background: #181611;
+    pointer-events: auto;
+    flex-shrink: 0;
+  }
   [data-checkpoint-biome] {
     --station-ink: #ecc479;
+    --line: color-mix(in srgb, var(--station-ink) 32%, transparent);
+    --wash: color-mix(in srgb, var(--station-ink) 6%, #15110d);
+    overflow-wrap: anywhere;
   }
-
   [data-checkpoint-biome="garden"] {
     --station-ink: #b9d2a5;
   }
-
   [data-checkpoint-biome="forge"] {
     --station-ink: #f3ac84;
   }
-
   [data-checkpoint-biome="observatory"] {
     --station-ink: #bfc9f3;
   }
-
   .journey-checkpoint__header {
-    border-bottom-color: color-mix(
-      in srgb,
-      var(--station-ink) 34%,
-      transparent
-    );
+    border-bottom-color: var(--line);
+    padding-inline-end: 3rem;
   }
-
   .journey-checkpoint__header .dialog-kicker,
-  .journey-checkpoint__source {
+  .eyebrow,
+  b,
+  summary::marker,
+  summary span {
     color: var(--station-ink);
   }
-
-  .journey-checkpoint__header h2 {
+  .journey-checkpoint .journey-checkpoint__header h2 {
     text-wrap: balance;
+    font-size: clamp(2rem, 4vw, 3rem);
   }
-
-  .journey-checkpoint__evidence {
+  .journey-checkpoint__evidence,
+  .receipt ol {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-    gap: 0.75rem;
-    margin: 1.1rem 0 0;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 0.8rem;
+    margin: 1rem 0 0;
     padding: 0;
     list-style: none;
   }
-
-  .journey-checkpoint__evidence li {
+  .journey-checkpoint__evidence li,
+  .receipt li {
+    padding: 1rem;
+    border: 1px solid var(--line);
+    background: var(--wash);
     min-width: 0;
-    padding: 0.95rem 0.9rem 1rem;
-    border: 1px solid color-mix(in srgb, var(--station-ink) 34%, transparent);
-    background: color-mix(in srgb, var(--station-ink) 6%, #15110d);
   }
-
-  .journey-checkpoint__evidence[data-flow="true"] {
-    grid-template-columns: 1fr;
-    padding-inline-start: 1.3rem;
-    list-style: decimal-leading-zero;
+  .eyebrow {
+    font:
+      0.78rem/1.5 "IBM Plex Mono",
+      monospace;
+    margin: 0 0 0.4rem;
   }
-
-  .journey-checkpoint__evidence[data-flow="true"] li {
-    padding-block: 0.75rem;
-    margin-inline-start: 0.55rem;
-  }
-
-  .journey-checkpoint__evidence li::marker,
-  .journey-checkpoint__source {
-    color: var(--station-ink);
-    font-family: "IBM Plex Mono", monospace;
-    font-size: 0.76rem;
-  }
-
-  .journey-checkpoint__source {
-    margin: 0 0 0.34rem;
-  }
-
-  .journey-checkpoint__evidence h3 {
+  h3 {
     margin: 0;
-    font-family: "Source Serif 4 Variable", Georgia, serif;
-    font-size: 1.26rem;
-    font-weight: 550;
-    line-height: 1.16;
+    text-wrap: pretty;
+    font:
+      550 1.28rem/1.22 "Source Serif 4 Variable",
+      Georgia,
+      serif;
   }
-
-  .journey-checkpoint__detail,
-  .journey-checkpoint__note {
-    margin: 0.42rem 0 0;
+  .detail,
+  small {
+    margin: 0.44rem 0 0;
     color: var(--cream-muted);
-    line-height: 1.48;
+    line-height: 1.55;
   }
-
-  .journey-checkpoint__note {
+  .note {
     margin-block-start: 1rem;
     padding-inline-start: 0.7rem;
     border-inline-start: 2px solid var(--station-ink);
   }
-
-  .journey-checkpoint__links {
+  .sources {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem 1.1rem;
-    margin-block-start: 0.7rem;
+    gap: 0.15rem 1rem;
+    margin-block-start: 0.8rem;
   }
-
-  .journey-checkpoint__links--footer {
-    margin-block-start: 1rem;
+  .sources a {
+    padding-block: 0.35rem;
   }
-
-  .journey-checkpoint__links a {
+  a {
     color: var(--station-ink);
-    line-height: 1.45;
+    line-height: 1.5;
     text-decoration: underline;
     text-underline-offset: 0.2em;
+  }
+  .journey-link {
+    margin-block-start: 1rem;
+  }
+  .inspection {
+    min-width: 0;
+    border: 0;
+    padding: 0;
+    margin: 1.15rem 0 0;
+  }
+  .case-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .case-picker input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .case-picker label {
+    cursor: pointer;
+    flex: 1 0 9em;
+    border: 1px solid var(--line);
+    padding: 0.75rem;
+    text-align: center;
+    font-weight: 600;
+  }
+  .case-picker label:hover {
+    background: var(--wash);
+  }
+  .case-picker input:focus-visible + label {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  .case-picker input:checked + label {
+    color: #181611;
+    background: var(--station-ink);
+  }
+  .case-picker article {
+    display: none;
+    order: 1;
+    flex-basis: 100%;
+    margin-top: 0.4rem;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    background: var(--wash);
+  }
+  .case-picker input:checked + label + article {
+    display: block;
+  }
+  .case-picker h3 {
+    font-size: clamp(1.3rem, 2.1vw, 1.55rem);
+  }
+  .case-picker p {
+    max-width: 76ch;
+  }
+  .offsite {
+    margin-top: 1rem;
+  }
+  .offsite .sources {
+    margin-top: 0;
+  }
+  .exercise {
+    margin-block-start: 1.4rem;
+  }
+  .exercise > h3 {
+    font-size: clamp(1.25rem, 2.1vw, 1.52rem);
+  }
+  details {
+    border-block-end: 1px solid var(--line);
+  }
+  details:first-of-type {
+    margin-block-start: 0.85rem;
+    border-block-start: 1px solid var(--line);
+  }
+  summary {
+    cursor: pointer;
+    padding: 0.8rem 0.5rem;
+    line-height: 1.4;
+    font-weight: 600;
+  }
+  summary:hover,
+  details[open] summary {
+    background: var(--wash);
+  }
+  summary:focus-visible,
+  a:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--station-ink);
+    outline-offset: 3px;
+  }
+  details .detail {
+    padding: 0.1rem 0.7rem 0.95rem;
+    max-width: 76ch;
+  }
+  .awards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .awards > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    padding: 0.9rem 0.65rem;
+    line-height: 1.5;
+  }
+  .awards > li + li {
+    border-block-start: 1px solid var(--line);
+  }
+  .awards ul {
+    grid-column: 1/-1;
+    padding-inline-start: 1.4rem;
+    font-size: 0.92rem;
+  }
+  .awards ul li + li {
+    margin-block-start: 0.4rem;
+  }
+  small {
+    display: block;
+    font-size: 0.9rem;
+    margin: 0.12rem 0 0;
+  }
+  .receipt,
+  figure {
+    margin: 1rem 0;
+    line-height: 1.55;
+  }
+  .receipt input {
+    width: 1.15rem;
+    height: 1.15rem;
+    vertical-align: middle;
+    accent-color: var(--station-ink);
+  }
+  .receipt label {
+    cursor: pointer;
+    padding-block: 0.6rem;
+  }
+  .receipt ol {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+  .receipt li {
+    position: relative;
+    padding: 0.7rem;
+  }
+  .receipt b {
+    display: block;
+  }
+  .receipt li + li::before {
+    content: "→";
+    position: absolute;
+    inset-inline-start: -2rem;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    width: 2rem;
+    text-align: center;
+    color: var(--station-ink);
+  }
+  .receipt input:checked ~ ol .adjustment div:last-child,
+  .receipt input:not(:checked) ~ ol .adjustment div:first-child {
+    display: none;
+  }
+  .chance {
+    display: grid;
+    grid-template-columns: 4rem 1fr 4rem;
+    align-items: center;
+    gap: 0.65rem;
+    margin-top: 0.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+  meter {
+    width: 100%;
+    height: 1.5rem;
+  }
+  meter::-webkit-meter-optimum-value {
+    background: var(--station-ink);
+  }
+  meter::-moz-meter-bar {
+    background: var(--station-ink);
+  }
+  @media (max-width: 46rem) {
+    .journey-checkpoint__evidence,
+    .receipt ol,
+    .awards > li {
+      grid-template-columns: 1fr;
+    }
+    .receipt li + li::before {
+      inset-block-start: -2rem;
+      inset-inline-start: 50%;
+      height: 2rem;
+      line-height: 2rem;
+      transform: translateX(-50%) rotate(90deg);
+    }
+    .journey-checkpoint__header {
+      padding-inline-end: 0;
+    }
+    .journey-checkpoint__header h2,
+    .dialog-kicker {
+      padding-inline-end: 2.9rem;
+    }
   }
 </style>
