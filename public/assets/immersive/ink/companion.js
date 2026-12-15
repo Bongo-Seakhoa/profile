@@ -201,6 +201,13 @@ export function makeCompanion({
   }
   function paint(now) {
     const active = motion();
+    // Never skip the burst or landing when frames are dropped.
+    if (active && step === 4) {
+      const phase = host.dataset.powerPhase;
+      const limit =
+        phase === "hold" ? 1341 : phase === "burst" ? 2041 : Infinity;
+      if (now - born > limit) last = born = now - limit;
+    }
     if (now - last > (active ? 2850 : 2100)) {
       reset();
       return;
@@ -226,7 +233,6 @@ export function makeCompanion({
           (1 - release) *
           (altitude + 7 * sin(elapsed * 5))
         : 0;
-    // The final landing reuses the brace cel for a few frames, feet at the same mark.
     const pose = full && release > 0.88 ? 1 : full && !active ? 2 : step - 1;
     c.clearRect(-1080, -930, 2160, 1296);
     const energy = active ? (1 - release) * (0.19 + 0.2 * step) : 0.18;
@@ -434,7 +440,6 @@ function corona(c, time, e, lift, power) {
   glow(c, 0, -185 - lift, 340, "#ff9105", 0.88);
   glow(c, 0, 0, 220, honey, 0.69);
   if (power >= 2) {
-    // A narrow solar plume behind the head. The sides break into brush strokes.
     c.save();
     c.scale(0.83 + 0.05 * power, 0.56 + 0.108 * power);
     const p = time * 6;
@@ -498,7 +503,6 @@ function corona(c, time, e, lift, power) {
       c.restore();
     }
     c.restore();
-    // The moving figure separates from its pool of reflected light.
     for (let i = 0; i < 3; i++) {
       c.beginPath();
       c.ellipse(0, 0, 180 - i * 34 + 9 * sin(time * 6), 20 - i * 5, 0, 0, TAU);
