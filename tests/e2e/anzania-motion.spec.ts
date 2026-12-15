@@ -1706,6 +1706,19 @@ test("keeps the water column planted under the guide in both pools", async ({
   expect(Number(heights[0])).toBeGreaterThan(Number(heights[1]) * 1.4);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator(".spout-spin")).toHaveCSS("animation-name", "none");
+  const widthAtBase = () =>
+    page
+      .locator(".water-spout > g[filter] > use")
+      .evaluate((water) => (water as SVGUseElement).getBBox().width);
+  const initialWidth = await widthAtBase();
+  expect(initialWidth).toBeGreaterThan(0);
+  await page.keyboard.press("g");
+  await page.locator('[data-guide-id="dn-m-pac-01"]').click();
+  await expect(page.locator("[data-companion]")).toHaveAttribute(
+    "data-at-ease",
+    "manu",
+  );
+  await expect.poll(widthAtBase).toBeGreaterThan(initialWidth * 1.15);
   await page.goto("explore/#forge-resolve/inside");
   await expect(page.locator(".water-spout")).toBeHidden();
 });

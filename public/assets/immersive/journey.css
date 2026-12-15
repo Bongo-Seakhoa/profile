@@ -1821,6 +1821,66 @@ html[data-experience-state="arrival"]
   height: 100%;
   overflow: visible;
 }
+.spout-body {
+  d: var(
+    --spout-contour,
+    path(
+      "M-74 3C-66 26-28 34-32 67L-37 57C-20 100-77 122-111 141Q-6 153 112 140C63 125 21 102 36 67L32 75Q29 36 72 16L79 2Z"
+    )
+  );
+}
+/* Shape the water to the same stances used for the crossings. */
+.water-spout .spout-base {
+  transform: scaleX(1.48);
+}
+.water-spout .spout-cap {
+  transform: scale(0.94, 0.88);
+}
+.experience:is(
+    [data-guide="dn-m-eas-01"],
+    [data-guide="dn-f-sas-01"],
+    [data-guide="dn-n-sea-01"],
+    [data-guide="dn-f-lat-01"],
+    [data-guide="dn-n-eur-01"]
+  )
+  .water-spout {
+  --spout-contour: path(
+    "M-68 3Q-65 27-54 34L-62 30C-47 60-77 68-46 105Q-56 99-61 91C-48 114-64 132-99 141Q-6 153 105 140Q54 129 51 98L45 108C73 76 48 59 57 42Q70 25 73 4Z"
+  );
+  .spout-cap {
+    transform: scale(0.85, 1.04);
+  }
+}
+.experience:is(
+    [data-guide="dn-f-eas-02"],
+    [data-guide="dn-m-lat-01"],
+    [data-guide="dn-f-afr-02"]
+  )
+  .water-spout {
+  --spout-contour: path(
+    "M-79 2Q-72 26-54 42L-62 38Q-34 74-48 99L-43 92C-45 117-87 134-110 141Q-6 154 111 140C70 129 36 100 48 73L43 78Q48 37 81 13L82 1Z"
+  );
+  .spout-cap {
+    transform: scale(1.04, 0.69);
+  }
+  .spout-base {
+    transform: scaleX(1.6);
+  }
+}
+.experience[data-guide="dn-m-pac-01"] .water-spout {
+  --spout-contour: path(
+    "M-83 0C-76 21-52 34-59 70L-64 50Q-69 116-137 140Q-6 157 137 139C71 115 63 82 62 54L55 72Q47 36 79 25L86 0Z"
+  );
+  .spout-cap {
+    transform: scale(1.19, 0.83);
+  }
+  .spout-base {
+    transform: scaleX(1.8);
+  }
+  .spout-skirt {
+    transform: scaleX(1.28);
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .experience[data-motion="on"]:not(.is-traversing)
     .companion[data-water][data-support="hover"] {
@@ -1907,10 +1967,10 @@ html[data-experience-state="arrival"]
 }
 @keyframes break-crest {
   from {
-    transform: scale(0.97, 1.08) skewX(-5deg);
+    transform: scale(0.97, 1.04) skewX(-4deg);
   }
   to {
-    transform: scale(1.025, 0.91) skewX(6deg);
+    transform: scale(1.03, 0.96) skewX(5deg);
   }
 }
 @keyframes meander {
