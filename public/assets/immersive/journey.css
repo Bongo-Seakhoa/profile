@@ -1430,7 +1430,8 @@ html[data-experience-state="arrival"]
 .companion[data-charge] [data-companion-image] {
   visibility: hidden;
 }
-.experience .companion[data-at-ease] [data-companion-image] {
+.experience .companion[data-at-ease] img[data-companion-image],
+.experience.is-idle-leaning .companion[data-at-ease] .guide-breath img {
   scale: 1;
   transform: none;
 }

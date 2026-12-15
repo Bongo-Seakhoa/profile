@@ -261,6 +261,13 @@ export function createSceneEffects(canvas, { onContextLost } = {}) {
     return null;
   }
 
+  // Keep the frame queue clear for input on CPU renderers.
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  const software =
+    info &&
+    /swiftshader|llvmpipe|software|basic render|warp/i.test(
+      gl.getParameter(info.UNMASKED_RENDERER_WEBGL),
+    );
   const positions = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, positions);
   gl.bufferData(
@@ -298,6 +305,7 @@ export function createSceneEffects(canvas, { onContextLost } = {}) {
   let transition = null;
   let contextLost = false;
   const relief = createRelief({
+    software,
     gl,
     canvas,
     textureFor,
@@ -335,7 +343,9 @@ export function createSceneEffects(canvas, { onContextLost } = {}) {
   }
 
   function resize() {
-    const scale = Math.min(window.devicePixelRatio || 1, 2);
+    const scale = software
+      ? Math.min(1, 960 / canvas.clientWidth, 640 / canvas.clientHeight)
+      : Math.min(window.devicePixelRatio || 1, 2);
     const width = Math.max(1, Math.round(canvas.clientWidth * scale));
     const height = Math.max(1, Math.round(canvas.clientHeight * scale));
     if (canvas.width !== width || canvas.height !== height) {
@@ -505,6 +515,7 @@ export function createSceneEffects(canvas, { onContextLost } = {}) {
 }
 
 function createRelief({
+  software,
   gl,
   canvas,
   textureFor,
@@ -596,7 +607,7 @@ function createRelief({
     rows = 91;
   function terrainDepth(chart, flex) {
     const grid = chart.replaceAll(" ", "");
-    // A cubic B-spline keeps adjacent triangles joined across the painted silhouettes.
+    // Interpolate depth with a cubic B-spline.
     function sample(x, y) {
       return +grid[clamp(y, 0, 9) * 13 + clamp(x, 0, 12)];
     }
@@ -630,8 +641,7 @@ function createRelief({
       vertices[4 * i + 2] =
         0.03 + 0.057 * cubic(row(k - 1), row(k), row(k + 1), row(k + 2), w - k);
     }
-    // Flexible tips and hems. Each ellipse records its centre, extent and
-    // peak deflection in painting pixels. Negative values lift hanging spans.
+    // Cloth ellipses: centre, extent, deflection. Negative lifts a span.
     const areas = flex ? flex.split(" ").map(Number) : [];
     for (let k = 0; k < areas.length; k += 5) {
       const [cx, cy, rx, ry, lift] = areas.slice(k, k + 5);
@@ -763,7 +773,6 @@ function createRelief({
     return glow;
   }
 
-  // The left bank recedes behind a shelf and the palm cuts through the reflection.
   float channel(vec2 p){
     float y=p.y;
     float left=100.+175.*(1.-smoothstep(382.,399.,y))-55.*(1.-smoothstep(344.,379.,y));
@@ -892,7 +901,6 @@ function createRelief({
         float haze=grain(p*vec2(.015,.067)+vec2(-.45,.19)*seconds);
         color=mix(color,vec3(.96,.62,.34),air*haze*.33);
       }
-      // Lower vents sit behind the foreground standard.
       if(p.x>667.&&p.y>146.){
         float banner=step(259.,p.y)*step(775.-.001*(p.y-332.)*(p.y-332.),p.x)*step(p.x,829.);
         vec3 steam=smoke(color,p,vec4(745.,374.,40.,171.),60.,.05);
@@ -910,7 +918,6 @@ function createRelief({
       color=smoke(color,p,vec4(721.,236.,22.,87.),34.,.21);
     }
     vec3 glow=vec3(0.);
-    // Fire beds are disjoint. Shade just the local plume once per pixel.
     vec4 hearth=vec4(0.);
     for(int i=0;i<12;i++){
       vec4 z=zones[i];
@@ -949,8 +956,7 @@ function createRelief({
       gl.deleteProgram(relief);
       throw new Error("Unable to link scene relief.");
     }
-    // Share a deterministic noise tile across all plume, ripple and wind samples.
-    // The fourth texture unit is independent of the three travel textures.
+    // Reuse a noise tile on unit 3, separate from travel textures.
     gl.activeTexture(gl.TEXTURE3);
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -1018,8 +1024,8 @@ function createRelief({
     const density = Math.min(
       window.devicePixelRatio || 1,
       2,
-      1920 / w,
-      1280 / h,
+      (software ? 960 : 1920) / w,
+      (software ? 640 : 1280) / h,
     );
     const width = Math.round(w * density),
       height = Math.round(h * density);
@@ -1052,12 +1058,13 @@ function createRelief({
       stop();
       return;
     }
-    if (a.sizeDirty || now - a.last >= 1000 / 25) {
+    if (a.sizeDirty || (now - a.last >= 40 && (!software || ++a.quiet > 5))) {
+      a.quiet = 0;
       if (a.sizeDirty && !setup(a)) {
         stop();
         return;
       }
-      const dt = Math.min(0.09, (now - a.last) / 1000);
+      const dt = Math.min(software ? 0.19 : 0.09, (now - a.last) / 1000);
       a.last = now;
       a.time += dt;
       const ease = 1 - Math.exp(-dt * 3.1);

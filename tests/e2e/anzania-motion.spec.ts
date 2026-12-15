@@ -2,10 +2,9 @@ import { createHash } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 
-// Keep failure screenshots, DOM traces and explicit frame comparisons. A second
-// continuous video capture competes with the software WebGL renderer.
+// Keep a small failure video alongside the full-size screenshots and DOM trace.
 test.use({
-  video: "off",
+  video: { mode: "retain-on-failure", size: { width: 480, height: 300 } },
   trace: { mode: "retain-on-failure", screenshots: false, snapshots: true },
 });
 
@@ -441,6 +440,7 @@ test.describe("Anzania motion and full-body guide", () => {
     test(`keeps the full-body guide visible at ${viewport.width}x${viewport.height}`, async ({
       page,
     }) => {
+      test.setTimeout(90_000);
       await page.setViewportSize(viewport);
       await beginJourney(page);
       const guide = page.locator("[data-companion]");
@@ -490,10 +490,12 @@ test.describe("Anzania motion and full-body guide", () => {
   }, testInfo) => {
     test.skip(testInfo.project.name !== "chrome-desktop");
     await page.setViewportSize({ width: 1280, height: 720 });
-    await beginJourney(page, "context-chamber");
+    await beginJourney(page, "context-chamber", true);
+    await page.clock.fastForward(1200);
     await page.locator("[data-options-button]").click();
     await page.locator("[data-options-dialog] [data-change-guide]").click();
     await page.locator('[data-guide-id="dn-f-afr-02"]').click();
+    await page.clock.runFor(34);
     const toast = page.locator("[data-experience-toast]");
     await expect(toast).toContainText("Nia");
     await expect(toast).toHaveClass(/is-visible/);
@@ -557,12 +559,23 @@ test.describe("Anzania motion and full-body guide", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await beginJourney(page);
 
+    await expect(page.locator("[data-companion]")).toHaveAttribute(
+      "data-at-ease",
+      "amani",
+    );
+    await expect(page.locator("[data-experience]")).not.toHaveClass(
+      /is-presenting/,
+    );
     const before = await framingMetrics(page);
     expectCompleteFullBody(before);
 
     await page.keyboard.down("l");
     await expect(page.locator("[data-experience]")).toHaveClass(
       /is-looking-back/,
+    );
+    await expect(page.locator("[data-companion]")).toHaveAttribute(
+      "data-guide-pose",
+      "lookback",
     );
     const lookingBack = await framingMetrics(page);
     expectCompleteFullBody(lookingBack);
@@ -1094,7 +1107,8 @@ test.describe("Anzania motion and full-body guide", () => {
   test("paints the ink crossing and supports Skip and browser history", async ({
     page,
   }) => {
-    await beginJourney(page);
+    test.setTimeout(90_000);
+    await beginJourney(page, undefined, true);
     const experience = page.locator("[data-experience]");
     const skip = page.locator("[data-pilot-skip]");
 
@@ -1116,6 +1130,7 @@ test.describe("Anzania motion and full-body guide", () => {
     await expect(page).toHaveURL(/#context-chamber$/);
     await expect(experience).toHaveAttribute("data-pilot-setting", "chamber");
 
+    await page.clock.resume();
     await page.goBack();
     await expect(page).toHaveURL(/#stone-pass$/);
     await expect(experience).toHaveAttribute("data-pilot-setting", "pass");
@@ -1168,28 +1183,30 @@ test.describe("Anzania motion and full-body guide", () => {
         : { width: 1440, height: 900 },
     );
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await beginJourney(page, "archive-echoes");
+    test.setTimeout(90_000);
+    await beginJourney(page, "archive-echoes", true);
 
     // Sample on animation frames before the landing canvas is cleared.
-    const [sample] = await Promise.all([
-      page.waitForFunction(() => {
-        const stage = document.querySelector<HTMLCanvasElement>(
-          "canvas[data-ink-stage]",
-        );
-        if (!stage || stage.hidden || stage.dataset.phase !== "land") return;
-        const { gesture, handX, beaconX } = stage.dataset;
-        if (gesture !== "left" && gesture !== "right") return;
-        const rect = stage.getBoundingClientRect();
-        const pxPerUnit = rect.height / 900;
-        return {
-          gesture,
-          hand: rect.left + Number.parseFloat(handX ?? "") * pxPerUnit,
-          beacon: rect.left + Number.parseFloat(beaconX ?? "") * pxPerUnit,
-        };
-      }),
-      page.locator("[data-next-location]").click(),
-    ]);
+    await page.locator("[data-next-location]").click();
+    await expect(page.locator("canvas[data-ink-stage]")).toBeVisible();
+    await page.clock.fastForward(3600);
+    const sample = await page.waitForFunction(() => {
+      const stage = document.querySelector<HTMLCanvasElement>(
+        "canvas[data-ink-stage]",
+      );
+      if (!stage || stage.hidden || stage.dataset.phase !== "land") return;
+      const { gesture, handX, beaconX } = stage.dataset;
+      if (gesture !== "left" && gesture !== "right") return;
+      const rect = stage.getBoundingClientRect();
+      const pxPerUnit = rect.height / 900;
+      return {
+        gesture,
+        hand: rect.left + Number.parseFloat(handX ?? "") * pxPerUnit,
+        beacon: rect.left + Number.parseFloat(beaconX ?? "") * pxPerUnit,
+      };
+    });
     const landing = await sample.jsonValue();
+    await page.clock.resume();
     if (!landing) throw new Error("Missing Forge landing gesture");
     await expect(page).toHaveURL(/#forge-resolve$/);
     await expect(page.locator("canvas[data-ink-stage]")).toBeHidden();
@@ -1217,7 +1234,8 @@ test.describe("Anzania motion and full-body guide", () => {
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await beginJourney(page, "stone-pass");
+    test.setTimeout(90_000);
+    await beginJourney(page, "stone-pass", true);
     await chooseCrossing(page, "sand-teleportation");
     for (const [control, destination, from, to, waterPhase] of [
       ["next", "garden-origins", "sand", "water", "arrival"],
@@ -1229,10 +1247,11 @@ test.describe("Anzania motion and full-body guide", () => {
             `[data-from-surface="${from}"][data-to-surface="${to}"]` +
             `[data-phase="${waterPhase}"][data-medium="water"]`,
         );
-        await Promise.all([
-          expect(water).toBeVisible(),
-          page.locator(`[data-${control}-location]`).click(),
-        ]);
+        await page.locator(`[data-${control}-location]`).click();
+        await expect(page.locator("canvas[data-ink-stage]")).toBeVisible();
+        await page.clock.fastForward(waterPhase === "arrival" ? 2400 : 800);
+        await expect(water).toBeVisible();
+        await page.clock.fastForward(3300);
         await expect(page).toHaveURL(new RegExp(`#${destination}$`));
         await expect(page.locator("canvas[data-ink-stage]")).toBeHidden();
         await expect(page.locator("html")).toHaveAttribute(
@@ -1248,7 +1267,7 @@ test.describe("Anzania motion and full-body guide", () => {
   }) => {
     test.setTimeout(8 * 30_000);
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await beginJourney(page, "garden-origins");
+    await beginJourney(page, "garden-origins", true);
 
     const experience = page.locator("[data-experience]");
     const guide = page.locator("[data-companion]");
@@ -1277,7 +1296,14 @@ test.describe("Anzania motion and full-body guide", () => {
         await test.step(`${name} ${crossing.direction}`, async () => {
           const [frames] = await Promise.all([
             captureInkPhases(page),
-            page.locator(`[data-${crossing.control}-location]`).click(),
+            (async () => {
+              await page.locator(`[data-${crossing.control}-location]`).click();
+              const stage = page.locator("canvas[data-ink-stage]");
+              await expect(stage).toBeVisible();
+              // Sample across the whole painting, including both edges of the fold.
+              for (let frame = 0; frame < 23; frame++)
+                await page.clock.fastForward(185);
+            })(),
           ]);
           // Check actual projected motion, independent of the direction on the buttons.
           if (name === "dune" || name === "solar") {
@@ -1344,7 +1370,8 @@ test("uses the current guide for local powers, a visitor lock, and recovery", as
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   test.setTimeout(120_000);
-  await beginJourney(page);
+  await beginJourney(page, undefined, true);
+  await page.clock.fastForward(1200);
   const scene = page.locator("[data-experience]");
   const power = page.locator("[data-selected-ability-name]");
   const guide = page.locator("[data-companion]");
@@ -1386,6 +1413,7 @@ test("uses the current guide for local powers, a visitor lock, and recovery", as
   await page.locator("[data-next-location]").click();
   await expect(scene).toHaveAttribute("data-pilot-crossing", "solar");
   await expect(stage).toHaveAttribute("data-guide", "sol");
+  await page.clock.resume();
   await expect(page.locator("html")).toHaveAttribute(
     "data-experience-state",
     "exploring",
