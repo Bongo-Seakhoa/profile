@@ -1,0 +1,294 @@
+---
+import type { Example } from "./projects";
+interface Props {
+  example: Example;
+}
+const { example } = Astro.props;
+const cricket = example.anchor === "team-selector";
+const context = example.anchor === "evidence-demo";
+const players = [
+  { name: "Ari", score: 95, keeper: true, batter: true },
+  { name: "Bea", score: 91, keeper: true, batter: false },
+  { name: "Cam", score: 78, keeper: false, batter: true },
+];
+const scenarios = ["All three", "No Bea", "No keepers"].map((name, i) => {
+  const available = players.filter(
+    (p) => i === 0 || (i === 1 ? p.name !== "Bea" : !p.keeper),
+  );
+  const pairs = available.flatMap((keeper) =>
+    available
+      .filter((batter) => keeper.keeper && batter.batter && keeper !== batter)
+      .map((batter) => ({
+        keeper,
+        batter,
+        total: keeper.score + batter.score,
+      })),
+  );
+  const greedy = [...pairs].sort((a, b) => b.keeper.score - a.keeper.score)[0];
+  const best = pairs.sort((a, b) => b.total - a.total)[0];
+  return { name, available, greedy, best };
+});
+const trials = [1, 10, 50];
+const labels = cricket
+  ? scenarios.map((s) => s.name)
+  : context
+    ? ["First selection", "Revised selection"]
+    : trials.map((n) => (n === 1 ? "1 person" : n + " people"));
+const heading = cricket
+  ? "One keeper. One batter."
+  : context
+    ? "What draws the scene?"
+    : "Did we find skill or luck?";
+const rubric = cricket
+  ? "Fictional example / Try a change"
+  : context
+    ? "Case reconstruction / 28 Aug 2026"
+    : "Illustration / Coin experiment";
+const description = cricket
+  ? "Nine places are filled. Choose two different players for the last two. The higher the total rating, the better."
+  : context
+    ? "A graphics task needed the shader, the code that decides what appears on screen. Compare two selections from one local review."
+    : "Imagine a contest where each person flips a fair coin five times. What is the chance that at least one person gets five heads?";
+---
+
+<section
+  class="lab"
+  id={example.anchor}
+  data-work-group="0"
+  aria-labelledby="scenario-title"
+>
+  <div class="ask">
+    <b class="rubric">{rubric}</b><h2 id="scenario-title">{heading}</h2><p>
+      {description}
+    </p>
+    <div
+      class="switches"
+      data-work-only
+      role="group"
+      aria-label="Compare scenarios"
+    >
+      {
+        labels.map((label, i) => (
+          <button type="button" data-work-select={String(i)}>
+            {label}
+          </button>
+        ))
+      }
+    </div>
+    {
+      cricket ? (
+        scenarios.map((scenario, i) => (
+          <div class="roster" data-work-show={String(i)}>
+            <b class="rubric" data-work-fallback>
+              {scenario.name}
+            </b>
+            {scenario.available.map((player) => (
+              <div>
+                <b>{player.name}</b>
+                <span>
+                  {player.batter
+                    ? player.keeper
+                      ? "Keeper or batter"
+                      : "Batter only"
+                    : "Keeper only"}
+                </span>
+                <strong>{player.score} pts</strong>
+              </div>
+            ))}
+          </div>
+        ))
+      ) : context ? (
+        <>
+          <div class="sheets" data-work-show="0">
+            <div>
+              <>
+                <b>Repeated interface code</b>
+                <span>
+                  The same part of the interface took up space more than once.
+                </span>
+              </>
+            </div>
+            <div>
+              <>
+                <b>Shader missing</b>
+                <span>
+                  There was no evidence for the central rendering question.
+                </span>
+              </>
+            </div>
+          </div>
+          <div class="sheets" data-work-show="1">
+            <div>
+              <>
+                <b>Four distinct source ranges</b>
+                <span>
+                  I removed overlaps and prioritised different parts of the
+                  task.
+                </span>
+              </>
+            </div>
+            <div>
+              <>
+                <b>Shader included</b>
+                <span>The reviewer could inspect the drawing logic.</span>
+              </>
+            </div>
+          </div>
+        </>
+      ) : (
+        <div class="coins" aria-hidden="true">
+          {Array.from({ length: 5 }, () => (
+            <i>H</i>
+          ))}
+        </div>
+      )
+    }
+  </div>
+  <div class="result" aria-live="polite">
+    {
+      cricket ? (
+        scenarios.map(({ name, greedy, best }, i) => (
+          <div data-work-show={String(i)}>
+            <b class="rubric" data-work-fallback>
+              {name}
+            </b>
+            {best && greedy ? (
+              <>
+                <span class="signal pass">
+                  Fictional ratings · calculated here
+                </span>
+                <h2>
+                  {best.total > greedy.total
+                    ? "Gain " + (best.total - greedy.total) + " points."
+                    : "One pair fits."}
+                </h2>
+                {[greedy, best].map((pair, j) => (
+                  <div class="pair-pick">
+                    <small>
+                      {j
+                        ? "Compare every valid pair"
+                        : "Pick the highest-rated keeper first"}
+                    </small>
+                    <div>
+                      <span>
+                        {pair.keeper.name}
+                        <small>Keeper · {pair.keeper.score}</small>
+                      </span>
+                      +{" "}
+                      <span>
+                        {pair.batter.name}
+                        <small>Batter · {pair.batter.score}</small>
+                      </span>
+                      <b>= {pair.total}</b>
+                    </div>
+                  </div>
+                ))}
+                <p>
+                  {best.total > greedy.total
+                    ? "Bea can only keep. Pick her there and Ari is free to bat. Both positions count toward the total."
+                    : "Without Bea, Ari has to keep and Cam has to bat. There is no better legal alternative."}
+                </p>
+              </>
+            ) : (
+              <>
+                <span class="signal">No valid pair</span>
+                <h2>The keeper slot is empty.</h2>
+                <p>
+                  Cam can bat, but nobody left can keep. The automatic picker
+                  must report that the team cannot be completed.
+                </p>
+              </>
+            )}
+          </div>
+        ))
+      ) : context ? (
+        <>
+          <div data-work-show="0">
+            <>
+              <span class="signal">First input rejected</span>
+              <h2>The key code is missing.</h2>
+            </>
+            <p>
+              Imagine getting the controls for a projector when you need the
+              optical diagram. A short packet can still omit the one thing a
+              reviewer needs.
+            </p>
+            <div class="why">
+              <b>What I learned</b>Check that each part of the task has evidence
+              before treating a smaller input as an improvement.
+            </div>
+          </div>
+          <div data-work-show="1">
+            <>
+              <span class="signal pass">Revised input · review required</span>
+              <h2>Now inspect the result.</h2>
+            </>
+            <p>
+              Finding the shader made review possible. A separate browser check
+              exposed a rendering defect at 90° that numerical checks had
+              missed.
+            </p>
+            <div class="why">
+              <b>What I learned</b>A source excerpt establishes what was
+              selected. Checking the rendered scene showed how it behaved.
+            </div>
+          </div>
+        </>
+      ) : (
+        trials.map((n, i) => (
+          <div data-work-show={String(i)}>
+            <b class="rubric" data-work-fallback>
+              {labels[i]}
+            </b>
+            <span class="signal pass">Fair coins · independent attempts</span>
+            <h2>{(100 * (1 - (31 / 32) ** n)).toFixed(1)}% by chance.</h2>
+            <p>
+              {n === 1
+                ? "One person has one way to get all heads in 32 equally likely sequences."
+                : "The more people try, the more likely someone is to produce a perfect streak by chance. Looking only at that person hides the other attempts."}
+            </p>
+            <div class="why">
+              <b>Calculation</b>1 − (31/32)<sup>{n}</sup>. This analogy explains
+              selection bias. Real strategies can be related, so these
+              percentages cannot be applied to FXPM.
+            </div>
+          </div>
+        ))
+      )
+    }
+  </div>
+</section>
+<div class="brief-lead">
+  <h2>{example.heading}</h2>
+  <div class="briefs">
+    {
+      example.steps.map(([title, text, tag]) => (
+        <article>
+          <>
+            <b class="rubric">{tag}</b>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </>
+        </article>
+      ))
+    }
+  </div>
+</div>
+{
+  context && (
+    <div class="measure">
+      <b class="rubric">One local comparison / Estimated input size</b>
+      <div>
+        <>
+          <span>8,502 tokens · project estimate</span>
+          <span>3,600 · selected</span>
+        </>
+      </div>
+      <p>
+        Tokens are the small units of text a model reads. This example used
+        57.66% fewer estimated tokens. The comparison measures input size. It
+        cannot establish complete coverage, better answers or lower costs.
+      </p>
+    </div>
+  )
+}

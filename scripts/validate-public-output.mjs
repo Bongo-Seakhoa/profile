@@ -158,11 +158,12 @@ for (const path of htmlFiles) {
   const canvasTags = html.match(/<canvas\b[^>]*>/gi) ?? [];
   if (isExploreRoute) {
     if (
-      canvasTags.length !== 1 ||
-      !canvasTags[0]?.includes("data-scene-effects")
+      canvasTags.length !== 2 ||
+      !canvasTags.some((tag) => tag.includes("data-scene-effects")) ||
+      !canvasTags.some((tag) => tag.includes("data-ink-stage"))
     ) {
       failures.push(
-        "explore/index.html must contain exactly one traversal-effects canvas",
+        "explore/index.html must contain only the scene effects and guide animation canvases",
       );
     }
   } else if (canvasTags.length > 0) {
@@ -187,7 +188,9 @@ for (const path of htmlFiles) {
       "/profile/assets/immersive/anzania-explorer.css",
       "/profile/assets/immersive/anzania-explorer.js",
       "Anzania is a fictional place.",
-      "Continue in Static View",
+      "Exit to professional portfolio",
+      "data-ask-guide",
+      "data-confirm-exit",
       'data-guide-contract="full-body companion"',
       "data-view-scene-button",
       "data-scene-effects",
@@ -230,9 +233,31 @@ for (const path of htmlFiles) {
     if (!html.includes('data-view="static"')) {
       failures.push(`${displayPath(path)} is missing the Static View contract`);
     }
-    if (!html.includes("ANZANIA / SCENIC EXPERIENCE")) {
+    if (
+      !html.includes("data-command-trigger") ||
+      !html.includes("data-command-dialog")
+    ) {
       failures.push(
-        `${displayPath(path)} is missing the scenic-experience marker`,
+        `${displayPath(path)} is missing the portfolio navigation or search dialog`,
+      );
+    }
+    if (publicPath === "index.html" || publicPath === "work/index.html") {
+      if (
+        !html.includes(
+          'href="/profile/work/metapos-app-data-management/#request-demo"',
+        )
+      ) {
+        failures.push(
+          `${displayPath(path)} is missing the direct MetaPOS demo link`,
+        );
+      }
+    }
+    if (
+      publicPath === "work/metapos-app-data-management/index.html" &&
+      !html.includes('id="request-demo"')
+    ) {
+      failures.push(
+        "The MetaPOS case study is missing the request demo destination",
       );
     }
   }
@@ -240,6 +265,20 @@ for (const path of htmlFiles) {
   const attributePattern = /\b(?:href|src)=(?:"|')([^"']+)(?:"|')/gi;
   for (const match of html.matchAll(attributePattern)) {
     const value = match[1];
+    if (!isExploreRoute && /^href=/i.test(match[0])) {
+      const target = new globalThis.URL(
+        value,
+        `https://bongo-seakhoa.github.io/profile/${publicPath}`,
+      );
+      if (
+        target.hostname === "bongo-seakhoa.github.io" &&
+        /^\/profile\/explore(?:\/|$)/.test(target.pathname)
+      ) {
+        failures.push(
+          `${displayPath(path)} links to the immersive experience from the professional portfolio: ${value}`,
+        );
+      }
+    }
     const isRootAbsolute = value.startsWith("/") && !value.startsWith("//");
     const isBaseAware = value === "/profile" || value.startsWith("/profile/");
     if (isRootAbsolute && !isBaseAware) {
@@ -264,10 +303,9 @@ if (/\bscroll-behavior\s*:\s*smooth/i.test(combinedStaticCss)) {
   failures.push("Static View CSS contains prohibited forced smooth scrolling");
 }
 for (const contract of [
-  ".static-atmosphere",
+  ".desktop-navigation",
   ".static-command-dialog",
-  ".static-transition-veil",
-  "@view-transition",
+  ".featured-work-grid",
 ]) {
   if (!combinedStaticCss.includes(contract)) {
     failures.push(`Static View CSS is missing contract: ${contract}`);
@@ -280,11 +318,10 @@ try {
   const requiredStaticContracts = [
     "static-enhanced",
     "prefers-reduced-motion",
-    "IntersectionObserver",
     "data-command-dialog",
-    "data-static-progress",
-    "data-leaving",
-    "ResizeObserver",
+    "data-command-trigger",
+    "data-command-search",
+    "data-command-item",
   ];
   for (const contract of requiredStaticContracts) {
     if (!runtime.includes(contract)) {
@@ -337,6 +374,7 @@ try {
     manifest.atlas?.src,
     ...manifest.guides.flatMap((guide) => [
       guide.image,
+      guide.ink?.sheet,
       guide.poses?.idle,
       guide.poses?.present,
       guide.poses?.travel,
@@ -350,6 +388,28 @@ try {
     ]),
   ].filter(Boolean);
 
+  const sheets = new Set();
+  for (const guide of manifest.guides) {
+    const { sheet, frames } = guide.ink ?? {};
+    if (
+      !/^\.\/ink\/[a-z]+\.webp$/.test(sheet) ||
+      sheets.has(sheet) ||
+      !Array.isArray(frames) ||
+      ![6, 9, 12].includes(frames.length) ||
+      !frames.every(
+        (frame) =>
+          Array.isArray(frame) &&
+          [3, 7].includes(frame.length) &&
+          frame.every(Number.isFinite) &&
+          frame[2] > 0,
+      )
+    ) {
+      failures.push(
+        `Invalid guide animation or contact points for ${guide.name}`,
+      );
+    }
+    sheets.add(sheet);
+  }
   const companionPaths = [
     ...new Set(
       manifest.guides.flatMap((guide) => [

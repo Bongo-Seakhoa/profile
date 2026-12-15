@@ -1,0 +1,28 @@
+---
+const paths = {
+  arrow: "M3 12h17m-6-6 6 6-6 6",
+  up: "M5 19 19 5M6 5h13v13",
+  down: "m6 9 6 6 6-6",
+  menu: "M3 8h18M3 16h18",
+  close: "M5 5l14 14M5 19 19 5",
+};
+interface Props {
+  name?: keyof typeof paths;
+  size?: number;
+}
+const { name = "arrow", size = 18 } = Astro.props;
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.55"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  <path d={paths[name]}></path>
+</svg>

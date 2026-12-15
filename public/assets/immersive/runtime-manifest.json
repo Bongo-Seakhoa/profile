@@ -29,36 +29,19 @@
         }
       ],
       "facts": [
-        {
-          "value": "AI",
-          "label": "enabled products"
-        },
-        {
-          "value": "Cloud",
-          "label": "data systems"
-        },
-        {
-          "value": "Human",
-          "label": "decision support"
-        }
+        { "value": "AI", "label": "enabled products" },
+        { "value": "Cloud", "label": "data systems" },
+        { "value": "Human", "label": "decision support" }
       ],
       "actions": [
-        {
-          "label": "See selected work",
-          "path": "work/#selected-work-title"
-        },
-        {
-          "label": "Browse résumés and CVs",
-          "path": "documents/"
-        }
+        { "label": "See selected work", "path": "work/#selected-work-title" },
+        { "label": "Browse résumés and CVs", "path": "documents/" }
       ],
       "outer": {
         "large": "./scenes/threshold-dunes-outer-1600.webp",
         "small": "./scenes/threshold-dunes-outer-960.webp",
         "brief": "Explore the AI systems and data work behind this portfolio.",
-        "checkpointEntry": {
-          "point": [0.738, 0.546]
-        }
+        "checkpointEntry": { "point": [0.755, 0.296] }
       },
       "inner": {
         "large": "./scenes/threshold-dunes-inner-1600.webp",
@@ -81,12 +64,7 @@
         "name": "Threshold Waystation",
         "brief": "Open the route map on the waystation table to pick a system. Compare how MetaPOS Mind handles permissions, how OmniMind uses project evidence, and how FXPM evaluates decisions before execution.",
         "checkpoint": {
-          "threshold-route-map": {
-            "label": "Route map",
-            "point": [0.824, 0.568],
-            "side": "left",
-            "portrait": [0.91, 0.573]
-          }
+          "threshold-route-map": { "label": "Route map", "point": [0.9, 0.565] }
         }
       },
       "power": "sand-teleportation",
@@ -176,33 +154,22 @@
         }
       ],
       "facts": [
-        {
-          "value": "Months",
-          "label": "of focused development"
-        },
-        {
-          "value": "AI",
-          "label": "interaction system"
-        },
-        {
-          "value": "Governed",
-          "label": "company context"
-        }
+        { "value": "Months", "label": "of focused development" },
+        { "value": "AI", "label": "interaction system" },
+        { "value": "Governed", "label": "company context" }
       ],
       "actions": [
         {
           "label": "Read the MetaPOS Mind case study",
           "path": "work/metapos-app-data-management/"
         },
-        {
-          "label": "See professional experience",
-          "path": "experience/"
-        }
+        { "label": "See professional experience", "path": "experience/" }
       ],
       "outer": {
         "large": "./scenes/stone-pass-outer-1600.webp",
         "small": "./scenes/stone-pass-outer-960.webp",
-        "brief": "Two colleagues can ask the same project question and have access to different records. Enter the Context Chamber to see what MetaPOS Mind returns, what it withholds, and how each answer traces back to its sources."
+        "brief": "Two colleagues can ask the same project question and have access to different records. Enter the Context Chamber to see what MetaPOS Mind returns, what it withholds, and how each answer traces back to its sources.",
+        "checkpointEntry": { "point": [0.78, 0.483] }
       },
       "inner": {
         "large": "./scenes/stone-pass-inner-1600.webp",
@@ -293,32 +260,17 @@
         }
       ],
       "facts": [
-        {
-          "value": "Learning",
-          "label": "foundation"
-        },
-        {
-          "value": "Data",
-          "label": "translation layer"
-        },
-        {
-          "value": "Systems",
-          "label": "current direction"
-        }
+        { "value": "Learning", "label": "foundation" },
+        { "value": "Data", "label": "translation layer" },
+        { "value": "Systems", "label": "current direction" }
       ],
       "actions": [
         {
           "label": "View education",
           "path": "education/#formal-education-title"
         },
-        {
-          "label": "Verify credentials",
-          "path": "credentials/"
-        },
-        {
-          "label": "See the 2U / edX role",
-          "path": "experience/"
-        }
+        { "label": "Verify credentials", "path": "credentials/" },
+        { "label": "See the 2U / edX role", "path": "experience/" }
       ],
       "outer": {
         "large": "./scenes/garden-origins-outer-1600.webp",
@@ -339,9 +291,7 @@
           "portrait": [0.597, 0.674, 0.104]
         },
         "brief": "The Context Chamber shows what I build. The Garden traces where those skills came from, through data science training, technical mentoring and my current engineering studies.",
-        "checkpointEntry": {
-          "point": [0.781, 0.499]
-        }
+        "checkpointEntry": { "point": [0.7, 0.57] }
       },
       "inner": {
         "large": "./scenes/garden-origins-inner-1600.webp",
@@ -364,13 +314,11 @@
         "checkpoint": {
           "garden-study-record": {
             "label": "Study shelves",
-            "point": [0.831, 0.455],
-            "side": "left"
+            "point": [0.835, 0.44]
           },
           "garden-mentoring-record": {
             "label": "Mentoring alcove",
-            "point": [0.637, 0.429],
-            "side": "left"
+            "point": [0.635, 0.438]
           }
         }
       },
@@ -458,24 +406,12 @@
         }
       ],
       "facts": [
-        {
-          "value": "Public",
-          "label": "code where possible"
-        },
-        {
-          "value": "Scoped",
-          "label": "professional records"
-        },
-        {
-          "value": "Labelled",
-          "label": "evidence status"
-        }
+        { "value": "Public", "label": "code where possible" },
+        { "value": "Scoped", "label": "professional records" },
+        { "value": "Labelled", "label": "evidence status" }
       ],
       "actions": [
-        {
-          "label": "Browse the project archive",
-          "path": "work/#archive-title"
-        }
+        { "label": "Browse the project archive", "path": "work/#archive-title" }
       ],
       "outer": {
         "large": "./scenes/archive-echoes-outer-1600.webp",
@@ -497,9 +433,7 @@
           "portrait": [0.518, 0.794, 0.09]
         },
         "brief": "Here the focus shifts from my background to my work. Inside, you can compare what is available as public code with what I can show in a case study, and trace a release decision.",
-        "checkpointEntry": {
-          "point": [0.709, 0.543]
-        }
+        "checkpointEntry": { "point": [0.567, 0.615] }
       },
       "inner": {
         "large": "./scenes/archive-echoes-inner-1600.webp",
@@ -605,18 +539,9 @@
         }
       ],
       "facts": [
-        {
-          "value": "Test",
-          "label": "before trust"
-        },
-        {
-          "value": "Explain",
-          "label": "before handoff"
-        },
-        {
-          "value": "Recover",
-          "label": "before scale"
-        }
+        { "value": "Test", "label": "before trust" },
+        { "value": "Explain", "label": "before handoff" },
+        { "value": "Recover", "label": "before scale" }
       ],
       "actions": [
         {
@@ -627,10 +552,7 @@
           "label": "Read the AI delivery method",
           "path": "work/human-governed-ai-delivery-method/"
         },
-        {
-          "label": "View professional experience",
-          "path": "experience/"
-        }
+        { "label": "View professional experience", "path": "experience/" }
       ],
       "outer": {
         "large": "./scenes/forge-resolve-outer-1600.webp",
@@ -651,9 +573,7 @@
           "portrait": [0.555, 0.797, 0.085]
         },
         "brief": "The foundry is about engineering for bad inputs and difficult handoffs. Start with my retail POS data work, then see how validation and a clear recovery path make failures easier to diagnose.",
-        "checkpointEntry": {
-          "point": [0.669, 0.568]
-        }
+        "checkpointEntry": { "point": [0.565, 0.71] }
       },
       "inner": {
         "large": "./scenes/forge-resolve-inner-1600.webp",
@@ -677,13 +597,11 @@
         "checkpoint": {
           "forge-release-checklist": {
             "label": "Inspection station",
-            "point": [0.818, 0.512],
-            "side": "left"
+            "point": [0.82, 0.5]
           },
           "forge-handoff-record": {
             "label": "Handoff plans",
-            "point": [0.642, 0.867],
-            "side": "above"
+            "point": [0.665, 0.87]
           }
         }
       },
@@ -771,28 +689,16 @@
         }
       ],
       "facts": [
-        {
-          "value": "Data",
-          "label": "foundations"
-        },
-        {
-          "value": "Decisions",
-          "label": "analysis"
-        },
-        {
-          "value": "Delivery",
-          "label": "models and tools"
-        }
+        { "value": "Data", "label": "foundations" },
+        { "value": "Decisions", "label": "analysis" },
+        { "value": "Delivery", "label": "models and tools" }
       ],
       "actions": [
         {
           "label": "See what I deliver",
           "path": "capabilities/#analytics-deliveries"
         },
-        {
-          "label": "Match capabilities to projects",
-          "path": "work/"
-        }
+        { "label": "Match capabilities to projects", "path": "work/" }
       ],
       "outer": {
         "large": "./scenes/bazaar-skill-outer-1600.webp",
@@ -812,9 +718,7 @@
           }
         },
         "brief": "Use this market to match your team's needs with evidence from my work on governed AI, cloud data and analytics that support a decision.",
-        "checkpointEntry": {
-          "point": [0.758, 0.493]
-        }
+        "checkpointEntry": { "point": [0.465, 0.64] }
       },
       "inner": {
         "large": "./scenes/bazaar-skill-inner-1600.webp",
@@ -837,14 +741,11 @@
         "checkpoint": {
           "bazaar-capability-map": {
             "label": "Capability stall",
-            "point": [0.73, 0.545],
-            "side": "left"
+            "point": [0.733, 0.51]
           },
           "bazaar-model-service": {
             "label": "Model service counter",
-            "point": [0.823, 0.648],
-            "alternate": [0.789, 0.644],
-            "side": "left"
+            "point": [0.823, 0.648]
           }
         }
       },
@@ -932,18 +833,9 @@
         }
       ],
       "facts": [
-        {
-          "value": "Accepted",
-          "label": "ISM 2026"
-        },
-        {
-          "value": "Separate",
-          "label": "FXPM engineering case"
-        },
-        {
-          "value": "Explicit",
-          "label": "validation design"
-        }
+        { "value": "Accepted", "label": "ISM 2026" },
+        { "value": "Separate", "label": "FXPM engineering case" },
+        { "value": "Explicit", "label": "validation design" }
       ],
       "actions": [
         {
@@ -973,9 +865,7 @@
           }
         },
         "brief": "My accepted ISM 2026 paper studies when a decision system should be allowed to act. The charting chamber puts that research question beside a separate engineering example in FXPM.",
-        "checkpointEntry": {
-          "point": [0.698, 0.568]
-        }
+        "checkpointEntry": { "point": [0.537, 0.68] }
       },
       "inner": {
         "large": "./scenes/observatory-horizons-inner-1600.webp",
@@ -999,13 +889,11 @@
         "checkpoint": {
           "observatory-research-chart": {
             "label": "Research armillary",
-            "point": [0.615, 0.472],
-            "side": "left"
+            "point": [0.605, 0.48]
           },
           "observatory-execution-instrument": {
             "label": "Execution instrument",
-            "point": [0.786, 0.703],
-            "side": "above"
+            "point": [0.79, 0.61]
           }
         }
       },
@@ -1093,28 +981,13 @@
         }
       ],
       "facts": [
-        {
-          "value": "Role",
-          "label": "and team"
-        },
-        {
-          "value": "Evidence",
-          "label": "and fit"
-        },
-        {
-          "value": "Direct",
-          "label": "next action"
-        }
+        { "value": "Role", "label": "and team" },
+        { "value": "Evidence", "label": "and fit" },
+        { "value": "Direct", "label": "next action" }
       ],
       "actions": [
-        {
-          "label": "Contact Bongo",
-          "path": "contact/#contact-methods-title"
-        },
-        {
-          "label": "Choose a résumé or CV",
-          "path": "documents/"
-        },
+        { "label": "Contact Bongo", "path": "contact/#contact-methods-title" },
+        { "label": "Choose a résumé or CV", "path": "documents/" },
         {
           "label": "Read the MetaPOS Mind case study",
           "path": "work/metapos-app-data-management/"
@@ -1139,9 +1012,7 @@
           "portrait": [0.149, 0.692, 0.077]
         },
         "brief": "This is where the journey turns into a hiring conversation. Contact me about an AI or data problem, or open the résumé or CV you want to share.",
-        "checkpointEntry": {
-          "point": [0.796, 0.51]
-        }
+        "checkpointEntry": { "point": [0.607, 0.475] }
       },
       "inner": {
         "large": "./scenes/oasis-audience-inner-1600.webp",
@@ -1165,14 +1036,9 @@
         "checkpoint": {
           "oasis-documents": {
             "label": "Document table",
-            "point": [0.745, 0.688],
-            "side": "right"
+            "point": [0.74, 0.7]
           },
-          "oasis-contact": {
-            "label": "Meeting lantern",
-            "point": [0.667, 0.441],
-            "side": "left"
-          }
+          "oasis-contact": { "label": "Meeting lantern", "point": [0.67, 0.44] }
         }
       },
       "power": "reality-bending",
@@ -1291,11 +1157,29 @@
       "accent": "#d7a94c",
       "quote": "I will keep the route clear. You keep asking what the evidence means.",
       "footline": {
-        "idle": 94,
-        "present": 94.1,
-        "travel": 92.3,
-        "lookback": 93.3
-      }
+        "idle": 94.3,
+        "present": 94.3,
+        "travel": 94.3,
+        "lookback": 94.3
+      },
+      "ink": {
+        "sheet": "./ink/amani.webp",
+        "frames": [
+          [103, 273, 280],
+          [125, 269, 280, -87, -196, 112, -216],
+          [121, 203, 280],
+          [42, 266, 280],
+          [10, 260, 280],
+          [153, 217, 280],
+          [152, 201, 280],
+          [132, 259, 280, 48, -186, 73, -186],
+          [151, 271, 280, -131, -201, 87, -201],
+          [122, 285, 285, -10, -207, 11, -207],
+          [151, 286, 285, -141, -210, 115, -210],
+          [116, 286, 285, -67, -155, 80, -156]
+        ]
+      },
+      "poseAlts": { "present": "Amani checks the route on a map." }
     },
     {
       "id": "dn-m-eas-01",
@@ -1316,26 +1200,26 @@
       "accent": "#73a6ad",
       "quote": "Patterns become useful when we can explain why they hold and where they fail.",
       "footline": {
-        "idle": 94.1,
-        "present": 94.1,
-        "travel": 94.1,
-        "lookback": 93.2
+        "idle": 94.3,
+        "present": 94.3,
+        "travel": 94.3,
+        "lookback": 94.3
       },
-      "crossing": {
-        "dune": {
-          "file": "ren-dune-key"
-        },
-        "sand": {
-          "file": "ren-sand-key"
-        },
-        "solar": {
-          "file": "ren-solar-key",
-          "contact": [554, 126]
-        },
-        "fold": {
-          "file": "ren-fold-key"
-        }
-      }
+      "ink": {
+        "sheet": "./ink/ren.webp",
+        "frames": [
+          [121, 275, 280],
+          [139, 273, 280, -100, -199, 108, -220],
+          [129, 213, 280],
+          [35, 269, 280],
+          [17, 260, 280],
+          [136, 229, 280],
+          [150, 223, 280],
+          [120, 278, 280, 18, -200, 37, -200],
+          [128, 277, 280, -108, -205, 116, -205]
+        ]
+      },
+      "poseAlts": { "present": "Ren compares the sequence of coloured beads." }
     },
     {
       "id": "dn-m-mena-01",
@@ -1356,26 +1240,26 @@
       "accent": "#c5a45e",
       "quote": "A reliable instrument tells you its limits before it tells you its answer.",
       "footline": {
-        "idle": 90.4,
-        "present": 93.2,
-        "travel": 93.6,
-        "lookback": 90.3
+        "idle": 94.3,
+        "present": 94.3,
+        "travel": 94.3,
+        "lookback": 94.3
       },
-      "crossing": {
-        "dune": {
-          "file": "zayd-dune-key"
-        },
-        "sand": {
-          "file": "zayd-sand-key"
-        },
-        "solar": {
-          "file": "zayd-solar-key",
-          "contact": [545, 126]
-        },
-        "fold": {
-          "file": "zayd-fold-key"
-        }
-      }
+      "ink": {
+        "sheet": "./ink/zayd.webp",
+        "frames": [
+          [123, 276, 280],
+          [140, 273, 280, -101, -199, 109, -220],
+          [127, 208, 280],
+          [36, 270, 280],
+          [16, 262, 280],
+          [130, 228, 280],
+          [148, 205, 280],
+          [116, 275, 280, 17, -198, 36, -198],
+          [128, 276, 280, -107, -205, 115, -205]
+        ]
+      },
+      "poseAlts": { "present": "Zayd checks his compass." }
     },
     {
       "id": "dn-f-afr-01",
@@ -1396,26 +1280,26 @@
       "accent": "#d65d69",
       "quote": "A bold claim deserves a clear trail back to the work that earned it.",
       "footline": {
-        "idle": 96.7,
-        "present": 96.1,
-        "travel": 89,
-        "lookback": 94
+        "idle": 94.3,
+        "present": 94.3,
+        "travel": 94.3,
+        "lookback": 94.3
       },
-      "crossing": {
-        "dune": {
-          "file": "zuri-dune-key"
-        },
-        "sand": {
-          "file": "zuri-sand-key"
-        },
-        "solar": {
-          "file": "zuri-solar-key",
-          "contact": [588, 147]
-        },
-        "fold": {
-          "file": "zuri-fold-key"
-        }
-      }
+      "ink": {
+        "sheet": "./ink/zuri.webp",
+        "frames": [
+          [125, 278, 280],
+          [136, 277, 280, -98, -202, 105, -223],
+          [118, 209, 280],
+          [35, 269, 280],
+          [15, 276, 280],
+          [129, 219, 280],
+          [150, 222, 280],
+          [124, 286, 280, 18, -206, 38, -206],
+          [128, 285, 280, -107, -211, 115, -211]
+        ]
+      },
+      "poseAlts": { "present": "Zuri reads the map on a scroll." }
     },
     {
       "id": "dn-f-sas-01",
@@ -1436,26 +1320,26 @@
       "accent": "#c86d99",
       "quote": "Research is a lantern, not a prophecy. It helps us see the next responsible step.",
       "footline": {
-        "idle": 93,
-        "present": 93,
-        "travel": 88.9,
-        "lookback": 91.6
+        "idle": 94.3,
+        "present": 94.3,
+        "travel": 94.3,
+        "lookback": 94.3
       },
-      "crossing": {
-        "dune": {
-          "file": "priya-dune-key"
-        },
-        "sand": {
-          "file": "priya-sand-key"
-        },
-        "solar": {
-          "file": "priya-solar-key",
-          "contact": [555, 126]
-        },
-        "fold": {
-          "file": "priya-fold-key"
-        }
-      }
+      "ink": {
+        "sheet": "./ink/priya.webp",
+        "frames": [
+          [122, 275, 280],
+          [136, 275, 280, -98, -201, 105, -221],
+          [124, 219, 280],
+          [35, 274, 280],
+          [16, 252, 280],
+          [134, 213, 280],
+          [139, 206, 280],
+          [114, 277, 280, 17, -199, 35, -199],
+          [128, 276, 280, -108, -205, 116, -205]
+        ]
+      },
+      "poseAlts": { "present": "Priya raises her lantern." }
     },
     {
       "id": "dn-n-eur-01",
@@ -1476,26 +1360,26 @@
       "accent": "#7d929d",
       "quote": "Change the lens when the question changes, but never blur the underlying facts.",
       "footline": {
-        "idle": 95.5,
-        "present": 97.3,
-        "travel": 91.9,
-        "lookback": 96
+        "idle": 94.3,
+        "present": 94.3,
+        "travel": 94.3,
+        "lookback": 94.3
       },
-      "crossing": {
-        "dune": {
-          "file": "avery-dune-key"
-        },
-        "sand": {
-          "file": "avery-sand-key"
-        },
-        "solar": {
-          "file": "avery-solar-key",
-          "contact": [580, 163]
-        },
-        "fold": {
-          "file": "avery-fold-key"
-        }
-      }
+      "ink": {
+        "sheet": "./ink/avery.webp",
+        "frames": [
+          [115, 275, 280],
+          [130, 275, 280, -93, -201, 101, -222],
+          [115, 205, 280],
+          [36, 271, 280],
+          [15, 258, 280],
+          [128, 226, 280],
+          [146, 213, 280],
+          [119, 271, 280, 18, -195, 37, -195],
+          [122, 271, 280, -102, -201, 110, -201]
+        ]
+      },
+      "poseAlts": { "present": "Avery examines a clue with a lens." }
     },
     {
       "id": "dn-f-afr-02",
@@ -1516,26 +1400,26 @@
       "accent": "#d39a45",
       "quote": "Continuity is the discipline of carrying the right context into the next decision.",
       "footline": {
-        "idle": 97.7,
-        "present": 97.7,
-        "travel": 93.5,
-        "lookback": 95.4
+        "idle": 94.3,
+        "present": 94.3,
+        "travel": 94.3,
+        "lookback": 94.3
       },
-      "crossing": {
-        "dune": {
-          "file": "nia-dune-key"
-        },
-        "sand": {
-          "file": "nia-sand-key"
-        },
-        "solar": {
-          "file": "nia-solar-key",
-          "contact": [557, 154]
-        },
-        "fold": {
-          "file": "nia-fold-key"
-        }
-      }
+      "ink": {
+        "sheet": "./ink/nia.webp",
+        "frames": [
+          [117, 284, 280],
+          [133, 284, 280, -95, -207, 103, -229],
+          [116, 241, 280],
+          [34, 280, 280],
+          [15, 273, 280],
+          [136, 251, 280],
+          [148, 222, 280],
+          [118, 275, 280, 18, -198, 36, -198],
+          [133, 281, 280, -111, -208, 120, -208]
+        ]
+      },
+      "poseAlts": { "present": "Nia studies a letter." }
     },
     {
       "id": "dn-f-lat-01",
@@ -1556,26 +1440,26 @@
       "accent": "#c85f4a",
       "quote": "If the audience cannot use the insight, the work is not finished.",
       "footline": {
-        "idle": 94,
-        "present": 94.8,
-        "travel": 94,
-        "lookback": 92.4
+        "idle": 94.3,
+        "present": 94.3,
+        "travel": 94.3,
+        "lookback": 94.3
       },
-      "crossing": {
-        "dune": {
-          "file": "lucia-dune-key"
-        },
-        "sand": {
-          "file": "lucia-sand-key"
-        },
-        "solar": {
-          "file": "lucia-solar-key",
-          "contact": [565, 143]
-        },
-        "fold": {
-          "file": "lucia-fold-key"
-        }
-      }
+      "ink": {
+        "sheet": "./ink/lucia.webp",
+        "frames": [
+          [123, 280, 280],
+          [144, 280, 280, -103, -204, 111, -225],
+          [125, 219, 280],
+          [35, 272, 280],
+          [16, 271, 280],
+          [142, 238, 280],
+          [147, 230, 280],
+          [129, 284, 280, 19, -204, 40, -204],
+          [141, 284, 280, -118, -210, 127, -210]
+        ]
+      },
+      "poseAlts": { "present": "Lucía opens her journal for the visitor." }
     },
     {
       "id": "dn-m-lat-01",
@@ -1596,10 +1480,24 @@
       "accent": "#4f86b8",
       "quote": "A plan earns trust when it survives constraints, handoffs and the next deadline.",
       "footline": {
-        "idle": 93.4,
-        "present": 92.8,
-        "travel": 91.1,
-        "lookback": 90.4
+        "idle": 94.3,
+        "present": 94.3,
+        "travel": 94.3,
+        "lookback": 94.3
+      },
+      "ink": {
+        "sheet": "./ink/mateo.webp",
+        "frames": [
+          [64, 289, 285, -14, -209, 15, -209],
+          [123, 289, 285, -118, -207, 123, -208],
+          [69, 289, 285, -54, -144, 115, -219],
+          [119, 287, 285, -80, -154, 121, -258],
+          [148, 258, 285, -113, -172, 134, -141],
+          [127, 285, 285, -82, -138, 78, -138]
+        ]
+      },
+      "poseAlts": {
+        "present": "Mateo checks his compass, resting on both feet."
       }
     },
     {
@@ -1621,25 +1519,24 @@
       "accent": "#9b5f73",
       "quote": "Remove what distracts, preserve what matters, and let structure make the work easier to understand.",
       "footline": {
-        "idle": 96.8,
-        "present": 97.2,
-        "travel": 96.8,
-        "lookback": 95.7
+        "idle": 94.3,
+        "present": 94.3,
+        "travel": 94.3,
+        "lookback": 94.3
       },
-      "crossing": {
-        "dune": {
-          "file": "hana-dune-key"
-        },
-        "sand": {
-          "file": "hana-sand-key"
-        },
-        "solar": {
-          "file": "hana-solar-key",
-          "contact": [515, 146]
-        },
-        "fold": {
-          "file": "hana-fold-key"
-        }
+      "ink": {
+        "sheet": "./ink/hana.webp",
+        "frames": [
+          [58, 279, 285, 17, -214, 62, -193],
+          [105, 279, 285, -102, -210, 66, -193],
+          [62, 279, 285, 22, -185, 66, -193],
+          [108, 279, 285, 56, -239, 69, -193],
+          [123, 261, 285, -84, -190, 119, -173],
+          [126, 267, 285, -18, -141, 75, -196]
+        ]
+      },
+      "poseAlts": {
+        "present": "Hana reads a note with her cane planted beside her."
       }
     },
     {
@@ -1661,25 +1558,30 @@
       "accent": "#8d70b4",
       "quote": "Strong decisions separate signal from noise and check what the pattern leaves out.",
       "footline": {
-        "idle": 95.5,
-        "present": 95.5,
-        "travel": 93.1,
-        "lookback": 91.7
+        "idle": 94.3,
+        "present": 94.3,
+        "travel": 94.3,
+        "lookback": 94.3
       },
-      "crossing": {
-        "dune": {
-          "file": "sol-dune-key"
-        },
-        "sand": {
-          "file": "sol-sand-key"
-        },
-        "solar": {
-          "file": "sol-solar-key",
-          "contact": [509, 151]
-        },
-        "fold": {
-          "file": "sol-fold-key"
-        }
+      "ink": {
+        "sheet": "./ink/sol.webp",
+        "frames": [
+          [116, 277, 280],
+          [131, 277, 280, -92, -202, 116, -223],
+          [129, 214, 280],
+          [34, 270, 280],
+          [8, 262, 280],
+          [156, 222, 280],
+          [151, 216, 280],
+          [141, 269, 280, 47, -193, 73, -193],
+          [152, 273, 280, -131, -202, 92, -202],
+          [113, 289, 285, 10, -219, 58, -189],
+          [123, 289, 285, 50, -175, 66, -251],
+          [132, 289, 285, -129, -225, 49, -129]
+        ]
+      },
+      "poseAlts": {
+        "present": "Sol touches the hearing device on their right ear."
       }
     },
     {
@@ -1701,26 +1603,26 @@
       "accent": "#527d93",
       "quote": "The horizon matters, but so do the people who must carry the system there.",
       "footline": {
-        "idle": 94.6,
-        "present": 89,
-        "travel": 93.2,
-        "lookback": 92.2
+        "idle": 94.3,
+        "present": 94.3,
+        "travel": 94.3,
+        "lookback": 94.3
       },
-      "crossing": {
-        "dune": {
-          "file": "manu-dune-key"
-        },
-        "sand": {
-          "file": "manu-sand-key"
-        },
-        "solar": {
-          "file": "manu-solar-key",
-          "contact": [572, 141]
-        },
-        "fold": {
-          "file": "manu-fold-key"
-        }
-      }
+      "ink": {
+        "sheet": "./ink/manu.webp",
+        "frames": [
+          [131, 276, 280],
+          [147, 272, 280, -106, -199, 114, -219],
+          [130, 227, 280],
+          [36, 270, 280],
+          [16, 266, 280],
+          [141, 223, 280],
+          [156, 221, 280],
+          [137, 288, 280, 20, -207, 42, -207],
+          [145, 280, 280, -122, -207, 131, -207]
+        ]
+      },
+      "poseAlts": { "present": "Manu unfolds his map." }
     }
   ],
   "atlas": {

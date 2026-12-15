@@ -24,6 +24,7 @@ const projectRoutes = projects
   .map((project) => `work/${project.slug}/`);
 
 const methodologyRoutes = ["work/human-governed-ai-delivery-method/"] as const;
+const requestDemo = "/profile/work/metapos-app-data-management/#request-demo";
 
 const workRoutes = [...projectRoutes, ...methodologyRoutes] as const;
 
@@ -59,9 +60,8 @@ test.describe("Static View route and accessibility contract", () => {
       await expect(page.locator("header.site-header")).toHaveCount(1);
       await expect(page.locator("footer.site-footer")).toHaveCount(1);
       await expect(page.locator("canvas")).toHaveCount(0);
-      await page.waitForFunction(
-        () => document.documentElement.dataset.staticReady === "true",
-      );
+      await expect(page.locator('a[href*="/explore/"]')).toHaveCount(0);
+      await expect(page.locator("[data-command-trigger]")).toBeVisible();
 
       const staticState = await page.evaluate(() => ({
         bodyText: document.body.innerText,
@@ -119,6 +119,39 @@ test.describe("Static View route and accessibility contract", () => {
 
     const cards = page.locator(".project-card");
     await expect(cards).toHaveCount(workRoutes.length);
+    const featured = page.getByRole("region", {
+      name: "Applied AI and data work",
+    });
+    await expect(featured.getByRole("button")).toHaveCount(4);
+    await expect(
+      featured.getByRole("button", { name: /MetaPOS Mind/ }),
+    ).toHaveAttribute("aria-pressed", "true");
+    const archive = page.getByRole("region", { name: "Earlier projects" });
+    await expect(archive.locator(".project-card")).toHaveCount(
+      projectRoutes.length - 4,
+    );
+    await expect(
+      page.getByRole("link", { name: /Earlier projects/ }),
+    ).toHaveAttribute("href", "#archive");
+    await expect(featured.locator(".project-card:visible")).toHaveCount(1);
+    const accessDemo = featured.getByRole("link", {
+      name: "Try the access demo",
+    });
+    await expect(accessDemo).toHaveAttribute("href", requestDemo);
+    await featured.getByRole("button", { name: /Best Eleven/ }).click();
+    await expect(
+      featured.getByRole("button", { name: /Best Eleven/ }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(featured.locator(".project-card:visible")).toHaveCount(1);
+    await expect(accessDemo).toBeHidden();
+    await expect(
+      page
+        .locator(".project-card")
+        .getByRole("link", { name: /^Try the live demo for Best Eleven/ }),
+    ).toHaveAttribute(
+      "href",
+      "https://bongo-seakhoa.github.io/best-eleven-lab/",
+    );
 
     for (const card of await page
       .locator('.project-card[data-record-kind="project"]')
@@ -177,20 +210,28 @@ test.describe("Static View route and accessibility contract", () => {
     }
   });
 
-  test("MetaPOS case study opens the Context Chamber without page errors", async ({
+  test("the homepage opens the MetaPOS request within the professional case study", async ({
     page,
   }) => {
     const pageErrors: string[] = [];
     page.on("pageerror", ({ message }) => pageErrors.push(message));
 
-    await page.goto("work/metapos-app-data-management/");
-    await page
-      .getByRole("link", { name: "Explore the Context Chamber" })
-      .click();
-    await page.getByRole("button", { name: /Begin the journey/ }).click();
-
-    await expect(page).toHaveURL(/\/explore\/#context-chamber$/);
-    await expect(page.locator("#location-name")).toHaveText("Context Chamber");
+    await page.goto("");
+    await page.getByRole("link", { name: "Follow a project request" }).click();
+    await expect(page).toHaveURL(requestDemo);
+    await expect(
+      page.getByRole("heading", { level: 1, name: "MetaPOS Mind" }),
+    ).toBeVisible();
+    const demo = page.locator("#request-demo");
+    await expect(demo).toBeInViewport();
+    await expect(demo).toContainText("Can we announce the new returns page?");
+    await expect(
+      demo.getByRole("button", { name: "Project member" }),
+    ).toBeVisible();
+    await expect(
+      demo.getByRole("button", { name: "Outside the project" }),
+    ).toBeVisible();
+    await expect(page.locator("[data-experience]")).toHaveCount(0);
     expect(pageErrors).toEqual([]);
   });
 
@@ -221,6 +262,27 @@ test.describe("Static View route and accessibility contract", () => {
     );
   });
 
+  test("FXPM links to the coauthored research and its conference listing", async ({
+    page,
+  }) => {
+    await page.goto("work/fxpm-validation-system/");
+    await page
+      .getByRole("link", { name: "View the ISM 2026 research" })
+      .click();
+    await expect(page).toHaveURL(/\/research\/#accepted-paper-title$/);
+    const paper = page.locator(".accepted-paper");
+    await expect(paper).toContainText("Domicián Máté and Bongo Bokoa Kosa");
+    await expect(
+      paper.getByRole("link", { name: /ISM 2026 programme/ }),
+    ).toHaveAttribute(
+      "href",
+      /^https:\/\/www\.msc-les\.org\/ism2026\/.+\.pdf#page=32$/,
+    );
+    await expect(
+      paper.getByRole("link", { name: "FXPM: validation and execution" }),
+    ).toHaveAttribute("href", "/profile/work/fxpm-validation-system/");
+  });
+
   test("key routes remain complete without JavaScript", async ({ browser }) => {
     const context = await browser.newContext({
       javaScriptEnabled: false,
@@ -234,6 +296,25 @@ test.describe("Static View route and accessibility contract", () => {
       );
       expect(response?.status()).toBe(200);
       await expect(page.locator("main h1")).toHaveCount(1);
+      if (route === "") {
+        const fallback = page.locator("header .menu-fallback");
+        await expect(fallback).toBeVisible();
+        await fallback.locator("summary").press("Enter");
+        await expect(
+          fallback.getByRole("link", { name: "Work", exact: true }),
+        ).toHaveAttribute("href", "/profile/work/");
+        await expect(
+          fallback.getByRole("link", { name: "Education", exact: true }),
+        ).toHaveAttribute("href", "/profile/education/");
+      }
+      if (route === "work/") {
+        await expect(page.locator(".project-card:visible")).toHaveCount(
+          workRoutes.length,
+        );
+        await expect(
+          page.getByRole("link", { name: "Best Eleven", exact: true }),
+        ).toBeVisible();
+      }
       expect(await page.locator('a[href^="mailto:"]').count()).toBeGreaterThan(
         0,
       );
@@ -262,9 +343,7 @@ test.describe("Static View route and accessibility contract", () => {
     page,
   }) => {
     await page.goto("", { waitUntil: "networkidle" });
-    await page.waitForFunction(
-      () => document.documentElement.dataset.staticReady === "true",
-    );
+    await expect(page.locator("[data-command-trigger]")).toBeVisible();
     await page.keyboard.press("Control+K");
 
     const dialog = page.locator("[data-command-dialog]");
@@ -284,24 +363,29 @@ test.describe("Static View route and accessibility contract", () => {
     await page.keyboard.press("Escape");
     await expect(dialog).not.toBeVisible();
     await expect(page.locator("[data-command-trigger]")).toBeFocused();
+    await page.keyboard.press("/");
+    const filter = dialog.locator("[data-command-search]");
+    await expect(filter).toBeFocused();
+    await expect(filter).toHaveValue("");
+    await filter.fill("unmatched-page");
+    await expect(dialog.locator("[data-command-empty]")).toBeVisible();
+    await filter.fill("education");
+    await filter.press("Enter");
+    await expect(page).toHaveURL(/\/profile\/education\/$/);
   });
 
   test("reduced motion keeps every record visible", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("", { waitUntil: "networkidle" });
-    await page.waitForFunction(
-      () => document.documentElement.dataset.staticReady === "true",
-    );
-
     await expect(page.locator('html[data-motion="reduced"]')).toHaveCount(1);
-    await expect(page.locator('[data-reveal-state="pending"]')).toHaveCount(0);
-    const hiddenRecords = await page.evaluate(
-      () =>
-        Array.from(
-          document.querySelectorAll("main section, [data-signal-card]"),
-        ).filter((element) => getComputedStyle(element).opacity === "0").length,
-    );
-    expect(hiddenRecords).toBe(0);
+    const projects = page.locator(".featured-work-grid a");
+    await expect(projects).toHaveCount(4);
+    for (const record of await page
+      .locator("main section, #system-profile-title, .featured-work-grid a")
+      .all()) {
+      await expect(record).toBeVisible();
+      await expect(record).toHaveCSS("opacity", "1");
+    }
   });
 });
 
@@ -347,9 +431,9 @@ test.describe("Responsive layout", () => {
             ? { left: box.left, right: box.right, width: box.width }
             : null;
         })(),
-        signalLedger: (() => {
+        featuredDemo: (() => {
           const box = document
-            .querySelector(".home-hero__ledger")
+            .querySelector("#system-profile-title")
             ?.getBoundingClientRect();
           return box
             ? { left: box.left, right: box.right, width: box.width }
@@ -362,87 +446,79 @@ test.describe("Responsive layout", () => {
         `Overflow sources: ${JSON.stringify(result.overflowSources)}`,
       ).toBeLessThanOrEqual(1);
       expect(result.h1?.width ?? 0).toBeGreaterThan(0);
-      expect(result.signalLedger?.width ?? 0).toBeGreaterThan(0);
+      expect(result.featuredDemo?.width ?? 0).toBeGreaterThan(0);
+      expect(result.h1?.left ?? -2).toBeGreaterThanOrEqual(-1);
+      expect(result.featuredDemo?.left ?? -2).toBeGreaterThanOrEqual(-1);
       expect(result.h1?.right ?? 0).toBeLessThanOrEqual(viewport.width + 1);
-      expect(result.signalLedger?.right ?? 0).toBeLessThanOrEqual(
+      expect(result.featuredDemo?.right ?? 0).toBeLessThanOrEqual(
         viewport.width + 1,
       );
     });
   }
 
-  test("professional header switches cleanly at laptop breakpoints", async ({
+  test("professional header keeps primary links and search reachable across breakpoints", async ({
     page,
   }) => {
-    for (const scenario of [
-      { width: 1280, height: 900, desktop: false },
-      { width: 1366, height: 900, desktop: true },
-      { width: 1440, height: 1000, desktop: true },
-    ]) {
-      await page.setViewportSize({
-        width: scenario.width,
-        height: scenario.height,
-      });
-      await page.goto("", { waitUntil: "networkidle" });
-
-      const headerState = await page.evaluate(async () => {
+    await page.goto("", { waitUntil: "networkidle" });
+    const header = page.locator(".site-header");
+    const primary = header.locator(".desktop-navigation > ul");
+    const trigger = header.getByRole("button", {
+      name: "Navigate the portfolio",
+    });
+    const wordmark = header.locator(".site-header__wordmark");
+    await expect(wordmark).toHaveText("Bongo Seakhoa");
+    for (const width of [390, 1180, 1181, 1280, 1366, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(primary).toBeVisible({ visible: width > 1180 });
+      await expect(trigger).toBeVisible();
+      await expect(header.locator(".menu-fallback")).toBeHidden();
+      await expect(wordmark).toBeVisible();
+      if (width > 1180) {
+        await expect(primary.getByRole("link")).toHaveText([
+          "Work",
+          "Experience",
+          "Research",
+          "About",
+        ]);
+        await expect(trigger).toContainText("More");
+        await expect(
+          header.getByRole("link", { name: "Résumé & CV" }),
+        ).toHaveAttribute("href", "/profile/documents/");
+      }
+      const overflow = await header.evaluate(async (element) => {
         await document.fonts.ready;
-        const header = document.querySelector(".site-header");
-        const desktopNavigation = document.querySelector(".desktop-navigation");
-        const mobileNavigation = document.querySelector(".mobile-navigation");
-        const utilities = document.querySelector(".site-header__utilities");
-        const descriptor = document.querySelector(".site-header__descriptor");
-        const box = header?.getBoundingClientRect();
-        const utilityBox = utilities?.getBoundingClientRect();
-        return {
-          overflow:
-            document.documentElement.scrollWidth -
-            document.documentElement.clientWidth,
-          headerRight: box?.right ?? 0,
-          utilitiesRight: utilityBox?.right ?? 0,
-          descriptorOverflow: descriptor
-            ? descriptor.scrollWidth - descriptor.clientWidth
-            : Number.POSITIVE_INFINITY,
-          desktopDisplay: desktopNavigation
-            ? getComputedStyle(desktopNavigation).display
-            : "none",
-          mobileDisplay: mobileNavigation
-            ? getComputedStyle(mobileNavigation).display
-            : "none",
-        };
+        return [...element.querySelectorAll<HTMLElement>("a, button"), element]
+          .filter((node) => node.getBoundingClientRect().width > 0)
+          .filter((node) => {
+            const box = node.getBoundingClientRect();
+            return (
+              box.left < -1 ||
+              box.right > window.innerWidth + 1 ||
+              node.scrollWidth > node.clientWidth + 1
+            );
+          })
+          .map((node) => node.className);
       });
-
-      expect(headerState.overflow).toBeLessThanOrEqual(1);
-      expect(headerState.headerRight).toBeLessThanOrEqual(scenario.width + 1);
-      expect(headerState.utilitiesRight).toBeLessThanOrEqual(
-        scenario.width + 1,
-      );
-      expect(headerState.descriptorOverflow).toBeLessThanOrEqual(1);
-      expect(headerState.desktopDisplay === "block").toBe(scenario.desktop);
-      expect(headerState.mobileDisplay === "block").toBe(!scenario.desktop);
+      expect(overflow, `Header at ${width}px`).toEqual([]);
     }
   });
 });
 
-test("compact desktop header menus switch without covering document actions", async ({
+test("desktop More menu and phone navigation support downloads, search and focus return", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("");
-
   const header = page.locator(".site-header");
-  const navigation = header.locator(".mobile-navigation");
-  const navigationToggle = navigation.locator("summary");
-  const documents = header.locator(".header-documents");
-  const documentsToggle = documents.locator("summary");
-  const openMenus = header.locator("details[open]");
-
-  await navigationToggle.click();
-  await expect(navigation).toHaveAttribute("open", "");
-  await documentsToggle.press("Enter");
-  await expect(documents).toHaveAttribute("open", "");
-  await expect(openMenus).toHaveCount(1);
-
-  const curriculumVitae = documents.getByRole("link", {
+  const trigger = header.getByRole("button", {
+    name: "Navigate the portfolio",
+  });
+  const dialog = page.locator("[data-command-dialog]");
+  const search = dialog.locator("[data-command-search]");
+  await trigger.press("Enter");
+  await expect(dialog).toBeVisible();
+  await expect(search).toBeFocused();
+  const curriculumVitae = dialog.getByRole("link", {
     name: "Download Curriculum vitae PDF",
     exact: true,
   });
@@ -452,20 +528,22 @@ test("compact desktop header menus switch without covering document actions", as
   ]);
   expect(download.suggestedFilename()).toBe("bongo-seakhoa-cv.pdf");
   expect(await download.failure()).toBeNull();
-
-  await curriculumVitae.press("Escape");
-  await expect(openMenus).toHaveCount(0);
-  await expect(documentsToggle).toBeFocused();
-
-  await documentsToggle.press("Space");
-  await expect(documents).toHaveAttribute("open", "");
-  await navigationToggle.press("Space");
-  await expect(navigation).toHaveAttribute("open", "");
-  await expect(openMenus).toHaveCount(1);
-
-  await navigation.getByRole("link", { name: "Contact" }).press("Escape");
-  await expect(openMenus).toHaveCount(0);
-  await expect(navigationToggle).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await header.getByRole("link", { name: "Résumé & CV" }).click();
+  await expect(page).toHaveURL(/\/profile\/documents\/$/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await trigger.click();
+  await expect(search).toBeFocused();
+  await search.fill("contact");
+  await dialog.getByRole("link", { name: "Contact", exact: true }).click();
+  await expect(page).toHaveURL(/\/profile\/contact\/$/);
+  await trigger.press("Space");
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
 });
 
 test.describe("Shareable surname routes", () => {
@@ -558,7 +636,7 @@ test.describe("Shareable surname routes", () => {
     await expect(kosa).toHaveAttribute("aria-current", "page");
 
     await page.goto("./");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
       "Bongo Seakhoa",
     );
   });
@@ -577,6 +655,7 @@ test("document previews and direct PDFs are available", async ({
     await expect(page.locator("[data-document-page]")).toHaveCount(
       expectedPages,
     );
+    await expect(page.locator('a[href*="/explore/"]')).toHaveCount(0);
     await expect(page.locator(".document-toolbar__download")).toHaveAttribute(
       "href",
       /\/profile\/documents\/.+\.pdf$/,

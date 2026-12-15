@@ -44,7 +44,7 @@ export default defineConfig(
     },
   },
   {
-    files: ["public/assets/immersive/*.js"],
+    files: ["public/assets/immersive/**/*.js"],
     languageOptions: {
       globals: {
         console: "readonly",

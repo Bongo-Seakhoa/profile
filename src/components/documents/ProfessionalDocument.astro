@@ -33,8 +33,6 @@ if (!settings) {
   throw new Error("Site settings are missing from the document content model.");
 }
 
-const base = import.meta.env.BASE_URL.replace(/\/$/, "");
-const withBase = (path: string) => `${base}/${path.replace(/^\/+/, "")}`;
 const routePath = Astro.url.pathname
   .replace(new RegExp(`^${settings.basePath}/?`), "")
   .replace(/^\/+/, "");
@@ -47,11 +45,9 @@ if (!route || !canonicalRoute) {
   throw new Error(`Document route metadata is missing for ${routePath}.`);
 }
 
-const canonicalUrl = absoluteUrl(canonicalRoute.path, settings.siteUrl);
-const socialImageUrl = absoluteUrl(
-  `assets/social/${route.id}.jpg`,
-  settings.siteUrl,
-);
+const portfolioUrl = (path: string) => absoluteUrl(path, settings.siteUrl);
+const canonicalUrl = portfolioUrl(canonicalRoute.path);
+const socialImageUrl = portfolioUrl(`assets/social/${route.id}.jpg`);
 const isPrimaryName = displayName === identity.primaryName;
 const documentTitle = isPrimaryName
   ? `${route.title} | ${identity.primaryName}`
@@ -69,7 +65,7 @@ const faviconUrl = sitePath("favicon.svg");
 const faviconPngUrl = sitePath("favicon-32.png");
 const appleTouchIconUrl = sitePath("apple-touch-icon.png");
 const manifestUrl = sitePath("site.webmanifest");
-const sitemapUrl = absoluteUrl("sitemap-index.xml", settings.siteUrl);
+const sitemapUrl = portfolioUrl("sitemap-index.xml");
 
 const collections = {
   research: new Map<string, Research>(
@@ -186,9 +182,9 @@ const currentYear = new Date().getUTCFullYear();
     data-document-name={displayName}
   >
     <nav class="document-toolbar" aria-label="Document actions">
-      <a href={withBase(documentsRoute.path)}>← All documents</a>
+      <a href={sitePath(documentsRoute.path)}>← All documents</a>
       <span>{documentLabel} · A4 · {document.pageCount} pages</span>
-      <a class="document-toolbar__download" href={withBase(pdfPath)} download>
+      <a class="document-toolbar__download" href={sitePath(pdfPath)} download>
         Download PDF
       </a>
     </nav>
@@ -218,13 +214,20 @@ const currentYear = new Date().getUTCFullYear();
                   <address class="identity-header__contact">
                     <span>{identity.location}</span>
                     <a href={`mailto:${identity.email}`}>{identity.email}</a>
-                    {identity.links
-                      .filter((link) =>
-                        ["linkedin", "github"].includes(link.id),
-                      )
-                      .map((link) => (
-                        <a href={link.url}>{link.label}</a>
-                      ))}
+                    <span class="identity-header__links">
+                      <a
+                        href={portfolioUrl(isPrimaryName ? "" : "bongo-kosa/")}
+                      >
+                        Portfolio
+                      </a>
+                      {identity.links
+                        .filter((link) =>
+                          ["linkedin", "github"].includes(link.id),
+                        )
+                        .map((link) => (
+                          <a href={link.url}>{link.label}</a>
+                        ))}
+                    </span>
                   </address>
                 </header>
               ) : (
@@ -245,6 +248,9 @@ const currentYear = new Date().getUTCFullYear();
               <div class="document-sections">
                 {page.sections.map((section, sectionIndex) => {
                   const items = getItems(section);
+                  const sectionNumber =
+                    sectionIndex +
+                    (page.sections[0]?.kind === "identity" ? 0 : 1);
                   return (
                     <section
                       class:list={[
@@ -257,7 +263,7 @@ const currentYear = new Date().getUTCFullYear();
                       {section.kind !== "identity" && (
                         <header class="document-section__header">
                           <span aria-hidden="true">
-                            {String(sectionIndex + 1).padStart(2, "0")}
+                            {String(sectionNumber).padStart(2, "0")}
                           </span>
                           <h2>{section.label}</h2>
                         </header>
@@ -356,7 +362,11 @@ const currentYear = new Date().getUTCFullYear();
                                 <header class="record__heading">
                                   <div>
                                     <h3>
-                                      <a href={withBase(`work/${item.slug}/`)}>
+                                      <a
+                                        href={portfolioUrl(
+                                          `work/${item.slug}/`,
+                                        )}
+                                      >
                                         {item.title}
                                       </a>
                                     </h3>
@@ -364,9 +374,13 @@ const currentYear = new Date().getUTCFullYear();
                                   </div>
                                 </header>
                                 <p class="record__summary">{item.summary}</p>
-                                {document.id === "cv" && item.outcome && (
-                                  <p class="record__summary">{item.outcome}</p>
-                                )}
+                                {(document.id === "cv" ||
+                                  item.id === "omnimind") &&
+                                  item.outcome && (
+                                    <p class="record__summary">
+                                      {item.outcome}
+                                    </p>
+                                  )}
                                 <p class="record__tools">
                                   {item.technologies.join(" · ")}
                                 </p>
@@ -381,7 +395,9 @@ const currentYear = new Date().getUTCFullYear();
                           {items.filter(isResearch).map((item) => (
                             <article class="record" data-record-id={item.id}>
                               <h3>
-                                <a href={withBase("research/")}>{item.title}</a>
+                                <a href={portfolioUrl("research/")}>
+                                  {item.title}
+                                </a>
                               </h3>
                               <p class="record__summary">
                                 {item.role}. {item.statusLabel}. {item.summary}
@@ -580,7 +596,7 @@ const currentYear = new Date().getUTCFullYear();
   .identity-header {
     display: grid;
     padding: 0 0 5mm;
-    grid-template-columns: minmax(0, 1fr) 50mm;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 7mm;
     border-bottom: 0.35mm solid var(--doc-indigo);
   }
@@ -620,10 +636,17 @@ const currentYear = new Date().getUTCFullYear();
     justify-items: end;
     gap: 1.2mm;
     color: var(--doc-soft);
-    font-size: 7.4pt;
+    font-size: 9pt;
     font-style: normal;
     line-height: 1.25;
     text-align: right;
+  }
+
+  .identity-header__links {
+    display: flex;
+    gap: 3mm;
+    color: var(--doc-indigo);
+    font-weight: 600;
   }
 
   .continuation-header {
@@ -720,27 +743,32 @@ const currentYear = new Date().getUTCFullYear();
   .record__summary {
     margin: 0;
     color: var(--doc-soft);
-    font-size: 8.45pt;
+    font-size: 9.5pt;
     line-height: 1.4;
+  }
+
+  .profile-copy p,
+  .record--experience .record__summary,
+  .document-sheet--cv .record--project .record__summary {
+    font-size: 10pt;
   }
 
   .skill-matrix {
     display: grid;
     margin: 0;
-    grid-template-columns: 1fr 1fr;
-    gap: 2.3mm 5mm;
+    gap: 1.8mm;
   }
 
   .skill-matrix > div {
     display: grid;
-    grid-template-columns: 33mm minmax(0, 1fr);
+    grid-template-columns: 38mm minmax(0, 1fr);
     gap: 2mm;
   }
 
   .skill-matrix dt,
   .skill-matrix dd {
     margin: 0;
-    font-size: 7.85pt;
+    font-size: 9.5pt;
     line-height: 1.32;
   }
 
@@ -773,6 +801,11 @@ const currentYear = new Date().getUTCFullYear();
     border-left: 0.35mm solid var(--doc-line);
   }
 
+  .record--experience .record__heading h3,
+  .record--project .record__heading h3 {
+    font-size: 10.5pt;
+  }
+
   .record__heading {
     display: flex;
     align-items: start;
@@ -785,7 +818,7 @@ const currentYear = new Date().getUTCFullYear();
   .credential-record h3 {
     margin: 0;
     color: var(--doc-ink);
-    font-size: 8.8pt;
+    font-size: 9.7pt;
     font-weight: 670;
     line-height: 1.18;
   }
@@ -793,7 +826,7 @@ const currentYear = new Date().getUTCFullYear();
   .record__heading > div > p {
     margin: 0.4mm 0 0;
     color: var(--doc-rust);
-    font-size: 7.7pt;
+    font-size: 8.6pt;
     font-weight: 620;
     line-height: 1.15;
   }
@@ -805,7 +838,7 @@ const currentYear = new Date().getUTCFullYear();
     justify-items: end;
     color: var(--doc-soft);
     font-family: "IBM Plex Mono", monospace;
-    font-size: 6.65pt;
+    font-size: 8.25pt;
     line-height: 1.3;
     text-align: right;
   }
@@ -815,42 +848,32 @@ const currentYear = new Date().getUTCFullYear();
   }
 
   .record ul {
-    display: grid;
     margin: 1.3mm 0 0;
-    padding: 0;
-    gap: 0.7mm;
+    padding-left: 4mm;
     color: var(--doc-ink);
-    font-size: 7.65pt;
+    font-size: 9.5pt;
     line-height: 1.32;
-    list-style: none;
   }
 
-  .record li {
-    position: relative;
-    padding-left: 3mm;
+  .record li + li {
+    margin-top: 0.7mm;
   }
 
-  .record li::before {
-    position: absolute;
-    top: 0.53em;
-    left: 0;
-    width: 1.25mm;
-    height: 0.3mm;
-    background: var(--doc-gold);
-    content: "";
+  .record li::marker {
+    color: var(--doc-rust);
   }
 
   .record__tools {
     margin: 1.3mm 0 0;
     color: var(--doc-indigo);
     font-family: "IBM Plex Mono", monospace;
-    font-size: 6.55pt;
+    font-size: 8pt;
     font-weight: 500;
     line-height: 1.25;
+    text-wrap: pretty;
   }
 
   .project-grid {
-    grid-template-columns: 1fr 1fr;
     gap: 3.7mm 5mm;
   }
 
@@ -910,13 +933,13 @@ const currentYear = new Date().getUTCFullYear();
   .credential-record p {
     margin: 0.35mm 0 0;
     color: var(--doc-soft);
-    font-size: 7.4pt;
+    font-size: 8.3pt;
     line-height: 1.2;
   }
 
   .credential-record__status {
     font-family: "IBM Plex Mono", monospace;
-    font-size: 7pt !important;
+    font-size: 7.6pt !important;
     text-align: left;
   }
 
@@ -932,7 +955,7 @@ const currentYear = new Date().getUTCFullYear();
     border-top: 0.2mm solid var(--doc-line);
     color: var(--doc-soft);
     font-family: "IBM Plex Mono", monospace;
-    font-size: 5.7pt;
+    font-size: 7pt;
     line-height: 1;
   }
 
@@ -940,28 +963,12 @@ const currentYear = new Date().getUTCFullYear();
     margin: 0;
   }
 
-  .document-sheet[data-page-number="2"] .document-sections {
-    gap: 5.6mm;
+  .document-sheet--resume .project-grid {
+    gap: 2mm;
   }
 
-  .document-sheet[data-page-number="2"] .document-section__header {
-    margin-bottom: 3.4mm;
-  }
-
-  .document-sheet[data-page-number="2"] .record-list {
-    gap: 4.6mm;
-  }
-
-  .document-sheet[data-page-number="2"] .project-grid {
-    gap: 4.8mm 5mm;
-  }
-
-  .document-sheet[data-page-number="2"] .record--project {
-    padding-top: 3.6mm;
-  }
-
-  .document-sheet[data-page-number="2"] .record__summary {
-    line-height: 1.46;
+  .document-sheet--resume .record--project {
+    padding-top: 2mm;
   }
 
   .document-sheet--resume[data-page-number="2"] .record--education {
@@ -970,10 +977,6 @@ const currentYear = new Date().getUTCFullYear();
 
   .document-sheet--resume[data-page-number="2"] .credential-record {
     min-height: 12.2mm;
-  }
-
-  .document-sheet--cv .project-grid {
-    grid-template-columns: 1fr;
   }
 
   @media screen and (max-width: 900px) {

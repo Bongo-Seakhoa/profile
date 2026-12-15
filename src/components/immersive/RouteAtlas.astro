@@ -1,0 +1,389 @@
+---
+import atlas from "./atlas.webp";
+const route = [
+  [13, 34, "Threshold Dunes", "Waystation", "Plan your route"],
+  [38, 42, "Stone Pass", "Context Chamber", "Test access to project records"],
+  [63, 34, "Garden of Origins", "Memory Court", "Training and mentoring"],
+  [
+    87,
+    40,
+    "Archive of Echoes",
+    "Project archive",
+    "Explore projects and evidence",
+  ],
+  [87, 74, "Forge of Resolve", "Foundry floor", "Evaluate a release"],
+  [61, 70, "Bazaar of Skill", "Market Court", "Trace a data pipeline"],
+  [
+    36,
+    77,
+    "Observatory of Horizons",
+    "Charting chamber",
+    "Research and validation",
+  ],
+  [13, 71, "Oasis of Audience", "Hiring pavilion", "Contact and documents"],
+] as const;
+---
+
+<dialog
+  id="route-atlas"
+  class="explore-dialog map-dialog"
+  data-map-dialog
+  aria-labelledby="map-dialog-title"
+>
+  <div class="explore-dialog__frame atlas-frame">
+    <header>
+      <div>
+        <p class="dialog-kicker">Travel journal &nbsp; / &nbsp; 01–08</p><h2
+          id="map-dialog-title"
+        >
+          Atlas of Anzania
+        </h2>
+      </div>
+      <p class="atlas-instruction">
+        Choose a landmark to travel there.<br />Enter its doors to explore the
+        room.
+      </p>
+      <button
+        class="dialog-close"
+        type="button"
+        data-close-dialog
+        aria-label="Close atlas">×</button
+      >
+    </header>
+    <div class="atlas-land">
+      <img
+        src={atlas.src}
+        width={atlas.width}
+        height={atlas.height}
+        loading="lazy"
+        decoding="async"
+        alt="The route runs east through the dunes and gardens to the Archive, then west from the Forge to the oasis."
+      />
+      <svg viewBox="0 0 1000 562" aria-hidden="true">
+        <defs
+          ><path
+            id="atlas-trail"
+            d="M130 191 Q144 283 245 254 T380 236 Q443 279 512 236 T630 191 Q737 151 770 217 T870 225 Q952 273 944 347 T870 416 Q816 468 743 411 T610 393 Q527 350 470 423 T360 433 Q304 372 248 424 T130 399"
+          ></path></defs
+        >
+        <use href="#atlas-trail" stroke="#29160899" stroke-width="4"></use>
+        <use
+          href="#atlas-trail"
+          stroke="#fff1b1"
+          stroke-width="2.2"
+          stroke-dasharray="4 7"></use>
+      </svg>
+      <ol data-map-location-list aria-label="Eight destinations">
+        {
+          route.map(([x, y, name, room, topic], i) => (
+            <li style={`--x:${x}%;--y:${y}%`}>
+              <button
+                type="button"
+                data-map-location-index={i}
+                data-visited="false"
+              >
+                <>
+                  <b>0{i + 1}</b>
+                  <span>
+                    <>
+                      <strong>{name}</strong>
+                      <small>{room}</small>
+                    </>
+                  </span>
+                </>
+                <em>{topic}</em>
+              </button>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    <footer>
+      <span><i></i> You are here</span><span><i></i> Visited</span><span
+        ><i></i> Ahead</span
+      ><span data-atlas-progress></span>
+    </footer>
+  </div>
+</dialog>
+<style is:global>
+  .experience .map-dialog {
+    width: min(95vw, calc((95dvh - 158px) * 1.7778), 1900px);
+    max-width: 96vw;
+    max-height: 96dvh;
+    padding: 0;
+    border: 1px solid #aa8555;
+    border-radius: 12px;
+    background: #19150f;
+    color: #fff4db;
+  }
+  .experience .map-dialog .atlas-frame {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: none;
+    max-height: 95dvh;
+    overflow: auto;
+    background: #18150f;
+  }
+  .atlas-frame header,
+  .atlas-frame footer {
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 2.2vw, 40px);
+    padding: 14px 26px;
+  }
+  .experience .map-dialog .atlas-frame h2 {
+    font:
+      400 clamp(26px, 2.4vw, 48px)/1.07 "Source Serif 4 Variable",
+      Georgia,
+      serif;
+    letter-spacing: -0.03em;
+    margin: 4px 0 0;
+  }
+  .experience .atlas-frame header p {
+    margin: 0;
+  }
+  .atlas-instruction {
+    margin-left: auto !important;
+    color: #e3d8c9;
+    font-size: 14px;
+    line-height: 1.55;
+    text-align: right;
+  }
+  .atlas-frame footer {
+    font-size: 13px;
+    color: #e5d6bc;
+  }
+  .atlas-frame footer span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .atlas-frame footer span:last-child {
+    margin-left: auto;
+    color: #ffdf99;
+  }
+  .atlas-frame footer i {
+    width: 11px;
+    height: 11px;
+    border: 1px solid #ffda95;
+    border-radius: 50%;
+  }
+  .atlas-frame footer span:first-child i {
+    background: #ffdf91;
+    box-shadow: 0 0 11px #ffd37685;
+  }
+  .atlas-frame footer span:nth-child(2) i {
+    background: #416660;
+    border-color: #abefcf;
+  }
+  .atlas-land {
+    position: relative;
+    isolation: isolate;
+    border-block: 1px solid #976d35;
+    background: #3e2e1d;
+  }
+  .atlas-land img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: brightness(0.85) saturate(0.88);
+  }
+  .atlas-land svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke-linecap: round;
+    pointer-events: none;
+  }
+  .atlas-land ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .atlas-land li {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    translate: -50% -17px;
+  }
+  .atlas-land li:is(:focus-within, :hover) {
+    z-index: 2;
+  }
+  .atlas-land button {
+    font: inherit;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    position: relative;
+    padding: 0;
+    gap: 5px;
+    color: #fff4df;
+    cursor: pointer;
+    background: none;
+    border: none;
+  }
+  .atlas-land button b {
+    display: grid;
+    place-items: center;
+    position: relative;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    border: 1px solid #ffd488;
+    background: #201910;
+    color: #ffe1a3;
+    font: 600 14px/1 system-ui;
+    box-shadow:
+      0 0 0 3px #241308a8,
+      0 6px 12px #08050199;
+  }
+  .atlas-land button span {
+    display: grid;
+    gap: 2px;
+    white-space: nowrap;
+    line-height: 1.2;
+    background: #160f09ed;
+    text-align: center;
+    padding: 7px 13px 8px;
+    box-shadow: 0 5px 16px #21190bd9;
+    border: 1px solid #efcc9175;
+    border-radius: 5px;
+  }
+  .atlas-land strong {
+    font:
+      500 clamp(14px, 1.12vw, 22px)/1.18 "Source Serif 4 Variable",
+      Georgia,
+      serif;
+  }
+  .atlas-land small {
+    font-size: clamp(11px, 0.82vw, 15px);
+    color: #e2c89f;
+  }
+  .atlas-land em {
+    display: none;
+    background: #171410;
+    color: #ffdd9c;
+    border: 1px solid #b39260;
+    position: absolute;
+    bottom: calc(100% + 10px);
+    font: 500 14px/1.35 system-ui;
+    padding: 7px 10px;
+    border-radius: 5px;
+    min-width: 166px;
+  }
+  .atlas-land button:is(:hover, :focus-visible) em {
+    display: block;
+  }
+  .atlas-land button[data-visited="true"] b {
+    color: #ddffe9;
+    background: #29544b;
+    border-color: #abefcf;
+  }
+  .atlas-land button:is([aria-current], :hover, :focus-visible) :is(b, span) {
+    background: #ffdfa0;
+    color: #201507;
+    border-color: #fff1b6;
+  }
+  .atlas-land button:is([aria-current], :hover, :focus-visible) small {
+    color: #58340d;
+  }
+  .atlas-land [aria-current] b:after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border: 1px solid #ffecad;
+    border-radius: 50%;
+    box-shadow: 0 0 18px 4px #ffcf65b8;
+  }
+  @media (min-width: 981px) and (max-height: 794px) {
+    .experience .map-dialog {
+      width: min(95vw, calc((95dvh - 123px) * 1.7778));
+    }
+    .atlas-frame header,
+    .atlas-frame footer {
+      padding: 9px 18px;
+    }
+    .atlas-frame header .dialog-kicker {
+      display: none;
+    }
+    .atlas-land button span {
+      padding: 5px 8px;
+    }
+    .atlas-land strong {
+      font-size: 14px;
+    }
+  }
+  @media (max-width: 980px), (max-height: 675px) {
+    .experience .map-dialog {
+      width: 94vw;
+    }
+    .atlas-land ol {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+      padding: 12px;
+      background: #1a160f;
+    }
+    .atlas-land li {
+      position: static;
+      translate: none;
+    }
+    .atlas-land svg,
+    .atlas-land em,
+    .atlas-instruction,
+    .atlas-land button:is(:hover, :focus-visible) em {
+      display: none;
+    }
+    .atlas-land button {
+      width: 100%;
+      height: 100%;
+      flex-direction: row;
+      text-align: left;
+      background: #241c13;
+      border-radius: 5px;
+      padding: 6px;
+      gap: 4px;
+    }
+    .atlas-land button b {
+      width: 27px;
+      height: 27px;
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+    .atlas-land button span {
+      box-shadow: none;
+      white-space: normal;
+      text-align: left;
+      padding: 5px;
+      min-height: 54px;
+      align-content: center;
+      border-color: transparent;
+      background: none;
+      flex: 1;
+    }
+    .atlas-land button[aria-current] b:after {
+      inset: -3px;
+    }
+    .atlas-frame header,
+    .atlas-frame footer {
+      padding: 12px;
+      gap: 10px;
+      justify-content: space-between;
+    }
+    .atlas-frame footer {
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .atlas-frame footer span:last-child {
+      margin: 0;
+    }
+  }
+  @media (max-width: 545px) {
+    .atlas-land ol {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

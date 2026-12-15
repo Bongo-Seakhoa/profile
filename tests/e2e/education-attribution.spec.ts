@@ -22,7 +22,14 @@ test("education correction is consistent across profile and document surfaces", 
     await expect(
       page.locator('[data-record-id="north-west-university-bsc"]'),
     ).toHaveCount(0);
-    if (route === "bongo-kosa/") {
+    if (route === "") {
+      await expect(page.locator("#home-title")).toHaveAccessibleName(
+        "Bongo Seakhoa",
+      );
+      await expect(
+        page.locator('a[href="/profile/education/"]').first(),
+      ).toHaveCount(1);
+    } else if (route === "bongo-kosa/") {
       await expect(
         page.getByRole("heading", { level: 1, name: "Bongo Kosa" }),
       ).toBeVisible();

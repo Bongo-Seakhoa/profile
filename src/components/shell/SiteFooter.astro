@@ -20,8 +20,6 @@ export interface Props {
   navigation: FooterNavigationItem[];
   links: FooterLink[];
   lastReviewed: string;
-  showExploreAnzania?: boolean;
-  exploreAnzaniaPath?: string;
 }
 
 const {
@@ -31,8 +29,6 @@ const {
   navigation,
   links,
   lastReviewed,
-  showExploreAnzania = false,
-  exploreAnzaniaPath = "explore/",
 } = Astro.props;
 
 const year = new Date().getUTCFullYear();
@@ -54,7 +50,6 @@ function resolveHref(href: string): string {
 
 <footer class="site-footer">
   <Container size="wide">
-    <div class="site-footer__rule" aria-hidden="true"></div>
     <div class="site-footer__grid">
       <section class="site-footer__identity" aria-labelledby="footer-identity">
         <h2 id="footer-identity">{primaryName}</h2>
@@ -90,19 +85,12 @@ function resolveHref(href: string): string {
               </li>
             ))
           }
-          {
-            showExploreAnzania && (
-              <li>
-                <a href={sitePath(exploreAnzaniaPath)}>Explore Anzania</a>
-              </li>
-            )
-          }
         </ul>
       </section>
     </div>
 
     <div class="site-footer__meta">
-      <p>© {year} {primaryName}. Static View.</p>
+      <p>© {year} {primaryName}</p>
       <p>
         Portfolio updated{" "}
         <time datetime={lastReviewed}>{reviewedLabel}</time>.

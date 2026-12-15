@@ -15,6 +15,8 @@ const approvedStaticRuntime = "assets/static/static-runtime.js";
 const approvedImmersiveRuntimes = new Set([
   "assets/immersive/anzania-explorer.js",
   "assets/immersive/anzania-scene-effects.js",
+  "assets/immersive/ink/crossing.js",
+  "assets/immersive/ink/companion.js",
 ]);
 
 const limits = {

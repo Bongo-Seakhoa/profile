@@ -2,37 +2,24 @@
 import ContentStyles from "../../components/content/ContentStyles.astro";
 import MethodologyCard from "../../components/content/MethodologyCard.astro";
 import ProjectCard from "../../components/content/ProjectCard.astro";
-import AnzaniaPlate from "../../components/media/AnzaniaPlate.astro";
+import { workExamples } from "../../components/content/work/projects";
 import Container from "../../components/primitives/Container.astro";
-import PageMasthead from "../../components/primitives/PageMasthead.astro";
-import SectionIntro from "../../components/primitives/SectionIntro.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { loadProfileContent } from "../../lib/content/load-content";
+import "../../components/content/work/work.css";
 
 const content = await loadProfileContent();
 const route = content.routes.find((entry) => entry.id === "work");
 const settings = content.siteSettings[0];
-
 if (!route || !settings) throw new Error("Work route content is missing.");
 
-const sortedProjects = [...content.projects].sort((left, right) => {
-  if (left.featured !== right.featured) return left.featured ? -1 : 1;
-  return (
-    (left.featuredOrder ?? Number.MAX_SAFE_INTEGER) -
-    (right.featuredOrder ?? Number.MAX_SAFE_INTEGER)
-  );
+const featured = Object.entries(workExamples).map(([id, example]) => {
+  const project = content.projects.find((p) => p.id === id);
+  if (!project) throw new Error("Missing project " + id);
+  return { example, project };
 });
-const [leadProject, ...supportingProjects] = sortedProjects;
-const selectedProjects = supportingProjects.filter(
-  (project) =>
-    project.featured ||
-    (project.status === "public" && project.caseStudyDepth === "full"),
-);
-const archiveProjects = supportingProjects.filter(
-  (project) => !selectedProjects.includes(project),
-);
-const methodologies = [...content.methodologies].sort((left, right) =>
-  left.title.localeCompare(right.title, "en"),
+const archive = content.projects.filter(
+  (project) => !Object.hasOwn(workExamples, project.id),
 );
 ---
 
@@ -44,306 +31,192 @@ const methodologies = [...content.methodologies].sort((left, right) =>
   updatedDate={settings.lastReviewed}
 >
   <ContentStyles />
-  <PageMasthead
-    slot="masthead"
-    eyebrow="Selected engineering work"
-    title={route.title}
-    lede="Flagship AI systems, applied technical projects and a documented delivery methodology, with direct links to code and context."
-  />
-
-  <section
-    class="page-section work-lead-section"
-    aria-labelledby="lead-work-title"
-    data-section-label="Flagship system"
-  >
-    <div class="work-lead-section__atmosphere" aria-hidden="true">
-      <AnzaniaPlate
-        id="archive-echoes-outer"
-        use="work-evidence"
-        decorative
-        loading="eager"
-        sizes="(min-width: 80rem) 72vw, 120vw"
-      />
-    </div>
-
-    <Container>
-      <SectionIntro
-        id="lead-work-title"
-        eyebrow="Flagship system"
-        title="MetaPOS Mind: AI interaction grounded in governed context"
-        description="MetaPOS Mind leads the portfolio because it brings together AI system design, data engineering and operational governance."
-      />
-
-      <div class="work-lead">
-        {leadProject && <ProjectCard project={leadProject} variant="lead" />}
-
-        <aside
-          class="work-protocol"
-          data-signal-card
-          aria-labelledby="work-protocol-title"
-        >
-          <div class="work-protocol__header">
-            <div>
-              <p>Portfolio at a glance</p>
-              <h2 id="work-protocol-title">What Bongo brings</h2>
-            </div>
-            <svg class="signal-glyph" viewBox="0 0 64 64" aria-hidden="true">
-              <circle cx="32" cy="32" r="23"></circle>
-              <path d="M32 9v46M9 32h46M16 16l32 32M48 16 16 48"></path>
-              <circle class="signal-glyph__node" cx="32" cy="32" r="2.7"
-              ></circle>
-            </svg>
-          </div>
-
-          <dl>
-            <div>
-              <dt>Flagship</dt>
-              <dd>MetaPOS Mind, a governed AI context system.</dd>
-            </div>
-            <div>
-              <dt>Strengths</dt>
-              <dd>AI systems, data engineering and analytics.</dd>
-            </div>
-            <div>
-              <dt>Delivery</dt>
-              <dd>Python, SQL, cloud platforms, MCP and applied models.</dd>
-            </div>
-            <div>
-              <dt>Approach</dt>
-              <dd>
-                Human ownership, careful validation and clear communication.
-              </dd>
-            </div>
-          </dl>
-        </aside>
-      </div>
-    </Container>
-  </section>
-
-  <section
-    class="page-section page-section--surface"
-    aria-labelledby="selected-work-title"
-    data-section-label="Selected records"
-  >
-    <Container>
-      <SectionIntro
-        id="selected-work-title"
-        eyebrow="Selected records"
-        title="Applied AI and data work"
-        description="Public repositories show the code behind selected projects; professional work is summarized with client confidentiality intact."
-      />
-      <div
-        class="project-archive-grid work-record-grid work-record-grid--three-column"
-      >
-        {
-          selectedProjects.map((project) => (
-            <ProjectCard project={project} variant="standard" />
-          ))
-        }
-      </div>
-    </Container>
-  </section>
-
-  {
-    methodologies.length > 0 && (
+  <Container>
+    <div class="work-view">
       <section
-        class="page-section"
-        aria-labelledby="methodology-title"
-        data-section-label="Delivery methodology"
+        class="work-selector"
+        aria-label="Applied AI and data work"
+        data-work-group="0"
       >
-        <Container>
-          <SectionIntro
-            id="methodology-title"
-            eyebrow="Delivery methodology"
-            title="How human ownership stays central in AI-assisted delivery"
-            description="A transparent method for combining human direction with AI implementation, independent verification, durable handoffs and repeatable quality gates."
-          />
-          <div class="project-archive-grid work-record-grid">
-            {methodologies.map((methodology) => (
+        <div>
+          <b class="rubric">Engineering portfolio</b>
+          <h1>Selected work<span aria-hidden="true">.</span></h1>
+          <div
+            class="work-index"
+            data-work-only
+            role="group"
+            aria-label="Select a project"
+          >
+            {
+              featured.map(({ example }, i) => (
+                <button
+                  type="button"
+                  data-work-select={String(i)}
+                  aria-controls={example.anchor + "-panel"}
+                >
+                  <small>0{i + 1}</small>
+                  <span>
+                    <>
+                      <b>{example.title}</b>
+                      <span>{example.type}</span>
+                    </>
+                  </span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              ))
+            }
+          </div>
+          <a class="work-archive-link" href="#archive"
+            >Earlier projects ({archive.length}) ↓</a
+          >
+        </div>
+        <div aria-live="polite">
+          {
+            featured.map(({ project, example }, i) => (
+              <div
+                data-work-show={String(i)}
+                data-work-reveal
+                id={example.anchor + "-panel"}
+              >
+                <ProjectCard project={project} variant="sample" />
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section
+        class="work-archive"
+        id="archive"
+        aria-labelledby="archive-title"
+      >
+        <b class="rubric">Project archive</b>
+        <h2 id="archive-title">Earlier projects</h2>
+        <p>
+          Follow the inputs, method and results behind the coursework,
+          prototypes and earlier systems.
+        </p>
+        <div class="archive-grid">
+          {
+            archive.map((project) => (
+              <ProjectCard project={project} variant="archive" />
+            ))
+          }
+        </div>
+      </section>
+      {
+        content.methodologies.length > 0 && (
+          <section class="work-archive" aria-labelledby="methodology-title">
+            <b class="rubric">Delivery methodology</b>
+            <h2 id="methodology-title">How I review AI-assisted work</h2>
+            {content.methodologies.map((methodology) => (
               <MethodologyCard methodology={methodology} variant="standard" />
             ))}
-          </div>
-        </Container>
-      </section>
-    )
-  }
-
-  <section
-    class="page-section page-section--surface"
-    aria-labelledby="archive-title"
-    data-section-label="Project archive"
-  >
-    <Container>
-      <SectionIntro
-        id="archive-title"
-        eyebrow="Project archive"
-        title="Additional systems and experiments"
-        description="Earlier work across recommendation, APIs, environmental data and algorithmic trading shows technical range."
-      />
-      <div
-        class="project-archive-grid work-record-grid work-record-grid--three-column"
-      >
-        {
-          archiveProjects.map((project) => (
-            <ProjectCard project={project} variant="archive" />
-          ))
-        }
-      </div>
-    </Container>
-  </section>
+          </section>
+        )
+      }
+    </div>
+  </Container>
 </BaseLayout>
-
 <style>
-  .work-lead-section {
-    isolation: isolate;
-    overflow: hidden;
+  .work-selector,
+  .archive-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2rem, 6vw, 7.5rem);
+    align-items: center;
   }
-
-  .work-lead-section::before {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background: linear-gradient(
-      98deg,
-      var(--canvas) 0 42%,
-      rgb(243 234 217 / 82%) 67%,
-      var(--canvas)
-    );
-    content: "";
+  .work-selector {
+    padding-block: clamp(2.5rem, 5vw, 5rem);
   }
-
-  .work-lead-section__atmosphere {
-    position: absolute;
-    z-index: -1;
-    inset-block: 0;
-    inset-inline-end: -8vw;
-    inline-size: min(78rem, 72vw);
-    opacity: 0.2;
-    filter: saturate(0.5) sepia(0.13) contrast(0.96);
-    mask-image: linear-gradient(
-      90deg,
-      transparent,
-      black 30%,
-      black 82%,
-      transparent
-    );
-    pointer-events: none;
+  .work-selector h1 {
+    font-size: clamp(3.2rem, 6vw, 7rem);
+    margin-block: 0.75rem 1.8rem;
+    line-height: 1.04;
   }
-
-  .work-lead-section__atmosphere :global(.anzania-plate),
-  .work-lead-section__atmosphere :global(img) {
+  .work-selector h1 span {
+    color: var(--accent);
+  }
+  .work-index {
+    border-block-start: 1px solid var(--rule);
+  }
+  .work-index button {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
     inline-size: 100%;
-    block-size: 100%;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    padding: 1.1rem 0;
+    color: var(--ink);
+    cursor: pointer;
   }
-
-  .work-lead {
-    display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(19rem, 0.7fr);
-    align-items: stretch;
-    gap: var(--space-5);
+  .work-index small {
+    font: 500 0.84rem var(--mono);
+    color: var(--accent);
   }
-
-  .work-protocol {
-    display: flex;
-    min-inline-size: 0;
-    padding: clamp(1.4rem, 3vw, 2.2rem);
-    flex-direction: column;
-    border: 1px solid var(--line-strong);
-    background: rgb(251 245 234 / 84%);
-    box-shadow: 0 1.2rem 3rem rgb(48 32 20 / 8%);
-    backdrop-filter: blur(0.65rem);
+  .work-index b {
+    display: block;
+    font: 530 clamp(1.45rem, 2.1vw, 2.7rem)/1.14 var(--serif);
+    letter-spacing: -0.04em;
   }
-
-  .work-protocol__header {
-    display: flex;
-    align-items: start;
-    justify-content: space-between;
-    gap: 1.4rem;
-    padding-block-end: var(--space-5);
-    border-block-end: 1px solid var(--line);
+  .work-index b + span {
+    display: block;
+    font: 500 0.9rem var(--sans);
+    margin-block-start: 0.25rem;
   }
-
-  .work-protocol__header p {
-    color: var(--rust-strong);
-    font-family: var(--font-mono);
-    font-size: 0.61rem;
-    font-weight: 700;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
+  .work-index button > span:last-child {
+    margin-inline-start: auto;
+    font-size: 1.5rem;
   }
-
-  .work-protocol__header h2 {
-    max-inline-size: 17ch;
-    margin-block-start: 0.3rem;
-    font-size: var(--step-2);
+  .work-index button:is([aria-pressed="true"], :hover) {
+    color: var(--accent);
+    padding-inline: 0.8rem;
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
   }
-
-  .work-protocol dl {
-    display: grid;
-    margin: 0;
+  .work-archive-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-block-start: 1rem;
+    color: var(--accent);
+    font-weight: 680;
   }
-
-  .work-protocol dl > div {
-    display: grid;
-    padding-block: var(--space-4);
-    grid-template-columns: 5.4rem minmax(0, 1fr);
-    gap: var(--space-3);
-    border-block-end: 1px solid var(--line);
+  .work-archive {
+    border-block-start: 1px solid var(--rule);
+    padding-block: 3rem;
   }
-
-  .work-protocol dt {
-    color: var(--ink-soft);
-    font-family: var(--font-mono);
-    font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
+  .work-archive h2 {
+    margin-block: 0.5rem 1rem;
   }
-
-  .work-protocol dd {
-    margin: 0;
-    color: var(--ink-soft);
-    font-size: 0.82rem;
-    font-weight: 600;
-    line-height: 1.46;
+  .work-archive p {
+    margin-block-end: 2rem;
+    color: var(--dust);
   }
-
-  .work-record-grid {
-    align-items: stretch;
-  }
-
-  .work-record-grid--three-column {
+  .archive-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 1rem;
   }
-
   @media (max-width: 66rem) {
-    .work-lead {
-      grid-template-columns: 1fr;
-    }
-
-    .work-protocol {
-      max-inline-size: 46rem;
-    }
-
-    .work-lead-section__atmosphere {
-      inset-inline-end: -26vw;
-      inline-size: 112vw;
-      opacity: 0.15;
-    }
-
-    .work-record-grid--three-column {
+    .archive-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
-
-  @media (max-width: 40rem) {
-    .work-protocol dl > div {
-      grid-template-columns: 1fr;
-      gap: 0.25rem;
+  @media (max-width: 52rem) {
+    .work-selector {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
     }
-
-    .work-record-grid--three-column {
-      grid-template-columns: 1fr;
+    .work-selector h1 {
+      font-size: clamp(2.45rem, 11.8vw, 4rem);
+    }
+  }
+  @media (max-width: 40rem) {
+    .archive-grid {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

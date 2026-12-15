@@ -9,13 +9,12 @@
     "dateStart": "2023-09",
     "dateEnd": null,
     "current": true,
-    "summary": "Builds retail data and governed AI-context systems that improve reliability, operational understanding and decision support within a point-of-sale environment.",
+    "summary": "Builds data pipelines for retail transactions, stock and sales reporting at MetaPOS.",
     "highlights": [
-      "Works with Python, SQL and data modelling to support data pipelines and analytics workflows.",
-      "Improves accuracy and efficiency in transaction, inventory and sales-related data processes.",
-      "Primary developer of MetaPOS Mind, a custom MCP-compatible context and governance layer for authorized employees and AI assistants.",
-      "Built its schema-first Python workflows across permission-aware context assembly, work assurance, multi-user handoffs, project reconciliation, read-only dashboards and deterministic validation.",
-      "Collaborates across functions to connect product, business, delivery and data context while preserving client-confidential boundaries."
+      "Primary developer of MetaPOS Mind, which checks access permissions before sharing company records with AI assistants.",
+      "Uses Python and SQL to model retail data and check the accuracy of transaction, inventory and sales reports.",
+      "Built Python workflows to validate records, track handoffs and flag conflicting changes.",
+      "Developed read-only dashboards and an MCP-compatible interface for authorised users."
     ],
     "tools": [
       "Python",
@@ -33,7 +32,7 @@
     "featured": true,
     "featuredOrder": 1,
     "public": true,
-    "lastReviewed": "2026-08-10"
+    "lastReviewed": "2026-12-15"
   },
   {
     "id": "blossom-superagent-mentor",

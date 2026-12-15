@@ -29,6 +29,10 @@ interface LocationRecord {
 }
 
 interface GuideRecord {
+  readonly ink: {
+    readonly sheet: string;
+    readonly frames: readonly (readonly number[])[];
+  };
   readonly id: string;
   readonly name: string;
   readonly presentation: "Masculine" | "Feminine" | "Neutral";
@@ -229,6 +233,39 @@ describe("production multi-pose companion roster", () => {
     ).toBe(true);
   });
 
+  it("registers contact and gesture points inside each guide's own three-column ink atlas", async () => {
+    const { guides } = await parseManifest();
+    expect(new Set(guides.map((g) => g.ink.sheet)).size).toBe(guides.length);
+    for (const {
+      ink: { sheet, frames },
+      name,
+    } of guides) {
+      const dedicated = ["Hana", "Mateo"].includes(name);
+      expect(frames.length).toBe(
+        dedicated ? 6 : ["Amani", "Sol"].includes(name) ? 12 : 9,
+      );
+      const { width, height, hasAlpha } = await sharp(
+        resolveManifestAsset(sheet),
+      ).metadata();
+      expect(hasAlpha).toBe(true);
+      const cell = (width ?? 0) / 3;
+      expect(cell).toBeGreaterThan(240);
+      expect(height).toBe((cell * frames.length) / 3);
+      frames.forEach((frame, index) => {
+        const [x = 0, y = 0, standing = 0] = frame;
+        expect(Math.min(x, y, standing)).toBeGreaterThan(0);
+        expect(Math.max(x, y, standing)).toBeLessThan(cell);
+        if (dedicated || index >= 7 || index === 1) {
+          expect(frame).toHaveLength(7);
+          for (let offset = 3; offset < 7; offset++) {
+            const coord = (offset % 2 ? x : y) + (frame[offset] ?? NaN);
+            expect(coord).toBeGreaterThanOrEqual(0);
+            expect(coord).toBeLessThan(cell);
+          }
+        }
+      });
+    }
+  });
   it("ships four transparent 2:3 WebP poses and an idle fallback for every guide", async () => {
     const manifest = await parseManifest();
     const poseNames = ["idle", "present", "travel", "lookback"] as const;
@@ -279,11 +316,15 @@ describe("production multi-pose companion roster", () => {
 
 describe("responsive framing and interaction runtime", () => {
   it("implements safe-zone framing and scene-first traversal effects without OTS framing", async () => {
-    const [runtime, sceneEffects, baseCss, v2Css] = await Promise.all([
+    const [runtime, sceneEffects, baseCss, v2Css, atlas] = await Promise.all([
       readFile(runtimePath, "utf8"),
       readFile(sceneEffectsPath, "utf8"),
       readFile(baseCssPath, "utf8"),
       readFile(v2CssPath, "utf8"),
+      readFile(
+        resolve(repositoryRoot, "src/components/immersive/RouteAtlas.astro"),
+        "utf8",
+      ),
     ]);
 
     expect(runtime).toContain("calculateFraming");
@@ -291,7 +332,8 @@ describe("responsive framing and interaction runtime", () => {
     expect(runtime).toContain("intersectionArea");
     expect(runtime).toContain("ResizeObserver");
     expect(runtime).toContain("state.isTraversing");
-    expect(runtime).toContain("targetRatio");
+    expect(runtime).toContain("guideTerrain");
+    expect(runtime).toContain("paintCrossing");
     expect(runtime).toContain("renderDeepDive");
     expect(runtime).toContain("selectPower");
     expect(runtime).toContain("stageSceneTransition");
@@ -316,7 +358,7 @@ describe("responsive framing and interaction runtime", () => {
     expect(runtime).toContain("button.dataset.visited");
     expect(runtime).toContain("state.visited.has(mapLocation.id)");
     expect(runtime).not.toContain("atlasCoordinates");
-    expect(runtime).toContain("const avatarAspect = 640 / 960");
+    expect(runtime).toContain("w = (height * 2) / 3");
     expect(runtime).not.toMatch(/over-the-shoulder|\bOTS\b/i);
 
     expect(baseCss).toContain("--avatar-height");
@@ -343,7 +385,9 @@ describe("responsive framing and interaction runtime", () => {
     expect(v2Css).not.toContain("ability-solar-world-bloom");
     expect(v2Css).toContain(".ability-dock");
     expect(v2Css).toContain(".chapter-panel__inside");
-    expect(v2Css).toContain('button[data-visited="true"]');
+    expect(atlas).toContain('button[data-visited="true"]');
+    expect(atlas).toContain("data-map-location-index");
+    expect(atlas).toContain("data-atlas-progress");
 
     expect(sceneEffects).toContain('canvas.getContext("webgl"');
     expect(sceneEffects).toContain("vec3 dune_surf");

@@ -1,12 +1,7 @@
 ---
-import CapabilityRecord from "../components/content/CapabilityRecord.astro";
-import ContentStyles from "../components/content/ContentStyles.astro";
-import ExperienceRecord from "../components/content/ExperienceRecord.astro";
-import ProjectCard from "../components/content/ProjectCard.astro";
-import AnzaniaPlate from "../components/media/AnzaniaPlate.astro";
-import ActionLink from "../components/primitives/ActionLink.astro";
+import RequestPath from "../components/content/work/RequestPath.astro";
 import Container from "../components/primitives/Container.astro";
-import SectionIntro from "../components/primitives/SectionIntro.astro";
+import PortfolioIcon from "../components/primitives/PortfolioIcon.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { loadProfileContent } from "../lib/content/load-content";
 import { sitePath } from "../lib/urls";
@@ -14,38 +9,26 @@ import { sitePath } from "../lib/urls";
 const content = await loadProfileContent();
 const identity = content.identity[0];
 const route = content.routes.find((entry) => entry.id === "home");
-
 if (!identity || !route) {
   throw new Error("Homepage identity or route content is missing.");
 }
-
-const featuredProjects = content.projects
-  .filter((project) => project.featured)
-  .sort(
-    (left, right) =>
-      (left.featuredOrder ?? Number.MAX_SAFE_INTEGER) -
-      (right.featuredOrder ?? Number.MAX_SAFE_INTEGER),
+const [firstName, ...familyName] = identity.primaryName.split(" ");
+const selectedWork = [
+  "metapos-app-data-management",
+  "best-eleven",
+  "omnimind",
+  "fxpm-validation-system",
+].map((id) => {
+  const project = content.projects.find(
+    (item) => item.id === id && item.public,
   );
-const leadProject = featuredProjects[0];
-const supportingProjects = featuredProjects.filter(
-  (project) => project.id !== leadProject?.id,
-);
-const featuredExperience = content.experience
-  .filter((experience) => experience.featured)
-  .sort(
-    (left, right) =>
-      (left.featuredOrder ?? Number.MAX_SAFE_INTEGER) -
-      (right.featuredOrder ?? Number.MAX_SAFE_INTEGER),
-  );
-const activeCloudCredentials = content.credentials.filter(
-  (credential) =>
-    credential.category === "current-cloud" && credential.status === "active",
-);
-const acceptedPaper = content.research[0]!;
-const latestCredential = content.credentials.find(
-  (entry) => entry.id === "google-project-management",
-)!;
-const linkedin = identity.links.find((link) => link.id === "linkedin");
+  if (!project) throw new Error(`Missing public project: ${id}`);
+  return {
+    title: id === "fxpm-validation-system" ? "FXPM" : project.title,
+    href: sitePath(`work/${project.slug}/`),
+  };
+});
+const metapos = selectedWork[0]!;
 ---
 
 <BaseLayout
@@ -55,1024 +38,337 @@ const linkedin = identity.links.find((link) => link.id === "linkedin");
   activeRouteId={route.id}
   updatedDate={identity.lastReviewed}
 >
-  <ContentStyles />
-
-  <section
-    class="home-hero"
-    aria-labelledby="home-title"
-    data-section-label="Profile signal"
-  >
-    <Container>
-      <div class="home-hero__frame">
-        <div class="home-hero__coordinate-line" aria-hidden="true">
-          <span>FIELD 00</span>
-          <span>PROFESSIONAL PORTFOLIO</span>
-          <span>ACTIVE SIGNAL</span>
-        </div>
-
-        <div class="home-hero__grid">
-          <div class="home-hero__copy">
-            <p class="home-hero__eyebrow">{identity.headline}</p>
-            <h1 id="home-title">{identity.primaryName}</h1>
-            <p class="home-hero__statement">{identity.valueStatement}</p>
-
-            <div class="home-hero__actions">
-              <ActionLink href="work/metapos-app-data-management/">
-                See MetaPOS Mind
-              </ActionLink>
-              <ActionLink href="documents/" variant="secondary">
-                Resume and CV
-              </ActionLink>
-              <ActionLink href="contact/" variant="secondary"
-                >Contact</ActionLink
-              >
-            </div>
-
-            <p class="home-hero__experience-note">
-              <a href={sitePath("explore/")}>Explore Anzania</a> for a guided journey
-              through the portfolio. At Stone Pass, compare how access shapes an answer
-              in the Context Chamber.
-            </p>
-
-            <dl class="home-hero__meta">
-              <div>
-                <dt>Current focus</dt>
-                <dd>MetaPOS Mind, OmniMind and validation research</dd>
-              </div>
-              <div>
-                <dt>Based in</dt>
-                <dd>{identity.location}</dd>
-              </div>
-            </dl>
-          </div>
-
-          <aside
-            class="home-hero__ledger"
-            data-signal-card
-            aria-labelledby="system-profile-title"
+  <Container size="wide">
+    <section class="home-hero" aria-labelledby="home-title">
+      <div class="bio">
+        <p class="rubric">{identity.headline}</p>
+        <h1 id="home-title">
+          {firstName}
+          <br />{familyName.join(" ")}<span aria-hidden="true">.</span>
+        </h1>
+        <p class="summary">
+          I build retail data pipelines and AI tools that respect access
+          permissions. At MetaPOS, I was the primary developer of <a
+            href={metapos.href}>{metapos.title}</a
+          >.
+        </p>
+        <div class="actions">
+          <a class="explore" href={sitePath("work/")}
+            >Explore my work <PortfolioIcon /></a
           >
-            <div class="home-hero__ledger-heading">
-              <strong>System profile / reviewed record</strong>
-              <span
-                >BS.{identity.lastReviewed.slice(0, 7).replace("-", ".")}</span
-              >
-            </div>
-
-            <svg
-              class="home-hero__signal-graph"
-              viewBox="0 0 520 252"
-              role="img"
-              aria-label="A signal path connecting data, AI, systems and decisions"
-            >
-              <path
-                class="home-hero__signal-grid"
-                d="M30 198h460M30 126h460M30 54h460"></path>
-              <path
-                class="home-hero__signal-path"
-                d="M30 198C110 198 98 68 190 68s76 104 154 104 78-116 146-116"
-              ></path>
-              <circle cx="30" cy="198" r="7"></circle>
-              <circle cx="190" cy="68" r="7"></circle>
-              <circle cx="344" cy="172" r="7"></circle>
-              <circle cx="490" cy="56" r="7"></circle>
-              <text x="30" y="226">DATA</text>
-              <text x="168" y="42">AI</text>
-              <text x="317" y="203">SYSTEMS</text>
-              <text x="424" y="31">DECISIONS</text>
-              <text class="home-hero__graph-copy" x="30" y="243">
-                SIGNAL / INTERPRETATION / DELIVERY / ACTION
-              </text>
-            </svg>
-
-            <div class="home-hero__ledger-copy">
-              <p class="home-hero__flagship-label">
-                Flagship build / primary developer
-              </p>
-              <h2 id="system-profile-title">
-                MetaPOS Mind gives AI assistants governed context.
-              </h2>
-              <p>
-                A custom Python and MCP-compatible system for permission-aware
-                context, reliable handoffs and traceable next actions.
-              </p>
-              <ul class="home-hero__stack" aria-label="MetaPOS Mind core stack">
-                <li>Python</li>
-                <li>MCP</li>
-                <li>JSON Schema</li>
-                <li>Governed context</li>
-              </ul>
-            </div>
-
-            <dl class="home-hero__console-grid">
-              <div>
-                <dt>PRIMARY</dt>
-                <dd>MetaPOS Mind developer</dd>
-              </div>
-              <div>
-                <dt>03</dt>
-                <dd>AI, FinTech and Data Visualization bootcamp domains</dd>
-              </div>
-              <div>
-                <dt>
-                  {String(activeCloudCredentials.length).padStart(2, "0")}
-                </dt>
-                <dd>Active cloud credentials</dd>
-              </div>
-            </dl>
-          </aside>
-        </div>
-
-        <div class="home-hero__rune" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </div>
-      </div>
-    </Container>
-  </section>
-
-  <section
-    class="proof-section"
-    aria-label="Professional overview"
-    data-section-label="Portfolio overview"
-  >
-    <Container>
-      <div class="evidence-band">
-        <div class="evidence-band__item">
-          <span class="evidence-band__index">01 / CURRENT</span>
-          <p>MetaPOS Mind and retail data systems at MetaPOS</p>
-        </div>
-        <div class="evidence-band__item">
-          <span class="evidence-band__index">02 / RANGE</span>
-          <p>AI systems, data engineering, analytics and applied models</p>
-        </div>
-        <div class="evidence-band__item">
-          <span class="evidence-band__index">03 / AI LEARNING</span>
-          <p>
-            Explore AI, IBM Advanced Data Science and current Engineering
-            Management study
-          </p>
-        </div>
-        <div class="evidence-band__item">
-          <span class="evidence-band__index">04 / LEARNING</span>
-          <p>
-            {activeCloudCredentials.length} current Google Cloud credentials, active
-            through 2027
-          </p>
-        </div>
-      </div>
-    </Container>
-  </section>
-
-  <section
-    class="page-section home-work-signal"
-    aria-labelledby="featured-work-title"
-    data-section-label="Selected work"
-  >
-    <div class="home-work-signal__atmosphere" aria-hidden="true">
-      <AnzaniaPlate
-        id="archive-echoes-outer"
-        use="work-evidence"
-        decorative
-        loading="lazy"
-        sizes="(min-width: 80rem) 72vw, 120vw"
-      />
-    </div>
-    <Container>
-      <SectionIntro
-        id="featured-work-title"
-        eyebrow="Selected work"
-        title="Governed AI and validated decision systems"
-        description="Three current systems, with responsibility, engineering decisions, evidence and limitations made explicit."
-      />
-      <div class="featured-work-grid">
-        {leadProject && <ProjectCard project={leadProject} variant="lead" />}
-        <div class="featured-work-grid__supporting">
-          {
-            supportingProjects.map((project) => (
-              <ProjectCard project={project} variant="standard" />
-            ))
-          }
-        </div>
-      </div>
-      <div class="section-actions">
-        <ActionLink href="work/" variant="secondary">
-          Browse the complete work index
-        </ActionLink>
-      </div>
-    </Container>
-  </section>
-
-  <section
-    class="page-section page-section--muted"
-    aria-labelledby="research-education-title"
-    data-section-label="Accepted research"
-  >
-    <Container>
-      <SectionIntro
-        id="research-education-title"
-        eyebrow="Research and evidence"
-        title="Validation is part of the system"
-      />
-      <div class="home-split-panels">
-        <article data-signal-card>
-          <p class="home-split-panels__label">{acceptedPaper.statusLabel}</p>
-          <h3>{acceptedPaper.title}</h3><p>{acceptedPaper.summary}</p>
-          <a href={sitePath("research/")}>Read the research record</a>
-        </article>
-        <article data-signal-card>
-          <p class="home-split-panels__label">Current investigation</p>
-          <h3>What counts as sufficient evidence?</h3>
-          <p>
-            Selection effects, dependence, transaction costs and changing
-            regimes are part of the question. Implemented controls and
-            historical results are kept separate from claims about live
-            performance.
-          </p>
-          <a href={sitePath("work/fxpm-validation-system/")}
-            >Explore the FXPM case study</a
+          <a href={sitePath("documents/")}
+            >Résumé &amp; CV <PortfolioIcon name="up" size={17} /></a
           >
-        </article>
-      </div>
-    </Container>
-  </section>
-
-  <section
-    class="page-section"
-    aria-labelledby="experience-title"
-    data-section-label="Experience"
-  >
-    <Container>
-      <SectionIntro
-        id="experience-title"
-        eyebrow="Experience"
-        title="Delivery across AI, data and learning"
-        description="A reverse-chronological view of current and previous roles across distributed teams."
-      />
-      <div class="record-stack">
-        {
-          featuredExperience.map((experience) => (
-            <ExperienceRecord experience={experience} compact />
-          ))
-        }
-      </div>
-      <div class="section-actions">
-        <ActionLink href="experience/" variant="secondary">
-          View full experience
-        </ActionLink>
-      </div>
-    </Container>
-  </section>
-
-  <section
-    class="page-section page-section--surface"
-    aria-labelledby="capabilities-title"
-    data-section-label="Capabilities"
-  >
-    <Container>
-      <SectionIntro
-        id="capabilities-title"
-        eyebrow="Capabilities"
-        title="From governed AI context to reliable data delivery"
-        description="Each capability connects a real delivery problem with the systems, analysis and tools used to solve it."
-      />
-      <div class="home-capabilities">
-        {
-          content.capabilities
-            .slice(0, 3)
-            .map((capability, index) => (
-              <CapabilityRecord capability={capability} index={index + 1} />
-            ))
-        }
-      </div>
-      <div class="section-actions">
-        <ActionLink href="capabilities/" variant="quiet">
-          Read the capability detail
-        </ActionLink>
-      </div>
-    </Container>
-  </section>
-
-  <section
-    class="page-section"
-    aria-labelledby="learning-title"
-    data-section-label="Education and credentials"
-  >
-    <Container>
-      <SectionIntro
-        id="learning-title"
-        eyebrow="Education and credentials"
-        title="Education and continuing professional development"
-      />
-      <div class="home-split-panels">
-        <article data-signal-card>
-          <p class="home-split-panels__label">
-            Current study and completed education
-          </p><h3>Engineering Management and data science</h3><p>
-            {
-              content.education
-                .map(
-                  (entry) => entry.qualification + " at " + entry.institution,
-                )
-                .join(". ")
-            }.
-          </p><a href={sitePath("education/")}>View the academic record</a>
-        </article>
-        <article data-signal-card>
-          <p class="home-split-panels__label">
-            {latestCredential.statusLabel}
-          </p><h3>{latestCredential.title}</h3><p>
-            {latestCredential.issuer}. Alongside active Google Cloud
-            credentials, this adds formal project-delivery training to the
-            engineering record.
-          </p><a href={latestCredential.verificationUrl}
-            >Verify the latest certificate</a
-          ><p><a href={sitePath("credentials/")}>Browse all credentials</a></p>
-        </article>
-      </div>
-    </Container>
-  </section>
-
-  <section
-    class="page-section page-section--compact"
-    aria-labelledby="about-preview-title"
-    data-section-label="Working approach"
-  >
-    <Container size="content">
-      <div class="about-preview">
-        <p class="about-preview__label">About</p>
-        <div>
-          <h2 id="about-preview-title">
-            Reliable data work depends on technical care and useful
-            communication.
-          </h2>
-          <p>{identity.summary[0]}</p>
-          <a href={sitePath("about/")}>More about my work and background</a>
         </div>
+        <p class="where">
+          {identity.location}
+          <span aria-hidden="true">·</span> Open to remote work
+        </p>
       </div>
-    </Container>
-  </section>
-
-  <section
-    class="page-section home-contact-section"
-    aria-labelledby="contact-close-title"
-    data-section-label="Contact"
-  >
-    <Container>
-      <div class="contact-panel home-contact-panel">
-        <div class="home-contact-panel__atmosphere" aria-hidden="true">
-          <AnzaniaPlate
-            id="oasis-audience-inner"
-            use="contact-call-to-action"
-            decorative
-            loading="lazy"
-            sizes="(min-width: 60rem) 58vw, 120vw"
-          />
+      <section class="feature" aria-labelledby="system-profile-title">
+        <span class="rubric">Featured project / {metapos.title}</span>
+        <h2 id="system-profile-title">
+          What should an AI assistant be allowed to read?
+        </h2>
+        <RequestPath compact />
+        <div class="answer">
+          <span class="rubric">My role / Primary developer</span>
+          <p>
+            I built the service that checks who is asking, assembles the records
+            they can use and flags changes before work passes to a colleague.
+          </p>
         </div>
-        <div class="home-contact-panel__copy">
-          <p class="contact-panel__eyebrow">For recruiters and hiring teams</p>
-          <h2 id="contact-close-title">
-            Considering Bongo for an AI or data systems role?
-          </h2>
-          <p>{identity.availability}</p>
-        </div>
-        <div class="contact-panel__links">
-          <a href={`mailto:${identity.email}`}>Email about a role</a>
-          {linkedin && <a href={linkedin.url}>Review LinkedIn</a>}
-          <a href={sitePath("documents/")}>Review resume and CV</a>
-          <a href={sitePath("contact/")}>Contact details</a>
-        </div>
-      </div>
-    </Container>
-  </section>
+        <a class="demo" href={`${metapos.href}#request-demo`}
+          >Follow a project request <PortfolioIcon /></a
+        >
+      </section>
+    </section>
+    <nav class="featured-work-grid" aria-label="Selected work">
+      <span class="rubric">Selected work</span>
+      {
+        selectedWork.map(({ title, href }) => (
+          <a href={href}>
+            {title} <PortfolioIcon size={16} />
+          </a>
+        ))
+      }
+    </nav>
+  </Container>
 </BaseLayout>
 
 <style>
   .home-hero {
-    position: relative;
+    font-size: 16px;
+    min-height: clamp(655px, calc(100svh - 185px), 920px);
     display: grid;
-    min-block-size: min(52rem, calc(100svh - var(--header-offset)));
+    grid-template-columns: 52% 46%;
+    gap: 2%;
     align-items: center;
-    overflow: hidden;
-    padding-block: clamp(2rem, 4vw, 4rem);
-    border-block-end: 1px solid var(--line-strong);
+    padding: clamp(30px, 5vh, 80px) 0;
   }
-
-  .home-hero::before {
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(
-        90deg,
-        rgb(247 239 223 / 98%) 0%,
-        rgb(247 239 223 / 91%) 44%,
-        rgb(247 239 223 / 48%) 76%,
-        rgb(247 239 223 / 68%) 100%
-      ),
-      repeating-linear-gradient(
-        90deg,
-        transparent 0 7.9rem,
-        rgb(43 33 25 / 4%) 7.9rem 8rem
-      );
-    content: "";
-    pointer-events: none;
+  .home-hero > * {
+    min-width: 0;
   }
-
-  .home-hero__frame {
-    position: relative;
-    z-index: 1;
-    padding-block: 0;
-  }
-
-  .home-hero__coordinate-line {
+  .bio .rubric {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.55rem 1.4rem;
-    margin-block-end: clamp(1.5rem, 3vw, 3rem);
-    color: rgb(72 48 31 / 58%);
-    font-family: var(--font-mono);
-    font-size: 0.58rem;
-    font-weight: 700;
-    letter-spacing: 0.13em;
+    align-items: center;
+    gap: 15px;
   }
-
-  .home-hero__coordinate-line span + span::before {
-    margin-inline-end: 1.4rem;
-    color: var(--gold-ink);
-    content: "◇";
+  .bio .rubric::before {
+    content: "";
+    width: 35px;
+    height: 2px;
+    background: var(--accent);
   }
-
-  .home-hero__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(21rem, 0.75fr);
-    align-items: end;
-    gap: clamp(2rem, 6vw, 7rem);
-  }
-
-  .home-hero__copy {
-    min-inline-size: 0;
-  }
-
-  .home-hero__eyebrow,
-  .about-preview__label,
-  .home-split-panels__label,
-  .contact-panel__eyebrow {
-    margin: 0 0 var(--space-3);
-    color: var(--rust-strong);
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-
   h1 {
-    max-inline-size: 8ch;
-    font-size: clamp(4.2rem, 10vw, 9.2rem);
-    letter-spacing: -0.065em;
-    line-height: 0.82;
+    font-size: clamp(86px, min(9.4vw, 16vh), 161px);
+    font-weight: 550;
+    letter-spacing: -0.082em;
+    line-height: 0.91;
+    margin: 24px 0 30px -0.053em;
   }
-
-  .home-hero__statement {
-    max-inline-size: 44ch;
-    margin-block-start: var(--space-6);
-    color: var(--ink-soft);
-    font-family: var(--font-display);
-    font-size: clamp(1.28rem, 2vw, 1.85rem);
-    line-height: 1.42;
+  h1 span,
+  .summary a {
+    color: var(--accent);
   }
-
-  .home-hero__actions {
-    display: flex;
-    margin-block-start: var(--space-6);
-    flex-wrap: wrap;
-    gap: var(--space-3);
-  }
-
-  .home-hero__experience-note {
-    max-inline-size: 62ch;
-    margin: var(--space-4) 0 0;
-    color: var(--ink-soft);
-    font-size: 0.78rem;
+  .summary {
+    font-size: clamp(17px, 1.34vw, 23px);
     line-height: 1.55;
+    max-width: 45ch;
+    letter-spacing: -0.015em;
+    color: #484239;
+    text-wrap: pretty;
   }
-
-  .home-hero__experience-note a {
-    color: var(--rust-strong);
-    font-weight: 750;
+  .summary a {
+    text-decoration-color: #99442190;
+    text-underline-offset: 0.2em;
   }
-
-  .home-hero__meta {
-    display: grid;
-    max-inline-size: 43rem;
-    margin: var(--space-6) 0 0;
-    padding-block-start: var(--space-4);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5);
-    border-block-start: 1px solid var(--line-strong);
+  .summary a:hover {
+    text-decoration-color: currentColor;
   }
-
-  .home-hero__meta dt {
-    color: var(--ink-soft);
-    font-family: var(--font-mono);
-    font-size: 0.58rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  .home-hero__meta dd {
-    margin: var(--space-2) 0 0;
-    font-size: 0.82rem;
-    font-weight: 750;
-  }
-
-  .home-hero__ledger {
-    position: relative;
-    overflow: hidden;
-    padding: clamp(1.55rem, 3vw, 2.45rem);
-    border: 1px solid rgb(237 201 120 / 32%);
-    background: linear-gradient(
-      145deg,
-      rgb(29 24 19 / 97%),
-      rgb(24 20 16 / 94%)
-    );
-    box-shadow: 0 1.8rem 5rem rgb(26 17 10 / 24%);
-    color: var(--surface);
-    backdrop-filter: blur(0.8rem);
-    clip-path: polygon(
-      0 0,
-      calc(100% - 1.25rem) 0,
-      100% 1.25rem,
-      100% 100%,
-      1.25rem 100%,
-      0 calc(100% - 1.25rem)
-    );
-  }
-
-  .home-hero__ledger::before {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(
-        circle at 82% 18%,
-        rgb(211 166 81 / 13%),
-        transparent 34%
-      ),
-      repeating-linear-gradient(
-        90deg,
-        transparent 0 4.9rem,
-        rgb(255 249 238 / 2.7%) 4.9rem 5rem
-      );
-    content: "";
-    pointer-events: none;
-  }
-
-  .home-hero__ledger-heading {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem;
-    padding-block-end: var(--space-4);
-    border-block-end: 1px solid rgb(255 249 238 / 15%);
-    color: var(--gold-light);
-    font-family: var(--font-mono);
-    font-size: 0.61rem;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
-  }
-
-  .home-hero__ledger-heading span {
-    color: rgb(255 249 238 / 48%);
-    font-size: 0.55rem;
-  }
-
-  .home-hero__signal-graph {
-    position: relative;
-    z-index: 1;
-    inline-size: 100%;
-    margin-block-start: var(--space-5);
-    overflow: visible;
-  }
-
-  .home-hero__signal-grid,
-  .home-hero__signal-path {
-    fill: none;
-    vector-effect: non-scaling-stroke;
-  }
-
-  .home-hero__signal-grid {
-    stroke: rgb(255 249 238 / 8%);
-  }
-
-  .home-hero__signal-path {
-    stroke: #6e9b91;
-    stroke-width: 2;
-  }
-
-  .home-hero__signal-graph circle {
-    fill: var(--gold-light);
-  }
-
-  .home-hero__signal-graph text {
-    fill: var(--gold-light);
-    font-family: var(--font-mono);
-    font-size: 8px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-  }
-
-  .home-hero__signal-graph .home-hero__graph-copy {
-    fill: rgb(255 249 238 / 38%);
-    font-size: 6px;
-    letter-spacing: 0.06em;
-  }
-
-  .home-hero__ledger-copy {
-    position: relative;
-    z-index: 1;
-    margin-block-start: var(--space-3);
-  }
-
-  .home-hero__ledger-copy .home-hero__flagship-label {
-    margin: 0 0 var(--space-2);
-    color: var(--gold-light);
-    font-family: var(--font-mono);
-    font-size: 0.58rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  .home-hero__ledger-copy h2 {
-    max-inline-size: 18ch;
-    color: var(--surface);
-    font-size: clamp(1.75rem, 2.5vw, 2.6rem);
-  }
-
-  .home-hero__ledger-copy p {
-    max-inline-size: 48ch;
-    margin-block-start: var(--space-3);
-    color: rgb(255 249 238 / 68%);
-    font-size: 0.82rem;
-  }
-
-  .home-hero__stack {
-    display: flex;
-    margin: var(--space-4) 0 0;
-    padding: 0;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    list-style: none;
-  }
-
-  .home-hero__stack li {
-    padding: 0.34rem 0.55rem;
-    border: 1px solid rgb(237 201 120 / 24%);
-    border-radius: 999px;
-    color: rgb(255 249 238 / 78%);
-    background: rgb(215 169 76 / 7%);
-    font-family: var(--font-mono);
-    font-size: 0.55rem;
-    letter-spacing: 0.04em;
-  }
-
-  .home-hero__console-grid {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    margin: var(--space-5) 0 0;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    background: rgb(8 7 6 / 34%);
-  }
-
-  .home-hero__console-grid > div {
-    padding: var(--space-4);
-    border-inline-start: 1px solid rgb(255 249 238 / 14%);
-  }
-
-  .home-hero__console-grid > div:first-child {
-    border-inline-start: 0;
-  }
-
-  .home-hero__console-grid dt {
-    color: var(--gold-light);
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    font-weight: 700;
-  }
-
-  .home-hero__console-grid dd {
-    margin: var(--space-2) 0 0;
-    color: rgb(255 249 238 / 58%);
-    font-size: 0.68rem;
-    line-height: 1.35;
-  }
-
-  .home-hero__rune {
-    position: absolute;
-    inset-inline-end: -2rem;
-    inset-block-end: -3rem;
-    display: grid;
-    inline-size: clamp(9rem, 17vw, 16rem);
-    aspect-ratio: 1;
-    place-items: center;
-    opacity: 0.24;
-    pointer-events: none;
-  }
-
-  .home-hero__rune span {
-    position: absolute;
-    border: 1px solid var(--rust);
-    transform: rotate(45deg);
-  }
-
-  .home-hero__rune span:nth-child(1) {
-    inline-size: 100%;
-    block-size: 100%;
-  }
-
-  .home-hero__rune span:nth-child(2) {
-    inline-size: 68%;
-    block-size: 68%;
-  }
-
-  .home-hero__rune span:nth-child(3) {
-    inline-size: 28%;
-    block-size: 28%;
-    background: rgb(211 166 81 / 18%);
-  }
-
-  .proof-section {
-    position: relative;
-    z-index: 2;
-    margin-block-start: -1px;
-    background: rgb(243 234 217 / 82%);
-  }
-
-  .home-work-signal {
-    isolation: isolate;
-    overflow: hidden;
-  }
-
-  .home-work-signal::before {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background: linear-gradient(
-      100deg,
-      var(--canvas) 0 38%,
-      rgb(243 234 217 / 82%) 67%,
-      var(--canvas) 100%
-    );
-    content: "";
-  }
-
-  .home-work-signal__atmosphere {
-    position: absolute;
-    z-index: -1;
-    inset-block: 0;
-    inset-inline-end: -8vw;
-    inline-size: min(68rem, 68vw);
-    opacity: 0.2;
-    filter: saturate(0.55) sepia(0.12);
-    mask-image: linear-gradient(
-      90deg,
-      transparent,
-      black 34%,
-      black 78%,
-      transparent
-    );
-    pointer-events: none;
-  }
-
-  .home-work-signal__atmosphere :global(.anzania-plate),
-  .home-work-signal__atmosphere :global(img) {
-    inline-size: 100%;
-    block-size: 100%;
-  }
-
+  .actions,
+  .where,
   .featured-work-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.28fr) minmax(20rem, 0.72fr);
-    gap: var(--space-5);
-  }
-
-  .featured-work-grid__supporting {
-    display: grid;
-    gap: var(--space-5);
-  }
-
-  .home-capabilities :global(.capability-record) {
-    padding-block: var(--space-6);
-  }
-
-  .home-split-panels {
-    display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: var(--space-5);
-  }
-
-  .home-split-panels article {
-    padding: clamp(1.5rem, 4vw, 3rem);
-    border: 1px solid var(--line-strong);
-    background: rgb(251 245 234 / 80%);
-    backdrop-filter: blur(0.5rem);
-  }
-
-  .home-split-panels h3 {
-    max-inline-size: 22ch;
-    font-size: var(--step-2);
-  }
-
-  .home-split-panels article > p:not(.home-split-panels__label) {
-    max-inline-size: 56ch;
-    margin-block-start: var(--space-4);
-    color: var(--ink-soft);
-  }
-
-  .home-split-panels article > a,
-  .home-split-panels article > div {
-    margin-block-start: var(--space-5);
-  }
-
-  .home-split-panels a {
-    display: inline-flex;
-    min-block-size: var(--target-size);
-    margin-inline-end: var(--space-4);
-    padding-block: 0.65rem;
+    display: flex;
     align-items: center;
-    color: var(--rust-strong);
+  }
+  .actions {
+    gap: 30px;
     font-weight: 700;
-    text-underline-offset: 0.2em;
+    font-size: 15px;
+    margin-top: 30px;
+    flex-wrap: wrap;
   }
-
-  .about-preview {
-    display: grid;
-    grid-template-columns: minmax(8rem, 0.4fr) minmax(0, 1.6fr);
-    gap: clamp(1.5rem, 5vw, 4rem);
-  }
-
-  .about-preview h2 {
-    max-inline-size: 28ch;
-    font-size: var(--step-3);
-  }
-
-  .about-preview div > p {
-    max-inline-size: 62ch;
-    margin-block-start: var(--space-4);
-    color: var(--ink-soft);
-    font-size: var(--step-1);
-  }
-
-  .about-preview a {
+  .actions a,
+  .demo,
+  .featured-work-grid a {
     display: inline-flex;
-    min-block-size: var(--target-size);
-    margin-block-start: var(--space-4);
-    padding-block: 0.65rem;
     align-items: center;
-    color: var(--rust-strong);
-    font-weight: 700;
-    text-underline-offset: 0.2em;
+    gap: 12px;
+    min-height: 44px;
+    text-decoration: none;
+    color: inherit;
   }
-
-  .home-contact-section {
-    overflow: hidden;
+  .actions .explore {
+    padding: 0 23px;
+    min-height: 54px;
+    background: var(--accent);
+    color: #fff7e8;
+    border-radius: 4px;
+    gap: 26px;
   }
-
-  .home-contact-panel {
-    min-block-size: 28rem;
-    background: #1f1a15;
+  .actions a:hover,
+  .featured-work-grid a:hover {
+    color: var(--accent);
   }
-
-  .home-contact-panel__atmosphere {
-    position: absolute;
-    z-index: 0;
-    inset: 0;
-    opacity: 0.28;
-    filter: saturate(0.74) contrast(1.04);
-    mask-image: linear-gradient(90deg, transparent 20%, black 58%, black);
-    pointer-events: none;
+  .actions .explore:hover {
+    color: white;
+    background: #713619;
   }
-
-  .home-contact-panel__atmosphere::after {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      90deg,
-      rgb(31 26 21 / 98%) 0 42%,
-      rgb(31 26 21 / 58%) 72%,
-      rgb(31 26 21 / 42%)
-    );
+  .where {
+    margin-top: 30px;
+    font: 500 11px/1.45 var(--mono);
+    letter-spacing: 0.05em;
+    color: #61594d;
+    gap: 10px;
+  }
+  .where::before {
     content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 100%;
+    background: #437059;
+    box-shadow: 0 0 0 4px #587f6526;
+    margin-left: 4px;
   }
-
-  .home-contact-panel__atmosphere :global(.anzania-plate),
-  .home-contact-panel__atmosphere :global(img) {
-    inline-size: 100%;
-    block-size: 100%;
+  .feature {
+    padding: clamp(26px, 3vw, 56px);
+    background: #173d35;
+    color: #fcf6e8;
+    border-radius: 5px;
+    box-shadow: 0 12px 30px #41270411;
   }
-
-  .home-contact-panel__copy,
-  .home-contact-panel .contact-panel__links {
-    position: relative;
-    z-index: 1;
+  .feature .rubric,
+  .demo:hover {
+    color: #edd3a4;
   }
-
-  .contact-panel__eyebrow {
-    color: var(--gold-light);
+  .feature h2 {
+    color: inherit;
+    font: 500 clamp(31px, 3.55vw, 65px)/1.04 var(--serif);
+    letter-spacing: -0.054em;
+    text-wrap: pretty;
+    margin-top: 27px;
+    max-width: none;
   }
-
-  @media (max-width: 66rem) {
-    .home-hero__grid,
-    .featured-work-grid,
-    .home-split-panels {
-      grid-template-columns: 1fr;
+  .answer {
+    border-top: 1px solid #ffffff3b;
+    padding-top: 27px;
+    margin-top: 26px;
+  }
+  .answer p {
+    font-size: 16px;
+    line-height: 1.55;
+    color: #ebeee9;
+    margin-top: 10px;
+  }
+  .demo {
+    font-weight: 700;
+    font-size: 15px;
+    gap: 20px;
+    border-bottom: 1px solid currentColor;
+    min-height: 0;
+    padding: 7px 0 5px;
+    margin-top: 17px;
+  }
+  .demo:focus-visible {
+    outline-color: var(--tan);
+  }
+  .featured-work-grid {
+    min-height: 91px;
+    justify-content: space-between;
+    gap: 15px;
+    border-top: 1px solid var(--rule);
+  }
+  .featured-work-grid a {
+    font-size: 16px;
+    font-weight: 650;
+  }
+  .featured-work-grid :global(svg) {
+    color: var(--accent);
+  }
+  @media (max-width: 1180px) {
+    .summary {
+      max-width: 38ch;
     }
-
     .home-hero {
-      min-block-size: auto;
+      min-height: 620px;
     }
-
-    .home-hero__copy {
-      max-inline-size: 46rem;
-    }
-
-    .home-hero__ledger {
-      max-inline-size: 44rem;
-    }
-
-    .home-work-signal__atmosphere {
-      inset-inline-end: -24vw;
-      inline-size: 104vw;
-      opacity: 0.15;
-    }
-  }
-
-  @media (max-width: 44rem) {
-    .home-hero {
-      padding-block: 2.5rem 4.5rem;
-    }
-
-    .home-hero::before {
-      background: linear-gradient(
-        180deg,
-        rgb(247 239 223 / 92%),
-        rgb(247 239 223 / 72%)
-      );
-    }
-
-    .home-hero__coordinate-line span:nth-child(3) {
+    .featured-work-grid .rubric {
       display: none;
     }
-
-    .home-hero__coordinate-line span + span::before {
-      margin-inline-end: 0.55rem;
+  }
+  @media (max-width: 1120px) {
+    .home-hero {
+      grid-template-columns: 48% 49%;
+      gap: 3%;
     }
-
+    .summary {
+      max-width: 34ch;
+    }
     h1 {
-      font-size: clamp(4rem, 22vw, 6.8rem);
-      line-height: 0.84;
+      font-size: 9.6vw;
     }
-
-    .home-hero__actions :global(.action-link) {
-      inline-size: 100%;
+  }
+  @media (max-width: 830px) {
+    .home-hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 30px;
     }
-
-    .home-hero__meta,
-    .about-preview {
-      grid-template-columns: 1fr;
+    .summary {
+      max-width: 47ch;
     }
-
-    .home-hero__console-grid {
-      grid-template-columns: 1fr;
+    h1 {
+      font-size: min(18vw, 108px);
     }
-
-    .home-hero__console-grid > div {
+    .feature h2 {
+      font-size: 39px;
+    }
+    .featured-work-grid {
       display: grid;
-      grid-template-columns: 3rem 1fr;
-      align-items: center;
-      gap: var(--space-3);
-      border-block-start: 1px solid rgb(255 249 238 / 14%);
-      border-inline-start: 0;
+      grid-template-columns: 1fr 1fr;
+      padding: 20px 0;
+      gap: 0 10px;
     }
-
-    .home-hero__console-grid > div:first-child {
-      border-block-start: 0;
+    .actions {
+      gap: 20px;
     }
-
-    .home-hero__console-grid dd {
-      margin: 0;
+  }
+  @media (max-width: 590px) {
+    .home-hero {
+      padding: 34px 0;
     }
-
-    .home-hero__rune {
-      inset-inline-end: -5rem;
-      opacity: 0.14;
+    h1 {
+      font-size: 20vw;
+      margin-top: 18px;
+      margin-bottom: 24px;
     }
-
-    .home-contact-panel__atmosphere {
-      opacity: 0.2;
-      mask-image: linear-gradient(180deg, transparent, black 45%);
+    .summary {
+      font-size: 16px;
+    }
+    .where {
+      font-size: 10px;
+      letter-spacing: 0;
+      margin-top: 19px;
+    }
+    .actions {
+      font-size: 13px;
+      gap: 18px;
+    }
+    .actions .explore {
+      min-height: 48px;
+      gap: 10px;
+      padding: 0 16px;
+    }
+    .actions a:not(.explore) {
+      gap: 6px;
+    }
+    .feature {
+      padding: 22px 19px;
+    }
+    .feature h2 {
+      font-size: 31px;
+      margin-top: 18px;
+    }
+    .answer {
+      padding-top: 18px;
+      margin-top: 17px;
+    }
+    .answer p {
+      font-size: 14px;
+    }
+    .demo {
+      font-size: 14px;
+      margin-top: 11px;
+    }
+    .featured-work-grid a {
+      gap: 7px;
+      font-size: 13px;
+    }
+  }
+  @media (max-width: 375px) {
+    .feature {
+      padding-inline: 13px;
+    }
+    .actions {
+      gap: 12px;
+    }
+    .actions .explore {
+      padding: 0 12px;
+    }
+    .where {
+      font-size: 9px;
+      gap: 6px;
     }
   }
 </style>

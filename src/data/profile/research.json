@@ -6,10 +6,10 @@
     "status": "accepted",
     "statusLabel": "Accepted for ISM 2026",
     "role": "Co-author",
-    "summary": "Examines how validation gates shape a regime-adaptive decision system, separating simulation from historical evaluation and keeping the limits of both explicit.",
-    "citationNote": "Accepted paper. Proceedings details, publication date and DOI are not yet recorded.",
-    "publicUrl": null,
+    "summary": "The study examines how a system decides when to act as conditions change. It evaluates those checks separately in simulations and historical data.",
+    "citationNote": "Listed in the ISM 2026 programme as paper ISM_3763. Proceedings details and DOI are unconfirmed.",
+    "publicUrl": "https://www.msc-les.org/ism2026/wp-content/uploads/sites/63/2026/11/Final_Program_ISM_2026_v1.pdf#page=32",
     "relatedProjectIds": ["fxpm-validation-system"],
-    "lastReviewed": "2026-09-08"
+    "lastReviewed": "2026-12-15"
   }
 ]

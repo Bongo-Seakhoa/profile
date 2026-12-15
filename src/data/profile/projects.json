@@ -7,25 +7,23 @@
     "status": "professional",
     "evidenceState": "client-safe-summary",
     "privacyStatus": "client-safe-summary",
-    "summary": "A Python and MCP-compatible context system that turns permission-scoped company knowledge into reliable working context for employees and AI assistants.",
+    "summary": "I built a Python service that checks which project records a person may use before sharing them with an AI assistant through a read-only MCP interface.",
     "role": "Primary developer, AI context and governance engineering",
     "constraints": [
-      "Company knowledge, identities and operating rules required strict permission, ownership and confidentiality boundaries.",
-      "Public detail is limited to the system purpose, Bongo's contribution and the technologies used; client data and operational metrics remain confidential."
+      "Every handoff has to respect the requester’s permissions and catch changes made while work is under review."
     ],
     "contributions": [
-      "Built the schema-first Python system across context assembly, source-metadata routing and deterministic work assurance.",
-      "Designed permission-aware structured retrieval and adaptive context packs, with a read-only MCP-compatible interface for AI-assistant use.",
-      "Implemented identity-bound handoffs, concurrent-change checks, controlled GitHub project reconciliation and permission-scoped operational dashboards."
+      "Defined JSON schemas for project records and built the Python layer that validates and assembles them.",
+      "Used source metadata and the requester’s identity to select records for a read-only Model Context Protocol (MCP) interface.",
+      "Added checks for concurrent edits, reconciled changes with GitHub Projects and scoped dashboard views to each user’s access."
     ],
     "validation": [
-      "A deterministic verification suite covers schemas, routing, access boundaries, handoffs, assurance checks and whole-system acceptance.",
-      "Concurrent-change and permission checks guard the transitions most likely to produce stale or unauthorized context."
+      "Automated tests cover record structure, source selection, access rules, handoffs and end-to-end acceptance.",
+      "The system checks permissions and concurrent edits before handing off work."
     ],
-    "outcome": "Completed as a working internal AI context and control layer after a multi-month primary-development build.",
+    "outcome": "The completed internal service lets employees and AI assistants work from the same permission-checked records.",
     "limitations": [
-      "Confidential company data, identities, operating rules and internal metrics remain outside this case study.",
-      "The system assembles governed structured context; it is not presented as vector retrieval or autonomous decision-making."
+      "MetaPOS Mind assembles structured records. People retain responsibility for decisions."
     ],
     "technologies": [
       "Python",
@@ -42,11 +40,11 @@
     "featuredOrder": 1,
     "caseStudyDepth": "full",
     "public": true,
-    "lastReviewed": "2026-09-08",
-    "problem": "Company knowledge spread across documents, delivery records and conversations was difficult to turn into current, permission-safe working context.",
-    "scale": "Company-context assembly, identity-aware access, delivery handoffs and deterministic work assurance in one internal system.",
+    "lastReviewed": "2026-12-15",
+    "problem": "To prepare a project update, employees had to piece together documents, delivery notes and conversations. Each source could have different access rules.",
+    "scale": "One internal system handles requests, checks permissions and passes verified records between people and AI assistants.",
     "evidenceNotes": [
-      "Client-safe summary of implementation and validation design. Internal company records and operating metrics are not published."
+      "The demo uses fictional records and roles. Company data, internal metrics and source code remain private."
     ]
   },
   {
@@ -57,14 +55,14 @@
     "status": "archived",
     "evidenceState": "client-safe-summary",
     "privacyStatus": "client-safe-summary",
-    "summary": "A full-stack forex portfolio manager combining live signal workflows, position tracking, risk controls and an analytics dashboard across a Python backend and JavaScript interface.",
+    "summary": "An earlier version of FxPM paired a Python service with a JavaScript dashboard for tracking signals, positions and risk controls.",
     "role": null,
     "constraints": [],
     "contributions": [],
     "validation": [],
     "outcome": null,
     "limitations": [
-      "Historical work; see the current FXPM validation and execution case study for the later development system."
+      "This archived version predates the current FXPM research system."
     ],
     "technologies": ["Python", "JavaScript", "HTML/CSS", "Trading Systems"],
     "publicUrl": null,
@@ -73,17 +71,17 @@
     "featuredOrder": null,
     "caseStudyDepth": "summary",
     "public": true,
-    "lastReviewed": "2026-08-10"
+    "lastReviewed": "2026-12-15"
   },
   {
     "id": "streamlit-recommender-system",
     "slug": "streamlit-recommender-system",
     "title": "Streamlit-Based Recommender System",
-    "type": "Applied machine learning project",
+    "type": "Recommender systems coursework",
     "status": "public",
     "evidenceState": "public-repository",
     "privacyStatus": "public",
-    "summary": "An interactive recommender application combining collaborative and content-based filtering in a Streamlit interface, with Python and SQL data workflows and AWS deployment.",
+    "summary": "A team project based on an EXPLORE Data Science Academy template compares movie recommendations from similar viewers with those based on film content.",
     "role": null,
     "constraints": [],
     "contributions": [],
@@ -97,23 +95,28 @@
     "featuredOrder": null,
     "caseStudyDepth": "summary",
     "public": true,
-    "lastReviewed": "2026-07-30"
+    "lastReviewed": "2026-12-15",
+    "evidenceNotes": [
+      "The shared repository contains the Streamlit app and course template. It documents the team project without identifying my individual changes."
+    ]
   },
   {
     "id": "regression-predict-api",
     "slug": "regression-predict-api",
     "title": "Regression Predict API",
-    "type": "Model deployment",
+    "type": "Model deployment coursework",
     "status": "public",
     "evidenceState": "public-repository",
     "privacyStatus": "public",
-    "summary": "A Flask REST API that serves an energy-load shortfall regression model, demonstrating the path from trained model to deployable prediction service.",
+    "summary": "A Flask API takes a JSON request, runs an energy shortfall prediction model and returns the estimate as JSON.",
     "role": null,
     "constraints": [],
     "contributions": [],
     "validation": [],
     "outcome": null,
-    "limitations": [],
+    "limitations": [
+      "The fork preserves the original contributors’ work. The commit history does not identify a separate implementation by me."
+    ],
     "technologies": ["Python", "Flask", "API Design", "Model Serving"],
     "publicUrl": "https://github.com/Bongo-Seakhoa/load-shortfall-regression-predict-api",
     "relatedExperienceIds": [],
@@ -121,7 +124,10 @@
     "featuredOrder": null,
     "caseStudyDepth": "summary",
     "public": true,
-    "lastReviewed": "2026-07-30"
+    "lastReviewed": "2026-12-15",
+    "evidenceNotes": [
+      "The linked fork contains the EXPLORE Data Science Academy exercise. The model_prediction function in api.py shows how a POST request reaches the model and returns a prediction."
+    ]
   },
   {
     "id": "visualizing-filters-cnn",
@@ -131,12 +137,14 @@
     "status": "public",
     "evidenceState": "public-repository",
     "privacyStatus": "public",
-    "summary": "A TensorFlow and VGG16 exploration that visualizes convolutional filters to reveal how learned image features develop across a deep network.",
-    "role": null,
+    "summary": "This TensorFlow notebook starts with a random image and visualizes the patterns that activate individual filters in VGG16.",
+    "role": "Guided project participant",
     "constraints": [],
-    "contributions": [],
+    "contributions": [
+      "Worked through the starter notebook to select a VGG16 layer and visualize its filters."
+    ],
     "validation": [],
-    "outcome": null,
+    "outcome": "The notebook displays the image patterns associated with the selected filters.",
     "limitations": [],
     "technologies": ["TensorFlow", "Deep Learning", "Computer Vision"],
     "publicUrl": "https://github.com/Bongo-Seakhoa/Visualizing_Filters_CNN",
@@ -145,7 +153,10 @@
     "featuredOrder": null,
     "caseStudyDepth": "summary",
     "public": true,
-    "lastReviewed": "2026-07-30"
+    "lastReviewed": "2026-12-15",
+    "evidenceNotes": [
+      "The repository contains my copy of the guided exercise and its visualizations."
+    ]
   },
   {
     "id": "airqo-environmental-data",
@@ -155,7 +166,7 @@
     "status": "public",
     "evidenceState": "public-repository",
     "privacyStatus": "public",
-    "summary": "A notebook-led exploration of air-quality sensor data, combining pattern analysis, anomaly detection and clear environmental data visualization.",
+    "summary": "An AirQo starter notebook explores missing readings, outliers and correlations in air-quality sensor data before fitting a model.",
     "role": null,
     "constraints": [],
     "contributions": [],
@@ -169,7 +180,10 @@
     "featuredOrder": null,
     "caseStudyDepth": "summary",
     "public": true,
-    "lastReviewed": "2026-07-30"
+    "lastReviewed": "2026-12-15",
+    "evidenceNotes": [
+      "Airqo_StarterNotebook.ipynb contains the plots and modelling steps. This is a shared learning resource."
+    ]
   },
   {
     "id": "mql5-expert-advisor",
@@ -179,13 +193,17 @@
     "status": "public",
     "evidenceState": "public-repository",
     "privacyStatus": "public",
-    "summary": "A community-developed MetaTrader 5 expert advisor for automated forex strategy development, testing and backtesting.",
-    "role": null,
+    "summary": "This MetaTrader 5 project uses Bollinger Bands to explore mean reversion. A notebook and earlier versions provide a basis for comparison.",
+    "role": "Code and documentation contributor",
     "constraints": [],
-    "contributions": [],
+    "contributions": [
+      "Added the second version of the Expert Advisor and updated the documentation to distinguish it from the earlier experiments."
+    ],
     "validation": [],
-    "outcome": null,
-    "limitations": [],
+    "outcome": "The repository keeps the revised implementation in DayTradingEA_v2.mq5 alongside the earlier versions and a backtest notebook.",
+    "limitations": [
+      "The code illustrates the implementation. It does not establish live trading performance."
+    ],
     "technologies": ["MQL5", "Jupyter", "Algorithmic Trading", "MT5"],
     "publicUrl": "https://github.com/Bongo-Seakhoa/mql5_ea",
     "relatedExperienceIds": [],
@@ -193,7 +211,7 @@
     "featuredOrder": null,
     "caseStudyDepth": "summary",
     "public": true,
-    "lastReviewed": "2026-07-30"
+    "lastReviewed": "2026-12-15"
   },
   {
     "id": "fxpm-backtester",
@@ -203,14 +221,14 @@
     "status": "archived",
     "evidenceState": "client-safe-summary",
     "privacyStatus": "client-safe-summary",
-    "summary": "A Python backtesting engine for evaluating forex strategies against historical data before integration with the FxPM portfolio manager.",
+    "summary": "An early Python engine replayed historical forex data to test strategy rules before integration with the FxPM portfolio manager.",
     "role": null,
     "constraints": [],
     "contributions": [],
     "validation": [],
     "outcome": null,
     "limitations": [
-      "Historical work; see the current FXPM validation and execution case study for the later development system."
+      "This historical backtester predates the current FXPM research system."
     ],
     "technologies": ["Python", "Data Analysis", "Backtesting"],
     "publicUrl": null,
@@ -219,23 +237,27 @@
     "featuredOrder": null,
     "caseStudyDepth": "summary",
     "public": true,
-    "lastReviewed": "2026-08-10"
+    "lastReviewed": "2026-12-15"
   },
   {
     "id": "institutional-ls-sr-trading-ea",
     "slug": "institutional-ls-sr-trading-ea",
     "title": "Institutional LS/SR Trading EA",
-    "type": "Advanced trading system",
+    "type": "Rule-based trading experiment",
     "status": "public",
     "evidenceState": "public-repository",
     "privacyStatus": "public",
-    "summary": "A MetaTrader expert advisor exploring liquidity sweeps and supply-and-demand zones as inputs to rule-based trading logic.",
-    "role": null,
+    "summary": "This MetaTrader project explores how to express liquidity sweeps and price retests around support and resistance as explicit rules.",
+    "role": "Implementation and documentation contributor",
     "constraints": [],
-    "contributions": [],
+    "contributions": [
+      "Contributed the MQL5 implementation and documented the rules for detecting sweeps and retests."
+    ],
     "validation": [],
-    "outcome": null,
-    "limitations": [],
+    "outcome": "Readers can compare the strategy description with the rules in Insti_LS_SR.mq5.",
+    "limitations": [
+      "The implementation is available for inspection. Live returns have not been independently verified here."
+    ],
     "technologies": ["MQL5", "MQL4", "Institutional Trading"],
     "publicUrl": "https://github.com/Bongo-Seakhoa/insti_LS_SR",
     "relatedExperienceIds": [],
@@ -243,7 +265,7 @@
     "featuredOrder": null,
     "caseStudyDepth": "summary",
     "public": true,
-    "lastReviewed": "2026-07-30"
+    "lastReviewed": "2026-12-15"
   },
   {
     "id": "openai-trader-experiment",
@@ -253,13 +275,17 @@
     "status": "experiment",
     "evidenceState": "public-repository",
     "privacyStatus": "public",
-    "summary": "An early Python and Jupyter experiment connecting OpenAI language models with trading logic to explore AI-assisted market analysis and decision support.",
-    "role": null,
+    "summary": "An early Python experiment passed historical prices to a language model to explore how it described possible trading decisions.",
+    "role": "Experiment developer",
     "constraints": [],
-    "contributions": [],
+    "contributions": [
+      "Connected historical price data to an OpenAI model in Python and documented the experiment."
+    ],
     "validation": [],
-    "outcome": null,
-    "limitations": [],
+    "outcome": "The repository contains a Python script and a companion notebook for exploring the workflow.",
+    "limitations": [
+      "The experiment documents model outputs. It provides no evidence of trading performance."
+    ],
     "technologies": ["Python", "OpenAI API", "Jupyter", "Trading"],
     "publicUrl": "https://github.com/Bongo-Seakhoa/Open_ai_trader_test",
     "relatedExperienceIds": [],
@@ -267,7 +293,7 @@
     "featuredOrder": null,
     "caseStudyDepth": "archive",
     "public": true,
-    "lastReviewed": "2026-07-30"
+    "lastReviewed": "2026-12-15"
   },
   {
     "id": "omnimind",
@@ -277,27 +303,25 @@
     "status": "professional",
     "evidenceState": "client-safe-summary",
     "privacyStatus": "client-safe-summary",
-    "summary": "A local AI-work control plane that compiles bounded, task-specific context and coordinates evidence, provider handoffs and human-approved capabilities without duplicating project data.",
+    "summary": "I designed a local tool that selects relevant source files for an AI coding task and carries decisions between sessions without copying the project.",
     "role": "System design and AI-assisted implementation",
     "problem": "AI coding sessions can waste context, confuse plans with current state and lose decisions between providers. Smaller prompts alone do not establish correctness.",
-    "scale": "Lazy project discovery, structural indexing, line-range retrieval, bounded context compilation, shared coordination and scoped capability routing.",
+    "scale": "OmniMind indexes project structure, retrieves specific lines and records what evidence a task still needs. It routes requests across AI providers with human oversight.",
     "constraints": [
-      "Source files remain authoritative; the system is not an autonomous agent or a second project database.",
-      "Credentials stay in provider or operating-system stores, outside retrieved context and metrics."
+      "The project files remain the source of truth. Credentials stay in the operating system or provider store and out of retrieved context."
     ],
     "contributions": [
-      "Designed task-specific context routing with explicit evidence gaps and a hard context budget.",
-      "Integrated project-scoped coordination, evidence gates and capability routing across AI providers.",
-      "Separated context-size estimates from answer quality, provider billing and unsupported adoption claims."
+      "Set a size limit for each task and made missing evidence visible to the reviewer.",
+      "Connected project decisions, permission checks and handoffs across AI providers.",
+      "Kept estimated context size separate from answer quality and provider billing."
     ],
     "validation": [
-      "The reviewed implementation records bounded context receipts and rejects credential-shaped material from retrieval.",
-      "An initial calibration pack was rejected after rendered-browser review found missing task-critical evidence. The revised pack was assessed against source rather than accepted for size alone."
+      "The tool records which material it selects and excludes files that may contain credentials.",
+      "A browser review exposed missing evidence in the first selection. The next review compared the revised selection with the source files."
     ],
-    "outcome": "A 28 August 2026 local calibration selected 3,600 estimated tokens from an 8,502-token project estimate in 2.199 seconds, reporting a 57.66% context-size reduction.",
+    "outcome": "In one local test, OmniMind selected 3,600 of an estimated 8,502 tokens in 2.199 seconds, reducing context size by 57.66%.",
     "evidenceNotes": [
-      "One task-specific local calibration, documented in the project metrics record. Counts are deterministic estimates, not provider billing.",
-      "Implementation and calibration documentation reviewed on 8 September 2026. Private source is not presented as a public repository."
+      "The project metrics record covers one local task on 28 August 2026. Token counts are estimates. The source and calibration notes were reviewed on 8 September 2026."
     ],
     "limitations": [
       "The calibration does not establish improved answer quality, complete evidence coverage or lower API cost.",
@@ -316,7 +340,7 @@
     "featuredOrder": 2,
     "caseStudyDepth": "full",
     "public": true,
-    "lastReviewed": "2026-09-08"
+    "lastReviewed": "2026-12-15"
   },
   {
     "id": "fxpm-validation-system",
@@ -326,7 +350,7 @@
     "status": "professional",
     "evidenceState": "client-safe-summary",
     "privacyStatus": "client-safe-summary",
-    "summary": "A production-focused trading research system combining regime-aware strategy selection, stateful optimisation, statistical validation and broker-aware execution controls.",
+    "summary": "I designed a research system that tests trading strategies across market conditions and checks when the evidence is too weak to act.",
     "role": "System design, validation research and AI-assisted engineering",
     "problem": "A promising historical strategy is not sufficient evidence for reliable live execution. Selection, transaction costs, changing regimes and broker constraints must be evaluated together.",
     "scale": "The reviewed development baseline spans a 50-strategy pool and four market regimes, with persisted optimisation state, execution checks and a companion dashboard.",
@@ -335,19 +359,18 @@
       "Execution depends on broker contract metadata, available market data and explicit readiness decisions."
     ],
     "contributions": [
-      "Developed regime-aware candidate selection and persisted optimisation state rather than treating each run as a disconnected experiment.",
-      "Connected winner evidence, no-trade outcomes and fail-closed readiness checks to the execution path.",
-      "Investigated validation-gate design, dependence, selection effects and evidence sufficiency as part of continuing research."
+      "Designed candidate selection around market conditions and saved optimisation state between runs.",
+      "Connected the selection evidence to checks that block execution when readiness criteria fail.",
+      "Investigated how selection bias and dependence between observations affect the validation rules."
     ],
     "validation": [
       "The development implementation distinguishes tradeable winners from paper-only, blocked and no-trade states.",
       "Execution checks cover broker preflight, position sizing, spread quality and margin protection.",
       "Research examines simulation and historical evaluation separately, including the limits of observed results."
     ],
-    "outcome": "An integrated development and research system that makes validation and execution constraints explicit. Current work focuses on the strength of selection evidence and reliable live behaviour.",
+    "outcome": "The system separates candidates for further simulation from those that pass execution checks and records when no strategy qualifies.",
     "evidenceNotes": [
-      "Source-reviewed development architecture and client-safe research summary, 8 September 2026.",
-      "The linked research record reports acceptance at ISM 2026, not a published proceedings citation or audited trading result."
+      "The development architecture was reviewed on 8 September 2026. The associated ISM 2026 paper examines the validation method."
     ],
     "limitations": [
       "No profitability, return, win-rate or production-readiness claim is made here.",
@@ -366,7 +389,7 @@
     "featuredOrder": 3,
     "caseStudyDepth": "full",
     "public": true,
-    "lastReviewed": "2026-09-08"
+    "lastReviewed": "2026-12-15"
   },
   {
     "id": "best-eleven",
@@ -376,7 +399,7 @@
     "status": "public",
     "evidenceState": "public-repository",
     "privacyStatus": "public",
-    "summary": "An interactive cricket analytics app that turns ball-by-ball records and historical career data into explainable team selections by competition, era and roster rules.",
+    "summary": "Pick a cricket XI by era, competition and roster rules. Best Eleven explains each selection using data from more than 23,000 matches.",
     "role": "Creator and primary developer",
     "problem": "A list of the highest-rated cricketers can still leave a team short of a keeper, bowlers or eligible players. Best Eleven makes those constraints explicit and shows how each choice affects the XI.",
     "scale": "The November 2026 build covers more than 23,000 matches across international formats and franchise competitions, with a separate view for historic international careers.",
@@ -415,6 +438,6 @@
     "featuredOrder": null,
     "caseStudyDepth": "full",
     "public": true,
-    "lastReviewed": "2026-11-27"
+    "lastReviewed": "2026-12-15"
   }
 ]

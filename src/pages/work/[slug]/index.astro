@@ -1,7 +1,15 @@
 ---
 import ContentStyles from "../../../components/content/ContentStyles.astro";
 import ProjectCard from "../../../components/content/ProjectCard.astro";
-import StatusBadge from "../../../components/content/StatusBadge.astro";
+import AccessDemo from "../../../components/content/work/AccessDemo.astro";
+import EngineeringDemo from "../../../components/content/work/EngineeringDemo.astro";
+import ArchiveRecord from "../../../components/content/work/ArchiveRecord.astro";
+import {
+  exampleFor,
+  snapshotFor,
+} from "../../../components/content/work/projects";
+import "../../../components/content/work/work.css";
+import { sitePath } from "../../../lib/urls";
 import TechnologyList from "../../../components/content/TechnologyList.astro";
 import ActionLink from "../../../components/primitives/ActionLink.astro";
 import Container from "../../../components/primitives/Container.astro";
@@ -73,11 +81,20 @@ const statusLabel = isMethodology
       : project?.status === "archived"
         ? "Archived project"
         : "Public project";
-const statusTone = isMethodology
-  ? "public"
-  : project?.status === "archived"
-    ? "historical"
-    : (project?.status ?? "public");
+const hasOverview = Boolean(project?.problem || project?.scale);
+const isMetaPOS = project?.id === "metapos-app-data-management";
+const example = project && exampleFor(project.id);
+const snapshot = project && snapshotFor(project.id);
+const research =
+  project &&
+  content.research.find((paper) =>
+    paper.relatedProjectIds.includes(project.id),
+  );
+const isSnapshot = project && project.caseStudyDepth !== "full";
+const technicalTitle = isMethodology ? "Delivery stack" : "Technology stack";
+const resultTitle = record.validation.length
+  ? "Validation and outcome"
+  : "Outcome";
 const recordHost = new URL(
   record.publicUrl ?? "https://invalid.example",
 ).hostname.toLocaleLowerCase("en");
@@ -159,9 +176,11 @@ const workSchema = isMethodology
       name: record.title,
       description: record.summary,
       url: canonicalUrl,
-      creator: {
-        "@id": `${settings.siteUrl}#person`,
-      },
+      ...(project?.role && {
+        [isSnapshot ? "contributor" : "creator"]: {
+          "@id": `${settings.siteUrl}#person`,
+        },
+      }),
       keywords: record.technologies,
     };
 ---
@@ -181,56 +200,102 @@ const workSchema = isMethodology
   ]}
 >
   <ContentStyles />
-  <PageMasthead
-    slot="masthead"
-    eyebrow={record.type}
-    title={record.title}
-    lede={record.summary}
-  >
-    <div slot="metadata">
-      <MetadataList items={recordMetadata} />
-    </div>
-    {
-      project?.demoUrl && project.status !== "archived" && (
-        <ActionLink href={project.demoUrl} newTab>
-          Try the live demo
+  {
+    project && (example || snapshot) ? (
+      <Container>
+        <div class="work-view">
+          <div class="work-locator">
+            <a href={sitePath(snapshot ? "work/#archive" : "work/")}>
+              ← {snapshot ? "Project archive" : "Selected work"}
+            </a>
+            <span class="rubric">{project.role ?? project.type}</span>
+          </div>
+          {example ? (
+            <>
+              <div class="case-heading">
+                <h1>{record.title}</h1>
+                <p>
+                  {isMetaPOS
+                    ? "Project updates were scattered across documents and conversations. I built the service that checks which records an AI assistant may use. The assistant drafts the answer."
+                    : project.summary}
+                </p>
+              </div>
+              {isMetaPOS ? (
+                <AccessDemo />
+              ) : (
+                <EngineeringDemo example={example} />
+              )}
+              <div class="work-evidence">
+                <div>
+                  <b class="rubric">Project record</b>
+                  <p>
+                    {project.type} · {sourceLabel}
+                  </p>
+                </div>
+                <div class="work-links">
+                  {research && (
+                    <ActionLink
+                      href="research/#accepted-paper-title"
+                      variant="quiet"
+                    >
+                      View the {research.venue} research
+                    </ActionLink>
+                  )}
+                  {project.demoUrl && (
+                    <ActionLink href={project.demoUrl} variant="quiet" newTab>
+                      Try the live demo
+                    </ActionLink>
+                  )}
+                  {record.publicUrl && (
+                    <ActionLink href={record.publicUrl} variant="quiet" newTab>
+                      {externalLinkLabel}
+                    </ActionLink>
+                  )}
+                </div>
+              </div>
+            </>
+          ) : (
+            <ArchiveRecord project={project} projects={content.projects} />
+          )}
+        </div>
+      </Container>
+    ) : (
+      <PageMasthead
+        eyebrow={record.type}
+        title={record.title}
+        lede={record.summary}
+      >
+        <div slot="metadata">
+          <MetadataList items={recordMetadata} />
+        </div>
+        {record.publicUrl && project?.status !== "archived" && (
+          <ActionLink href={record.publicUrl} newTab>
+            {externalLinkLabel}
+          </ActionLink>
+        )}
+        <ActionLink href="work/" variant="secondary">
+          Back to work index
         </ActionLink>
-      )
-    }
-    {
-      record.publicUrl && project?.status !== "archived" && (
-        <ActionLink
-          href={record.publicUrl}
-          variant={project?.demoUrl ? "secondary" : "primary"}
-          newTab
-        >
-          {externalLinkLabel}
-        </ActionLink>
-      )
-    }
-    {
-      project?.slug === "metapos-app-data-management" && (
-        <ActionLink href="explore/#context-chamber" variant="secondary">
-          Explore the Context Chamber
-        </ActionLink>
-      )
-    }
-    <ActionLink href="work/" variant="secondary">
-      Back to work index
-    </ActionLink>
-  </PageMasthead>
+      </PageMasthead>
+    )
+  }
 
-  <section class="page-section" aria-labelledby="record-title">
+  <section
+    class="page-section"
+    aria-label={isSnapshot ? "Project snapshot" : "Case study"}
+  >
     <Container>
       <div class="case-study-layout">
         <aside aria-labelledby="on-this-page-title">
           <h2 id="on-this-page-title">On this page</h2>
           <ol>
-            <li>
-              <a href="#record-title">
-                {isMethodology ? "Method overview" : "Project overview"}
-              </a>
-            </li>
+            {
+              hasOverview && (
+                <li>
+                  <a href="#record-title">Problem and scope</a>
+                </li>
+              )
+            }
             {
               record.constraints.length > 0 && (
                 <li>
@@ -239,18 +304,16 @@ const workSchema = isMethodology
               )
             }
             <li>
-              <a href="#technical-focus">
-                {isMethodology ? "Delivery stack" : "Technology stack"}
-              </a>
+              <a href="#technical-focus">{technicalTitle}</a>
             </li>
             {
               (record.validation.length > 0 || record.outcome) && (
                 <li>
-                  <a href="#validation-outcome">Validation and outcome</a>
+                  <a href="#validation-outcome">{resultTitle}</a>
                 </li>
               )
             }
-            <li><a href="#public-scope">Public scope</a></li>
+            <li><a href="#public-scope">Evidence and limits</a></li>
             {
               relatedProjects.length > 0 && (
                 <li>
@@ -261,45 +324,15 @@ const workSchema = isMethodology
           </ol>
         </aside>
         <article class="case-study">
-          <section>
-            <div class="case-study__status">
-              <StatusBadge label={statusLabel} tone={statusTone} />
-            </div>
-            <h2 id="record-title">
-              {isMethodology ? "Method overview" : "Project overview"}
-            </h2>
-            <p>{record.summary}</p>
-            {
-              project?.problem && (
-                <>
-                  <>
-                    <h3>Problem</h3>
-                    <p>{project.problem}</p>
-                  </>
-                </>
-              )
-            }
-            {
-              project?.scale && (
-                <>
-                  <>
-                    <h3>Engineering scope</h3>
-                    <p>{project.scale}</p>
-                  </>
-                </>
-              )
-            }
-            {
-              ownership && (
-                <p>
-                  <strong>
-                    {isMethodology ? "Method ownership:" : "Role:"}
-                  </strong>{" "}
-                  {ownership}
-                </p>
-              )
-            }
-          </section>
+          {
+            hasOverview && (
+              <section>
+                <h2 id="record-title">Problem and scope</h2>
+                {project?.problem && <p>{project.problem}</p>}
+                {project?.scale && <p>{project.scale}</p>}
+              </section>
+            )
+          }
 
           {
             record.constraints.length > 0 && (
@@ -315,12 +348,10 @@ const workSchema = isMethodology
           }
 
           <section>
-            <h2 id="technical-focus">
-              {isMethodology ? "Delivery stack" : "Technology stack"}
-            </h2>
+            <h2 id="technical-focus">{technicalTitle}</h2>
             <TechnologyList
               items={record.technologies}
-              label={isMethodology ? "Delivery stack" : "Technology stack"}
+              label={isMethodology ? "Tools used" : "Tools and methods"}
             />
             {
               practices.length > 0 && (
@@ -341,7 +372,7 @@ const workSchema = isMethodology
           {
             (record.validation.length > 0 || record.outcome) && (
               <section>
-                <h2 id="validation-outcome">Validation and outcome</h2>
+                <h2 id="validation-outcome">{resultTitle}</h2>
                 {record.validation.length > 0 && (
                   <ul>
                     {record.validation.map((item) => (
@@ -351,65 +382,32 @@ const workSchema = isMethodology
                 )}
                 {record.outcome && (
                   <div class="case-study__outcome">
-                    <strong>Outcome</strong>
+                    {record.validation.length > 0 && <strong>Outcome</strong>}
                     <p>{record.outcome}</p>
                   </div>
+                )}
+                {research && (
+                  <ActionLink
+                    href="research/#accepted-paper-title"
+                    variant="quiet"
+                  >
+                    See the {research.venue} research summary and programme
+                    entry
+                  </ActionLink>
                 )}
               </section>
             )
           }
 
-          {
-            project && project.evidenceNotes.length > 0 && (
-              <section>
-                <>
-                  <h2>Evidence scope</h2>
-                  <ul>
-                    {project.evidenceNotes.map((note) => (
-                      <li>{note}</li>
-                    ))}
-                  </ul>
-                </>
-              </section>
-            )
-          }
           <section class="integrity-note">
-            <h2 id="public-scope">Public scope</h2>
+            <h2 id="public-scope">Evidence and limits</h2>
+            {project?.evidenceNotes.map((note) => <p>{note}</p>)}
+            {record.limitations.map((item) => <p>{item}</p>)}
             {
-              isMethodology ? (
-                <p>
-                  The method, its delivery practices and the available
-                  validation trail are documented in the public repository
-                  linked above.
-                </p>
-              ) : project?.privacyStatus === "client-safe-summary" ? (
-                <p>
-                  Private implementation and confidentiality boundaries limit
-                  the detail shared here. This overview focuses on the system's
-                  purpose, Bongo's role and the technologies used.
-                </p>
-              ) : project?.caseStudyDepth === "summary" ? (
-                <p>
-                  This focused overview is paired with the public repository,
-                  where the code and project context can be reviewed directly.
-                </p>
-              ) : (
-                <p>
-                  The project source and available validation are linked above
-                  for direct review.
-                </p>
-              )
-            }
-            {
-              record.limitations.length > 0 && (
-                <>
-                  <h3>Constraints and limits</h3>
-                  <ul>
-                    {record.limitations.map((item) => (
-                      <li>{item}</li>
-                    ))}
-                  </ul>
-                </>
+              project?.status === "archived" && (
+                <ActionLink href="work/fxpm-validation-system/" variant="quiet">
+                  See the current FXPM research system
+                </ActionLink>
               )
             }
           </section>
@@ -508,10 +506,6 @@ const workSchema = isMethodology
 
   .case-study li::marker {
     color: var(--gold);
-  }
-
-  .case-study__status {
-    margin-block-end: var(--space-4);
   }
 
   .case-study__outcome {

@@ -2,6 +2,7 @@
 import ContentStyles from "../../components/content/ContentStyles.astro";
 import ProjectCard from "../../components/content/ProjectCard.astro";
 import StatusBadge from "../../components/content/StatusBadge.astro";
+import ActionLink from "../../components/primitives/ActionLink.astro";
 import Container from "../../components/primitives/Container.astro";
 import PageMasthead from "../../components/primitives/PageMasthead.astro";
 import SectionIntro from "../../components/primitives/SectionIntro.astro";
@@ -15,6 +16,17 @@ if (!route) throw new Error("Research route content is missing.");
 
 const acceptedPaper = content.research[0];
 if (!acceptedPaper) throw new Error("Accepted research record is missing.");
+const authors = [
+  { "@type": "Person", name: "Domicián Máté" },
+  {
+    "@type": "Person",
+    name: "Bongo Bokoa Kosa",
+    "@id": content.siteSettings[0]!.siteUrl + "#person",
+  },
+];
+const relatedProjects = content.projects.filter((project) =>
+  acceptedPaper.relatedProjectIds.includes(project.id),
+);
 
 const researchIds = new Set([
   "visualizing-filters-cnn",
@@ -37,23 +49,23 @@ const currentResearch = [
   {
     index: "01",
     status: "Reproducibility",
-    title: "Validation-gate ablation",
+    title: "Which checks matter?",
     summary:
-      "Isolate the contribution of individual validation gates and test whether the observed effect survives alternative specifications, seeds and reporting choices.",
+      "Remove one check at a time and repeat the test with different assumptions and random seeds. Does the effect persist?",
   },
   {
     index: "02",
     status: "Generalizability",
-    title: "Cross-domain proxy evaluation",
+    title: "Do the rules transfer?",
     summary:
-      "Examine how the decision-system logic transfers beyond the original market setting, including the limits of manufacturing and operational proxy data.",
+      "Test whether the same decision rules work outside financial markets using proxy data from manufacturing and operations.",
   },
   {
     index: "03",
     status: "Research design",
-    title: "Regime-aware historical evaluation",
+    title: "When do results change?",
     summary:
-      "Compare simulation with historical results across distinct market regimes, keeping methods and conclusions traceable.",
+      "Compare simulated and historical results across different market conditions, recording which assumptions explain any differences.",
   },
 ];
 ---
@@ -69,16 +81,16 @@ const currentResearch = [
     name: acceptedPaper.title,
     abstract: acceptedPaper.summary,
     creativeWorkStatus: acceptedPaper.statusLabel,
-    author: { "@id": content.siteSettings[0]!.siteUrl + "#person" },
+    author: authors,
     url: content.siteSettings[0]!.siteUrl + "research/",
   }}
 >
   <ContentStyles />
   <PageMasthead
     slot="masthead"
-    eyebrow="Inquiry, validation and experimentation"
+    eyebrow="Decision systems"
     title={route.title}
-    lede="Accepted research, current validation work and technical experiments focused on transparent methods and careful interpretation."
+    lede="When should a system act, and when should it wait for stronger evidence? My research examines how to test those decisions as conditions change."
   />
 
   <section
@@ -94,19 +106,38 @@ const currentResearch = [
         </div>
         <div class="accepted-paper__body">
           <div class="accepted-paper__meta">
-            <p>Accepted research paper</p>
+            <p>Conference paper</p>
             <StatusBadge label={acceptedPaper.statusLabel} tone="public" />
           </div>
           <h2 id="accepted-paper-title">
             {acceptedPaper.title}
           </h2>
+          <p class="accepted-paper__authors">
+            {authors.map((author) => author.name).join(" and ")}
+          </p>
           <p class="accepted-paper__summary">{acceptedPaper.summary}</p>
+          <div class="accepted-paper__links">
+            {
+              acceptedPaper.publicUrl && (
+                <ActionLink href={acceptedPaper.publicUrl} newTab>
+                  ISM 2026 programme (PDF, p. 32)
+                </ActionLink>
+              )
+            }
+            {
+              relatedProjects.map((project) => (
+                <ActionLink href={`work/${project.slug}/`} variant="secondary">
+                  {project.title}
+                </ActionLink>
+              ))
+            }
+          </div>
           <div class="accepted-paper__methods" aria-label="Research design">
             <div>
               <span>01</span>
               <strong>Simulation</strong>
               <p>
-                Controlled evaluation of gate behaviour under explicit
+                Test how each decision check behaves under controlled
                 conditions.
               </p>
             </div>
@@ -114,14 +145,17 @@ const currentResearch = [
               <span>02</span>
               <strong>Historical evaluation</strong>
               <p>
-                Performance examined against recorded market regimes and
-                constraints.
+                Examine performance under market conditions recorded in
+                historical data.
               </p>
             </div>
             <div>
               <span>03</span>
               <strong>Interpretation</strong>
-              <p>Simulation and historical findings are reported separately.</p>
+              <p>
+                Report the findings separately so readers can see which
+                conclusions each test supports.
+              </p>
             </div>
           </div>
           <p class="accepted-paper__note">{acceptedPaper.citationNote}</p>
@@ -138,8 +172,7 @@ const currentResearch = [
       <SectionIntro
         id="current-program-title"
         eyebrow="Current research program"
-        title="What is being tested next"
-        description="The accepted paper is a milestone, not an endpoint. The next work focuses on reproducibility, ablation and the boundaries of generalization."
+        title="What I’m testing next"
       />
       <div class="current-program__grid">
         {
@@ -167,8 +200,8 @@ const currentResearch = [
         <div>
           <h2 id="status-legend-title">Project status</h2>
           <p>
-            Public projects link to code or notebooks; experiments are shared as
-            early technical explorations.
+            Public projects link to code or notebooks. Experiments explore early
+            ideas.
           </p>
         </div>
         <div>
@@ -337,6 +370,19 @@ const currentResearch = [
     font-weight: 470;
     letter-spacing: -0.045em;
     line-height: 0.96;
+  }
+
+  .accepted-paper__authors {
+    margin-block-end: var(--space-3);
+    color: var(--indigo);
+    font-weight: 700;
+  }
+
+  .accepted-paper__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-block-start: var(--space-5);
   }
 
   .accepted-paper__summary {

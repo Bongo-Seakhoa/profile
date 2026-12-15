@@ -1,6 +1,5 @@
 ---
 import "@fontsource-variable/source-serif-4/wght.css";
-import "@fontsource-variable/ibm-plex-sans/wght.css";
 import "@fontsource/ibm-plex-mono/400.css";
 
 import "../styles/global.css";
@@ -12,7 +11,9 @@ import "../styles/print.css";
 
 import Breadcrumbs from "../components/shell/Breadcrumbs.astro";
 import SiteFooter from "../components/shell/SiteFooter.astro";
-import SiteHeader from "../components/shell/SiteHeader.astro";
+import SiteHeader, {
+  type NavigationItem,
+} from "../components/shell/SiteHeader.astro";
 import StaticInterface from "../components/shell/StaticInterface.astro";
 import { loadProfileContent } from "../lib/content/load-content";
 import { absoluteUrl, sitePath } from "../lib/urls";
@@ -37,8 +38,6 @@ export interface Props {
   activeRouteId?: string;
   breadcrumbs?: BreadcrumbItem[];
   structuredData?: StructuredData | StructuredData[];
-  showExploreAnzania?: boolean;
-  exploreAnzaniaPath?: string;
   pageClass?: string;
 }
 
@@ -63,8 +62,6 @@ const {
   activeRouteId,
   breadcrumbs = [],
   structuredData = [],
-  showExploreAnzania = true,
-  exploreAnzaniaPath = "explore/",
   pageClass,
 } = Astro.props;
 
@@ -102,7 +99,7 @@ const appleTouchIconUrl = sitePath("apple-touch-icon.png");
 const manifestUrl = sitePath("site.webmanifest");
 const sitemapUrl = absoluteUrl("sitemap-index.xml", settings.siteUrl);
 const footerRoutes = content.routes
-  .filter((route) => route.navigation)
+  .filter((route) => route.navigation && route.id !== "explore")
   .sort(
     (left, right) =>
       (left.navigationOrder ?? Number.MAX_SAFE_INTEGER) -
@@ -113,10 +110,16 @@ const footerRoutes = content.routes
     if (route.id === "documents") return { ...route, path: documentsPath };
     return route;
   });
-const navigationRoutes = footerRoutes.filter(
-  (route) => route.id !== "credentials" && route.id !== "documents",
-);
-const commandRoutes = footerRoutes.filter((route) => route.id !== "documents");
+const commandRoutes = footerRoutes.flatMap<NavigationItem>((route) => {
+  if (route.id === "work")
+    return [
+      route,
+      { id: "archive", label: "Earlier projects", path: "work/#archive" },
+    ];
+  if (route.id === "documents") return [{ ...route, label: "Résumé & CV" }];
+  if (route.id === "home") return [{ ...route, label: "Portfolio" }];
+  return [route];
+});
 const documentDownloads = content.documentManifest.flatMap((document) => {
   const variant = document.variants.find(
     (entry) => entry.displayName === profileName,
@@ -270,25 +273,17 @@ const jsonLd = JSON.stringify({
 
     <StaticInterface
       primaryName={profileName}
-      documentsPath={documentsPath}
       activeRouteId={resolvedActiveRouteId}
       navigation={commandRoutes}
       documentDownloads={documentDownloads}
-      showExploreAnzania={showExploreAnzania}
-      exploreAnzaniaPath={exploreAnzaniaPath}
     />
 
     <SiteHeader
       primaryName={profileName}
       homePath={homePath}
       documentsPath={documentsPath}
-      headline={identity.headline}
-      navigation={navigationRoutes}
-      currentPath={Astro.url.pathname}
+      navigation={commandRoutes}
       activeRouteId={resolvedActiveRouteId}
-      documentDownloads={documentDownloads}
-      showExploreAnzania={showExploreAnzania}
-      exploreAnzaniaPath={exploreAnzaniaPath}
     />
 
     <main id="main-content" tabindex="-1">
@@ -304,8 +299,6 @@ const jsonLd = JSON.stringify({
       navigation={footerRoutes}
       links={identity.links}
       lastReviewed={identity.lastReviewed}
-      showExploreAnzania={showExploreAnzania}
-      exploreAnzaniaPath={exploreAnzaniaPath}
     />
   </body>
 </html>

@@ -1,0 +1,400 @@
+---
+import RequestPath from "./RequestPath.astro";
+const examples = [
+  [
+    ["Project member", "May read the review"],
+    ["Outside the project", "No project records"],
+  ],
+  [
+    ["Record", "Release review"],
+    ["Required status", "Pending · present"],
+  ],
+  [
+    ["Status supplied", "Awaiting approval"],
+    ["Reference", "Test report · access required"],
+  ],
+  [
+    ["Version read", "3 · awaiting approval"],
+    ["Current version", "4 · mobile test requested"],
+  ],
+] as const;
+const methods = [
+  [
+    "Check the reader’s access.",
+    "A librarian checks your card before opening the project file.",
+    "I used the requester’s identity and information about each source to select permitted records. A reference can help someone find a document, but only their existing account permissions let them read it.",
+    "A colleague outside the project gets no project records.",
+    "Access check",
+  ],
+  [
+    "Check the record itself.",
+    "A form with a missing page goes back to the clerk.",
+    "I defined the expected fields and data types in JSON Schema, a set of rules for what a complete record looks like. My Python service checks the records and assembles the permitted material. A valid format alone cannot prove a claim is true.",
+    "A test result and an approval are different records. One cannot stand in for the other.",
+    "Record validation",
+  ],
+  [
+    "Hand over a read-only copy.",
+    "The reader gets a copy of the relevant pages. The original stays on file.",
+    "The Model Context Protocol (MCP) gives an assistant a standard way to ask my service for structured records and references. A link does not grant access. The connected assistant opens documents with the requester’s existing permissions and drafts the answer. My interface cannot edit them.",
+    "The assistant can report that approval is pending. It cannot grant approval.",
+    "Read-only MCP",
+  ],
+  [
+    "Catch changes before handoff.",
+    "The clerk checks that the folder has not changed since you opened it.",
+    "I added checks for edits made during review and reconciled project changes with GitHub Projects. Even a correctly formatted, permitted record may be out of date by the time someone acts on it.",
+    "If the lead adds a condition, a reviewer needs the current record before passing the work on.",
+    "Concurrent edits",
+  ],
+] as const;
+const checks = [
+  [
+    "Access",
+    "An employee on a different project asks for a briefing.",
+    "No project records",
+    "A complete record can still belong to someone else. The assistant receives no project material.",
+  ],
+  [
+    "Record format",
+    "A sample review arrives without its required status.",
+    "Incomplete record",
+    "An absent approval status cannot be filled in by guessing. The example holds this record back.",
+  ],
+  [
+    "Concurrent edit",
+    "The lead changes the review after a colleague opens it.",
+    "Refresh required",
+    "Even a valid record can go stale. The handoff waits for a new read.",
+  ],
+  [
+    "Normal request",
+    "A member requests two complete, current records.",
+    "Read-only handoff",
+    "The assistant can describe the status. The release lead retains the authority to approve it.",
+  ],
+] as const;
+const review = [
+  [
+    "initial",
+    "Example answer · 2 records",
+    "Wait for approval.",
+    "The desktop test is complete. The release lead still needs to approve the announcement.",
+    "Why this answer",
+    "The test report says what worked. Only the release review can tell us whether the team has approval.",
+    "stale",
+    "Simulate an edit by the lead",
+  ],
+  [
+    "stale",
+    "Evidence changed",
+    "Pause the handoff.",
+    "The release lead changed the review while you were reading. The previous answer may now leave out an important condition.",
+    "What changed",
+    "The requester still has permission. The evidence may be out of date.",
+    "fresh",
+    "Read the updated records",
+  ],
+  [
+    "fresh",
+    "Example answer · updated",
+    "Test on mobile first.",
+    "The lead added a mobile test to the review. The desktop report cannot establish that the page works on a phone.",
+    "Why refresh",
+    "The earlier answer only said to wait. Refreshing the evidence shows the next task and who needs to review it.",
+    "draft",
+    "Prepare a handoff",
+  ],
+  [
+    "draft",
+    "Draft only · nothing sent",
+    "A note for the team.",
+    "“Desktop testing is complete. Please test the returns page on mobile and send the result to the release lead for approval.”",
+    "Who decides",
+    "A person checks and sends the note. The AI connection only reads records.",
+    "initial",
+    "Restart the example",
+  ],
+] as const;
+---
+
+<div class="request-example" data-work-group>
+  <nav class="demo-sections" aria-label="MetaPOS Mind examples">
+    <a href="#request-demo" data-work-link>Try the access demo</a>
+    <a href="#method" data-work-link>How it works</a>
+    <a href="#notes" data-work-link>Test the checks</a>
+  </nav>
+
+  <section
+    id="request-demo"
+    data-work-show="request-demo"
+    aria-labelledby="request-question"
+  >
+    <div data-work-group="member">
+      <div class="lab meta-lab">
+        <div class="ask">
+          <span class="rubric">Fictional project / Customer returns</span>
+          <h2 id="request-question">Can we announce the new returns page?</h2>
+          <div class="switches" role="group" aria-label="Ask as" data-work-only>
+            <button type="button" data-work-select="member"
+              >Project member</button
+            >
+            <button type="button" data-work-select="outside"
+              >Outside the project</button
+            >
+          </div>
+          <div class="sheets" data-work-show="member">
+            <b class="rubric active-copy">Records the assistant can read</b>
+            <b class="rubric stale-copy">Earlier copy / Refresh needed</b>
+            <div>
+              <b>Test report</b>
+              <span>The team tested the returns page on desktop.</span>
+            </div>
+            <div class="first-review">
+              <b>Release review</b>
+              <span>The release lead has not signed off.</span>
+            </div>
+            <div class="new-review">
+              <b>Release review · updated</b>
+              <span>The lead needs a mobile test before approval.</span>
+            </div>
+          </div>
+          <div class="sheets" data-work-show="outside">
+            <div>
+              <b>No records passed to the assistant</b>
+              <span
+                >Project access is checked before any record contents are
+                shared.</span
+              >
+            </div>
+          </div>
+        </div>
+        <div class="result" aria-live="polite">
+          <div data-work-show="member" data-work-group="initial">
+            {
+              review.map(
+                ([id, status, heading, copy, why, reason, next, action]) => (
+                  <div data-work-show={id} data-work-result tabindex="-1">
+                    <span
+                      class:list={[
+                        "signal",
+                        { pass: id === "fresh" || id === "draft" },
+                      ]}
+                    >
+                      {status}
+                    </span>
+                    <>
+                      <h2>{heading}</h2>
+                      <p>{copy}</p>
+                    </>
+                    <div class="why">
+                      <b>{why}</b>
+                      {reason}
+                    </div>
+                    <div class="work-actions" data-work-only>
+                      <button
+                        type="button"
+                        class="copper"
+                        data-work-next={next}
+                      >
+                        {action}
+                      </button>
+                      {(id === "stale" || id === "fresh") && (
+                        <button
+                          type="button"
+                          class="reset"
+                          data-work-next="initial"
+                        >
+                          Restart
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ),
+              )
+            }
+          </div>
+          <div data-work-show="outside">
+            <span class="signal">Request stopped</span>
+            <h2>No project access.</h2>
+            <p>
+              The assistant has no evidence it can use for this request. Ask the
+              project owner for access.
+            </p>
+            <div class="why">
+              <b>Why this matters</b>A warning after an answer would come too
+              late. In this example the restricted records never reach the
+              assistant.
+            </div>
+            <div class="work-actions" data-work-only>
+              <button type="button" class="copper" data-work-next="member"
+                >Try as a project member</button
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="takeaway">
+      <div>
+        <b class="rubric">What I built</b>
+        <p>
+          I wrote the Python checks that select and validate records for a
+          read-only AI connection. This example uses fictional documents and
+          prewritten answers. It shows where the service stops and a human
+          decision begins.
+        </p>
+      </div>
+      <a href="#method">Follow the records →</a>
+    </div>
+  </section>
+
+  <section
+    id="method"
+    data-work-show="method"
+    aria-label="How MetaPOS Mind works"
+    data-work-group="0"
+  >
+    <div class="work-panel" data-work-only>
+      <div class="route-title">
+        <b class="rubric">A records desk for AI</b><span
+          >Select a step to inspect it</span
+        >
+      </div>
+      <RequestPath />
+    </div>
+    <div aria-live="polite">
+      {
+        methods.map(([title, analogy, detail, example, term], i) => (
+          <div class="explain" data-work-show={String(i)}>
+            <div>
+              <>
+                <b class="rubric">
+                  0{i + 1} / {term}
+                </b>
+                <h2>{title}</h2>
+                <p>{analogy}</p>
+                <div class="handover">
+                  <b class="rubric">Fictional example / Returns page</b>
+                  <dl>
+                    {examples[i]?.map(([key, value]) => (
+                      <div>
+                        <dt>{key}</dt>
+                        <dd>{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              </>
+            </div>
+            <div>
+              <p>{detail}</p>
+              <div class="why">
+                <b>In the returns example</b>
+                {example}
+              </div>
+              <div class="work-actions" data-work-only>
+                {i < 3 ? (
+                  <button
+                    type="button"
+                    class="copper"
+                    data-work-next={String(i + 1)}
+                  >
+                    {
+                      [
+                        "Which records qualify?",
+                        "What reaches the AI?",
+                        "Who can act?",
+                      ][i]
+                    }
+                  </button>
+                ) : (
+                  <a class="copper" href="#notes">
+                    Try a failure case
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+    <div class="takeaway">
+      <div>
+        <b class="rubric">Design decision</b><p>
+          If the assistant received every document first, it would already have
+          seen the private material. I put the access check before the handoff
+          so the assistant starts with less information.
+        </p>
+      </div>
+      <a href="#notes">Test the checks →</a>
+    </div>
+  </section>
+
+  <section
+    id="notes"
+    data-work-show="notes"
+    aria-labelledby="checks-title"
+    data-work-group="0"
+  >
+    <div class="work-panel">
+      <div class="check-heading">
+        <div>
+          <b class="rubric">Illustrative checks / Fictional inputs</b><h2
+            id="checks-title"
+          >
+            What could go wrong?
+          </h2>
+        </div>
+        <p>
+          Follow each request to see where it stops and what the assistant
+          receives.
+        </p>
+      </div>
+      <div class="test-grid">
+        <div class="pickers" data-work-only role="group" aria-label="Test case">
+          {
+            checks.map(([name], i) => (
+              <button type="button" data-work-select={String(i)}>
+                {name}
+              </button>
+            ))
+          }
+        </div>
+        <div aria-live="polite">
+          {
+            checks.map(([, input, result, text], i) => (
+              <div class="traceout" data-work-show={String(i)}>
+                <p>{input}</p>
+                <div class="audit">
+                  {["Permission", "Record format", "Current version"].map(
+                    (item, j) => (
+                      <div class:list={[{ pass: j < i, fail: j === i }]}>
+                        {item}
+                        <small>
+                          {j === i ? "Stop" : j < i ? "Pass" : "Skipped"}
+                        </small>
+                      </div>
+                    ),
+                  )}
+                </div>
+                <h3>{result}</h3>
+                <p>{text}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+    <div class="takeaway">
+      <div>
+        <b class="rubric">Actual test coverage</b><p>
+          I tested record structure, source selection, access rules, handoffs
+          and end-to-end behavior. These four examples run locally and do not
+          call the company service.
+        </p>
+      </div>
+      <a href="#request-demo">Return to the request →</a>
+    </div>
+  </section>
+</div>
