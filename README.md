@@ -5,7 +5,7 @@ Production portfolio for [bongo-seakhoa.github.io/profile](https://bongo-seakhoa
 The portfolio contains two deliberately separated, equal-quality experiences:
 
 - **Professional Static View** is the complete evidence-led professional record. It uses a restrained systems-cartography language, route-aware Anzania atmosphere, progressive section reveals, a reading beacon and an accessible command navigator. Every route remains fully useful when JavaScript is disabled.
-- **Explore Anzania** is an optional cinematic 2.5D journey through eight illustrated locations with twelve selectable full-body companions, four authored poses per companion and four traversal powers.
+- **Explore Anzania** is an optional cinematic 2.5D journey through eight illustrated locations with twelve selectable full-body companions, four authored poses per companion and four traversal powers. Static View links to it from exactly two places: a compact link in the site header and an invitation banner on the home page. The release validator enforces that boundary.
 
 Anzania is a cinematic portfolio world created for Bongo Seakhoa.
 

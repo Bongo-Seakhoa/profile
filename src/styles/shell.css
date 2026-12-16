@@ -79,6 +79,22 @@
     background: #914121;
     color: white;
   }
+  .site-header .anzania-link {
+    padding: 0 15px 0 12px;
+    gap: 9px;
+    color: #5c3f14;
+    background: linear-gradient(115deg, #fbf0d6, var(--tan));
+    border: 1px solid #c4954a73;
+    border-radius: 4px;
+  }
+  .site-header .anzania-link svg {
+    flex: none;
+    color: var(--accent);
+  }
+  .site-header .anzania-link:hover {
+    color: var(--accent);
+    border-color: currentColor;
+  }
   .static-command-trigger {
     display: none;
     cursor: pointer;
@@ -265,8 +281,21 @@
     .site-header__wordmark {
       font-size: 20px;
     }
-    .site-header__utilities {
+    .site-header .contact-link {
       display: none;
+    }
+    .site-header .anzania-link {
+      width: 44px;
+      padding: 0;
+      justify-content: center;
+    }
+    .anzania-link__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
     }
     .site-footer__grid {
       grid-template-columns: 1fr;
