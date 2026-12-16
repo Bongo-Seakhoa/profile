@@ -60,7 +60,13 @@ test.describe("Static View route and accessibility contract", () => {
       await expect(page.locator("header.site-header")).toHaveCount(1);
       await expect(page.locator("footer.site-footer")).toHaveCount(1);
       await expect(page.locator("canvas")).toHaveCount(0);
-      await expect(page.locator('a[href*="/explore/"]')).toHaveCount(0);
+      await expect(
+        page.locator('header.site-header a[href="/profile/explore/"]'),
+      ).toHaveCount(1);
+      await expect(page.locator('main a[href*="/explore/"]')).toHaveCount(
+        route === "" ? 1 : 0,
+      );
+      await expect(page.locator('footer a[href*="/explore/"]')).toHaveCount(0);
       await expect(page.locator("[data-command-trigger]")).toBeVisible();
 
       const staticState = await page.evaluate(() => ({

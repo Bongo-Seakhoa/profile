@@ -262,23 +262,52 @@ for (const path of htmlFiles) {
     }
   }
 
-  const attributePattern = /\b(?:href|src)=(?:"|')([^"']+)(?:"|')/gi;
-  for (const match of html.matchAll(attributePattern)) {
-    const value = match[1];
-    if (!isExploreRoute && /^href=/i.test(match[0])) {
+  // Static View reaches Explore Anzania only through the header entry on every
+  // shell page and the invitation banner on the home page.
+  if (!isExploreRoute) {
+    const allowedEntries = isDocumentPreview
+      ? []
+      : publicPath === "index.html"
+        ? ["header", "home-banner"]
+        : ["header"];
+    const foundEntries = [];
+    for (const [anchor] of html.matchAll(/<a\b[^>]*>/gi)) {
+      const href = anchor.match(/\bhref=(?:"|')([^"']+)(?:"|')/i)?.[1];
+      if (!href) continue;
       const target = new globalThis.URL(
-        value,
+        href,
         `https://bongo-seakhoa.github.io/profile/${publicPath}`,
       );
       if (
-        target.hostname === "bongo-seakhoa.github.io" &&
-        /^\/profile\/explore(?:\/|$)/.test(target.pathname)
+        target.hostname !== "bongo-seakhoa.github.io" ||
+        !/^\/profile\/explore(?:\/|$)/.test(target.pathname)
       ) {
+        continue;
+      }
+      const entry = anchor.match(
+        /\bdata-anzania-entry=(?:"|')([^"']+)(?:"|')/i,
+      )?.[1];
+      if (!entry || !allowedEntries.includes(entry)) {
         failures.push(
-          `${displayPath(path)} links to the immersive experience from the professional portfolio: ${value}`,
+          `${displayPath(path)} links to the immersive experience outside an approved entry point: ${href}`,
+        );
+        continue;
+      }
+      foundEntries.push(entry);
+    }
+    for (const entry of allowedEntries) {
+      const count = foundEntries.filter((found) => found === entry).length;
+      if (count !== 1) {
+        failures.push(
+          `${displayPath(path)} must have exactly one Explore Anzania ${entry} entry, found ${count}`,
         );
       }
     }
+  }
+
+  const attributePattern = /\b(?:href|src)=(?:"|')([^"']+)(?:"|')/gi;
+  for (const match of html.matchAll(attributePattern)) {
+    const value = match[1];
     const isRootAbsolute = value.startsWith("/") && !value.startsWith("//");
     const isBaseAware = value === "/profile" || value.startsWith("/profile/");
     if (isRootAbsolute && !isBaseAware) {
